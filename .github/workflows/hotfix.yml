@@ -1,0 +1,44 @@
+name: Y2slay launcher hotfix
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: Y2slay-v0.2.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source ZIP
+        working-directory: .
+        run: unzip -q -o Y2slay-v0.2.1.zip
+      - name: Install host tools
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools dosfstools mtools e2fsprogs fdisk pkg-config build-essential autoconf automake libtool curl cmake libsdl2-dev libmpg123-dev ffmpeg
+      - name: Desktop regression tests
+        run: |
+          bash scripts/build-desktop.sh
+          bash scripts/test.sh
+          python3 -m unittest discover -s tests -v
+      - name: Fetch matched upstream OpenDingux release
+        run: |
+          base=https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22
+          curl -fL --retry 3 "$base/gcw0-update-2022-09-22.opk" -o "$RUNNER_TEMP/od.opk"
+          curl -fL --retry 3 "$base/opendingux-gcw0-toolchain.2022-09-22.tar.xz" -o "$RUNNER_TEMP/sdk.tar.xz"
+          mkdir "$RUNNER_TEMP/sdk"
+          tar -xf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP/sdk"
+          reloc=$(find "$RUNNER_TEMP/sdk" -name relocate-sdk.sh -type f -print -quit)
+          test -n "$reloc"
+          (cd "$(dirname "$reloc")" && bash ./relocate-sdk.sh)
+          echo "SDK_DIR=$(dirname "$reloc")" >> "$GITHUB_ENV"
+          sha256sum "$RUNNER_TEMP/od.opk" "$RUNNER_TEMP/sdk.tar.xz"
+      - name: Compile target and create OPK
+        run: bash scripts/build-with-sdk.sh "$SDK_DIR"
+      - name: Name test package
+        run: mv dist/Y2slay-v0.2.opk dist/Y2slay-v0.2.1-test.opk
+      - name: Upload test OPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Y2slay-launcher-hotfix
+          path: Y2slay-v0.2.1/dist/
+          if-no-files-found: error
+          retention-days: 3
