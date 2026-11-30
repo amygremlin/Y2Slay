@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Y2slay
+Comment=Pocket music player and GBA library
+Exec=launch.sh
+Icon=y2slay
+Type=Application
+Categories=AudioVideo;
+Terminal=false

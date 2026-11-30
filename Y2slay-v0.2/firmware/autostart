@@ -1,0 +1,8 @@
+#!/bin/sh
+# OpenDingux user-session hook, not a root init service.
+APP=/media/data/apps/Y2slay-v0.2.opk
+if [ -f "$APP" ] && [ ! -e /media/data/local/home/.y2slay-recovery ]; then
+    /usr/bin/opkrun -m default.gcw0.desktop "$APP" > /media/data/local/home/y2slay-last.log 2>&1
+fi
+# Do not crash-loop. Exit or failed startup returns to stock recovery launcher.
+exec /usr/bin/gmenu2x
