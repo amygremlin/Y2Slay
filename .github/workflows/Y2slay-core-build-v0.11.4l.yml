@@ -1,0 +1,151 @@
+name: Y2slay Core v0.11.4l target build
+on:
+  workflow_dispatch:
+    inputs:
+      package_rootfs:
+        description: Build replacement rootfs after all target checks pass
+        type: boolean
+        default: true
+      build_m4b:
+        description: Build and test optional native AAC/ALAC decoder
+        type: boolean
+        default: true
+      check_easyrpg:
+        description: Try the optional official EasyRPG GCW Zero candidate
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: Y2slay-Core-v0.11.4
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Core source
+        working-directory: .
+        run: unzip -q -o Y2slay-Core-v0.11.4l.zip
+      - name: Prepare diagnostics
+        run: mkdir -p "$RUNNER_TEMP/y2logs"
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools curl lua5.4 liblua5.4-0 build-essential zlib1g-dev qemu-user binutils ffmpeg libmtp-dev pkg-config
+      - name: Compile developer USB transport (host Linux)
+        run: sh tools/build-y2dev.sh 2>&1 | tee "$RUNNER_TEMP/y2logs/y2dev-build.log"
+      - name: Host regression tests
+        run: |
+          test -f ../Y2slay-Pet-RC1.5-install.zip
+          unzip -q ../Y2slay-Pet-RC1.5-install.zip -d "$RUNNER_TEMP/pet"
+          export Y2PET_TEST_PACKAGE="$RUNNER_TEMP/pet/PokemonPet"
+          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/y2logs/host-tests.log"
+      - name: Fetch exact OpenDingux release and SDK
+        run: |
+          set -o pipefail
+          base=https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22
+          {
+            curl -fL --retry 3 "$base/gcw0-update-2022-09-22.opk" -o "$RUNNER_TEMP/od.opk"
+            curl -fL --retry 3 "$base/opendingux-gcw0-toolchain.2022-09-22.tar.xz" -o "$RUNNER_TEMP/sdk.tar.xz"
+            sha256sum "$RUNNER_TEMP/od.opk" "$RUNNER_TEMP/sdk.tar.xz"
+            mkdir "$RUNNER_TEMP/sdk"
+            tar -xf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP/sdk"
+            reloc=$(find "$RUNNER_TEMP/sdk" -name relocate-sdk.sh -type f -print -quit)
+            test -n "$reloc"
+            (cd "$(dirname "$reloc")" && bash ./relocate-sdk.sh)
+            echo "SDK_DIR=$(dirname "$reloc")" >> "$GITHUB_ENV"
+            unsquashfs -d "$RUNNER_TEMP/od" "$RUNNER_TEMP/od.opk" gcw0/rootfs.squashfs
+            python3 -c 'import hashlib,json,sys; assert hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()==json.load(open("upstream-lock.json"))["rootfs_sha256"]' "$RUNNER_TEMP/od/gcw0/rootfs.squashfs"
+            sudo unsquashfs -d "$RUNNER_TEMP/stock" "$RUNNER_TEMP/od/gcw0/rootfs.squashfs"
+          } 2>&1 | tee "$RUNNER_TEMP/y2logs/sdk.log"
+      - name: Inventory stock USB and MTP services
+        run: sudo python3 scripts/audit-usb.py "$RUNNER_TEMP/stock" | tee "$RUNNER_TEMP/y2logs/usb-stock.log"
+      - name: Compile Gambatte (GB/GBC)
+        id: gb
+        continue-on-error: true
+        run: python3 scripts/build-emulators.py "$SDK_DIR" "$RUNNER_TEMP/pilot" --only gambatte 2>&1 | tee "$RUNNER_TEMP/y2logs/gambatte.log"
+      - name: Compile ReGBA (GBA)
+        id: gba
+        continue-on-error: true
+        run: python3 scripts/build-emulators.py "$SDK_DIR" "$RUNNER_TEMP/pilot" --only regba 2>&1 | tee "$RUNNER_TEMP/y2logs/regba.log"
+      - name: Audit emulator binaries against stock rootfs
+        id: abi
+        continue-on-error: true
+        if: steps.gb.outcome == 'success' && steps.gba.outcome == 'success'
+        run: |
+          {
+            python3 scripts/verify-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/gambatte/gambatte-dms" "$RUNNER_TEMP/pilot/regba/regba.elf"
+            for exe in "$RUNNER_TEMP/pilot/gambatte/gambatte-dms" "$RUNNER_TEMP/pilot/regba/regba.elf"; do
+              readelf -W -h -A -l -d "$exe"
+              sha256sum "$exe"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/y2logs/abi.log"
+      - name: Run MIPS library and shortcut probe
+        id: smoke
+        continue-on-error: true
+        run: bash scripts/target-smoke.sh "$SDK_DIR" "$RUNNER_TEMP/stock" "$RUNNER_TEMP/probe" 2>&1 | tee "$RUNNER_TEMP/y2logs/target-smoke.log"
+      - name: Require all target checks before packaging
+        env:
+          GB: ${{ steps.gb.outcome }}
+          GBA: ${{ steps.gba.outcome }}
+          ABI: ${{ steps.abi.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          printf 'Gambatte: %s\nReGBA: %s\nABI: %s\nMIPS probe: %s\n' "$GB" "$GBA" "$ABI" "$SMOKE" | tee "$RUNNER_TEMP/y2logs/result.txt" "$GITHUB_STEP_SUMMARY"
+          test "$GB/$GBA/$ABI/$SMOKE" = success/success/success/success
+      - name: Inspect optional EasyRPG candidate
+        id: rpg
+        continue-on-error: true
+        if: inputs.check_easyrpg
+        run: |
+          set -o pipefail
+          {
+            curl -fL --retry 2 https://easyrpg.org/downloads/player/0.6.1/EasyRPG_Player-0.6.1-GCW-Zero.opk -o "$RUNNER_TEMP/easyrpg.opk"
+            sha256sum "$RUNNER_TEMP/easyrpg.opk"
+            unsquashfs -d "$RUNNER_TEMP/rpg-unpacked" "$RUNNER_TEMP/easyrpg.opk"
+            python3 scripts/check-easyrpg.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/rpg-unpacked" "$RUNNER_TEMP/rpg-candidate"
+          } 2>&1 | tee "$RUNNER_TEMP/y2logs/easyrpg.log"
+      - name: Build and test optional M4B decoder
+        id: m4b
+        if: inputs.build_m4b
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          {
+            bash scripts/build-m4b.sh "$SDK_DIR" "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b"
+            python3 scripts/verify-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b/ffmpeg"
+            ffmpeg -v error -f lavfi -i sine=frequency=440:duration=2 -c:a aac -f mp4 "$RUNNER_TEMP/m4b-fixture.m4b"
+            timeout 30 qemu-mipsel -cpu XBurstR2 -L "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b/ffmpeg" -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss 0.5 -i "$RUNNER_TEMP/m4b-fixture.m4b" -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1 > "$RUNNER_TEMP/m4b.raw"
+            test "$(wc -c < "$RUNNER_TEMP/m4b.raw")" -gt 150000
+          } 2>&1 | tee "$RUNNER_TEMP/y2logs/m4b.log"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.m4b.outcome == 'success'
+        with:
+          name: Y2slay-M4B-decoder-source
+          path: ${{ runner.temp }}/m4b/
+          retention-days: 7
+      - name: Fetch pinned stock fallback emulator
+        if: inputs.package_rootfs
+        run: curl -fL --retry 3 https://github.com/bardeci/gambatte-dms/releases/download/20231203/gambatte-dms-multi-r572u4-20231203.opk -o "$RUNNER_TEMP/gambatte.opk"
+      - name: Build replacement root filesystem
+        if: inputs.package_rootfs
+        run: |
+          rpg=()
+          if [ "${{ steps.rpg.outcome }}" = success ]; then rpg=("$RUNNER_TEMP/rpg-candidate/easyrpg-player"); fi
+          if [ "${{ steps.m4b.outcome }}" = success ]; then export Y2SLAY_M4B_DECODER="$RUNNER_TEMP/m4b/ffmpeg"; fi
+          sudo --preserve-env=Y2SLAY_M4B_DECODER bash scripts/build-rootfs.sh "$RUNNER_TEMP/od.opk" "$RUNNER_TEMP/gambatte.opk" "$RUNNER_TEMP/pilot" "${rpg[@]}" 2>&1 | tee "$RUNNER_TEMP/y2logs/rootfs.log"
+      - uses: actions/upload-artifact@v4
+        if: success() && inputs.package_rootfs
+        with:
+          name: Y2slay-Core-v0.11.4l-rootfs
+          path: Y2slay-Core-v0.11.4/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Y2slay-v0.11.4l-build-report
+          path: ${{ runner.temp }}/y2logs/
+          if-no-files-found: warn
+          retention-days: 7
