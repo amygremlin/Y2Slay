@@ -385,6 +385,7 @@ enum ReGBA_Buttons ReGBA_GetPressedButtons()
             y2slay_notice(ok ? chord : Y2_FAIL);
         }
         FastForwardFrameskip = (LastButtons & OPENDINGUX_BUTTON_R2) && !(LastButtons & (OPENDINGUX_BUTTON_SELECT|OPENDINGUX_BUTTON_L2|OPENDINGUX_BUTTON_START)) ? 4 : 0;
+        LastButtons &= ~(OPENDINGUX_BUTTON_L2 | OPENDINGUX_BUTTON_R2);
         if (held) LastButtons &= ~(OPENDINGUX_BUTTON_SELECT | OPENDINGUX_BUTTON_START | OPENDINGUX_BUTTON_L2 | OPENDINGUX_BUTTON_R2);
     } else ProcessSpecialKeys();
 	for (i = 0; i < 12; i++)

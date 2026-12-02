@@ -32,6 +32,13 @@ static void y2_lcd_pixels(uint16_t *pixels,int width,int height,int pitch,int pr
     int srcw=profile==2?240:160,srch=profile==2?160:144;
     int w=width,h=height,x0=0,y0=0;
     if(width==320&&height==240) { if(profile==2){h=213;y0=13;}else{w=266;x0=27;} }
+    /* Old notification pixels outside the game image must not survive expiry. */
+    int border;
+    for(border=0;border<height;border++) {
+        unsigned char *row=(unsigned char *)pixels+border*pitch;
+        if(border<y0||border>=y0+h)memset(row,0,(size_t)width*2);
+        else if(x0){memset(row,0,(size_t)x0*2);memset(row+(x0+w)*2,0,(size_t)(width-x0-w)*2);}
+    }
     unsigned char maskx[640],masky[480];int x,y;
     for(x=0;x<w;x++)maskx[x]=(unsigned char)(x>0&&(x*srcw/w!=(x-1)*srcw/w));
     for(y=0;y<h;y++)masky[y]=(unsigned char)(y>0&&(y*srch/h!=(y-1)*srch/h));

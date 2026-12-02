@@ -106,6 +106,8 @@ jobs:
         id: smoke
         continue-on-error: true
         run: bash scripts/target-smoke.sh "$SDK_DIR" "$RUNNER_TEMP/stock" "$RUNNER_TEMP/probe" 2>&1 | tee "$RUNNER_TEMP/y2logs/target-smoke.log"
+      - name: Check native power observer linkage (no hardware actions)
+        run: qemu-mipsel -cpu XBurstR2 -L "$RUNNER_TEMP/stock" -E LD_BIND_NOW=1 "$RUNNER_TEMP/pilot/y2slay-power-input" --selfcheck | tee "$RUNNER_TEMP/y2logs/power-input-probe.log"
       - name: Require all target checks before packaging
         env:
           GB: ${{ steps.gb.outcome }}

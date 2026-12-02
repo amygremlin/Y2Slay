@@ -1177,6 +1177,8 @@ bool GambatteSdl::handleEvents(BlitterWrapper &blitter) {
             }
             y2slay_notice(ok ? chord : Y2_FAIL);
         }
+        for (keymap_t::iterator i=keyMap.begin();i!=keyMap.end();++i)
+            if(i->first==SDLK_PAGEUP || i->first==SDLK_PAGEDOWN)inputGetter.is &= ~i->second;
         if (held) {
             for (keymap_t::iterator i=keyMap.begin(); i!=keyMap.end(); ++i)
                 if (i->first==SDLK_ESCAPE || i->first==SDLK_RETURN || i->first==SDLK_PAGEUP || i->first==SDLK_PAGEDOWN || (y2_resume_enabled() && keys[SDLK_SPACE] && i->first==SDLK_SPACE)) inputGetter.is &= ~i->second;
