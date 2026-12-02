@@ -36,10 +36,8 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
                  (p.name.startswith('axp') and p.name.endswith('-battery')))
         return kind == 'Battery' or (kind in (None, '', 'Unknown') and known)
     batteries = [p for p in candidates if battery(p)]
-    d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or
-              integer(p/'voltage_now',2500000,5000000) is not None or
-              counter_capacity(p)[0] is not None),
-             batteries[0] if batteries else base/'jz-battery')
+    d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or counter_capacity(p)[0] is not None),
+             next((p for p in batteries if integer(p/'voltage_now',2500000,5000000) is not None),batteries[0] if batteries else base/'jz-battery'))
     def measure(key, lo, hi):
         return integer(d/key, lo, hi)
     # Do not infer charge from voltage, or assume an absent charger status.

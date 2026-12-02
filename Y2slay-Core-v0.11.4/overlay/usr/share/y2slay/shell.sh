@@ -185,25 +185,33 @@ local M={}; local rate,frames,slots=32000,8000,6; local bytes=frames*4
 local exe='/usr/share/y2slay/media/ffmpeg'
 local function quote(s) return "'"..s:gsub("'","'\\''").."'" end
 function M.command(path,t,decoder)
- return 'exec '..quote(decoder or exe)..' -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss '..string.format('%.3f',t)..' -i '..quote('./'..path)..' -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1'
+ return 'exec '..quote(decoder or exe)..' -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss '..string.format('%.3f',t)..' -ignore_chapters 1 -i '..quote('./'..path)..' -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1'
 end
-local declared=false
+local declared=false;local children={}
+function M.reap()
+ if not declared then return end
+ local ffi=require('ffi');local status=ffi.new('int[1]')
+ for pid in pairs(children) do if ffi.C.waitpid(pid,status,1)~=0 then children[pid]=nil end end
+end
 local function transport(path,t)
- local ffi=require('ffi'); if not declared then ffi.cdef[[void *popen(const char *,const char *); int pclose(void *); int fileno(void *); int fcntl(int,int,...); long read(int,void *,unsigned long);]]; declared=true end
- local c=ffi.C; local p=c.popen(M.command(path,t),'r'); if p==nil then error('AAC decoder unavailable') end
- local fd=c.fileno(p); local flags=c.fcntl(fd,3); local bit=require('bit')
- -- Linux MIPS uses O_NONBLOCK=0x80 (not the x86 0x800 value).
- if flags<0 or c.fcntl(fd,4,ffi.cast('int',bit.bor(flags,ffi.arch:match('^mips') and 128 or 2048)))<0 then c.pclose(p);error('Cannot set decoder nonblocking') end
- local buf=ffi.new('uint8_t[?]',bytes)
- return {read=function(_,n) local r=tonumber(c.read(fd,buf,n)); if r>0 then return ffi.string(buf,r) elseif r==0 then return '',true elseif ffi.errno()==11 or ffi.errno()==4 then return '' else error('AAC pipe read failed') end end,
- close=function() if p~=nil then local r=c.pclose(p);p=nil;return r==0 end;return true end}
+ local ffi=require('ffi'); if not declared then ffi.cdef[[int pipe(int *);int fork(void);int dup2(int,int);int close(int);int execv(const char *,char *const *);void _exit(int);int kill(int,int);int waitpid(int,int *,int);int fcntl(int,int,...);long read(int,void *,unsigned long);]];declared=true end
+ M.reap();local c=ffi.C;local fds=ffi.new('int[2]');assert(c.pipe(fds)==0,'Cannot open decoder pipe')
+ local shell=ffi.new('char[?]',8,'/bin/sh');local option=ffi.new('char[3]','-c');local command=M.command(path,t);local arg=ffi.new('char[?]',#command+1,command);local argv=ffi.new('char *[4]',{shell,option,arg,nil})
+ local pid=c.fork()
+ if pid==0 then c.close(fds[0]);c.dup2(fds[1],1);c.close(fds[1]);c.execv(shell,argv);c._exit(127) end
+ c.close(fds[1]);if pid<0 then c.close(fds[0]);error('Cannot start M4B decoder') end
+ local fd=fds[0];local flags=c.fcntl(fd,3);local bit=require('bit')
+ if flags<0 or c.fcntl(fd,4,ffi.cast('int',bit.bor(flags,ffi.arch:match('^mips') and 128 or 2048)))<0 then c.close(fd);c.kill(pid,9);children[pid]=true;error('Cannot set decoder nonblocking') end
+ local buf=ffi.new('uint8_t[?]',bytes);local live=true
+ return {read=function(_,n) local r=tonumber(c.read(fd,buf,n)); if r>0 then return ffi.string(buf,r) elseif r==0 then return '',true elseif ffi.errno()==11 or ffi.errno()==4 then return '' else error('M4B pipe read failed') end end,
+ close=function(_,cancel) if not live then return true end;live=false;c.close(fd);if cancel then c.kill(pid,9) end;local status=ffi.new('int[1]');local r=c.waitpid(pid,status,1);if r==0 then children[pid]=true;return true end;return r==pid and status[0]==0 end}
 end
 function M.new(path,meta,openPipe)
  assert(meta.duration>0,'M4B duration unavailable'); if not openPipe then local f=io.open(exe,'rb');assert(f,'M4B decoder not installed');f:close() end
  local self={duration=meta.duration,chapters=meta.chapters or {},pos=0,volume=1,pitch=1,want=false,buf='',q={},eof=false,failed=false,started=false}
- local function close() if self.pipe then local p=self.pipe;self.pipe=nil;return p:close() end;return true end
+ local function close(cancel) if self.pipe then local p=self.pipe;self.pipe=nil;return p:close(cancel) end;return true end
  local function reset(t)
-  if self.out then self.out:stop();self.out:release() end;close()
+  if self.out then self.out:stop();self.out:release() end;close(true)
   self.out=love.audio.newQueueableSource(rate,16,2,slots);self.out:setVolume(self.volume);if self.pitch~=1 then self.out:setPitch(self.pitch) end;self.pos=t;self.buf='';self.q={};self.eof=false;self.failed=false;self.failure=nil;self.started=false
  end
  reset(0)
@@ -215,8 +223,8 @@ function M.new(path,meta,openPipe)
  function self:pause() self.want=false;self.out:pause() end
  function self:isPlaying() return self.want end
  function self:seek(t) local wanted=self.want;reset(math.max(0,math.min(t,self.duration-.001)));self.want=wanted end
- function self:stop() self.want=false;self.out:stop();close() end
- function self:release() close();self.out:release() end
+ function self:stop() self.want=false;self.out:stop();close(true) end
+ function self:release() close(true);self.out:release() end
  function self:pump()
   if not self.want then return end
   if self.started then
@@ -292,7 +300,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
           pixels[#pixels+1]=string.char(math.floor((a>0 and r/a or 0)*255+.5),math.floor((a>0 and g/a or 0)*255+.5),math.floor((a>0 and b/a or 0)*255+.5),math.floor(a*255/4+.5)) end end; data:release(); return table.concat(pixels)
       end);if ok then raw=result else log('ART_IMPORT_FAILED '..p..' '..tostring(result)) end
     end
-    local f=io.open(target..'.tmp','wb'); if f then f:write(raw);f:close();os.rename(target..'.tmp',target) end
+    local f=io.open(target..'.tmp','wb'); if f then f:write(raw);f:close();os.rename(target..'.tmp',target);if kind=='game' then log((#raw>0 and 'ART_IMPORTED ' or 'ART_MISSING ')..p) end end
   end
   local backgroundJob=nil
   local function backgroundStart()
@@ -484,6 +492,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   end
   function love.load() backgroundStart();log('READY'); restoreSession(); publish(); metaOut=io.open(dir..'/metadata.tmp','w') end
   function love.update(dt)
+    M4Stream.reap()
     if petAudio then petAudio:update(dt,os.time) end
     if backgroundJob and not efficiency.hidden then backgroundStep() end
     -- The private session owns this append-only file until the worker exits.
@@ -526,7 +535,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     end; publish() end
     if timer>0 then timer=math.max(0,timer-dt); if timer==0 then restorePlay=false; if source then safe('timer pause',source.pause,source); local ok,t=safe('timer tell',source.tell,source);if ok then pos=finite(t,0,864000,pos) end end; active=false; saveSession(); publish(); log('SLEEP_TIMER_PAUSED') end end
     checkpoint=checkpoint+dt; if checkpoint>=10 then checkpoint=0; if not pending and not quitting then saveSession() end end
-    if not efficiency.hidden and thumbQueue[thumbAt] then local t=thumbQueue[thumbAt]; thumbAt=thumbAt+1; safe('thumbnail',thumbnail,t[1],t[2]); if thumbAt>#thumbQueue then thumbQueue={}; thumbAt=1 end elseif not efficiency.hidden and metaOut then safe('index',indexOne) end
+    if not efficiency.hidden and not pending and thumbQueue[thumbAt] then local t=thumbQueue[thumbAt]; thumbAt=thumbAt+1; safe('thumbnail',thumbnail,t[1],t[2]); if thumbAt>#thumbQueue then thumbQueue={}; thumbAt=1 end elseif not efficiency.hidden and not pending and metaOut then safe('index',indexOne) end
     -- Keep visible controls, queued PCM and active cries at the original cadence.
     -- LOVE streams MP3 independently; hidden playback needs fewer Lua polls.
     local fast=pending or (petAudio and petAudio.cry) or (not efficiency.hidden and (active or metaOut or thumbQueue[thumbAt])) or (active and M4B.is(path))
@@ -890,7 +899,14 @@ end
 local function artIcon(i)
  if not sprites[i] then sprites[i]=sprite(unhex(polish.icons[i]),48,48) end; return sprites[i]
 end
+local disc
+polish.hints.pokeball={15,15,''}
 local function hint(n,x,y)
+ if n=='pokeball' then
+  disc(x+7,y+7,7,'48546B');disc(x+7,y+7,6,'F2EDF0');
+  for yy=-5,0 do local w=math.floor(math.sqrt(36-yy*yy));fill(x+7-w,y+7+yy,math.max(1,w*2),1,'C95C7B') end
+  fill(x+1,y+6,12,2,'48546B');disc(x+7,y+7,3,'48546B');disc(x+7,y+7,2,'FFF6F0');return
+ end
  local id='hint'..n; local v=polish.hints[n]; if not v then return end
  if not sprites[id] then sprites[id]=sprite(unhex(v[3]),v[1],v[2]) end; blit(sprites[id],x,y)
 end
@@ -918,7 +934,7 @@ end
 local function panel(x,y,w,h,on)
  soft(x,y+2,w,h,6,'B0BAC7','9CA9B9'); soft(x,y,w,h,6,on and '56BDAE' or 'B5C0CD',on and '329F97' or 'A4B0BE'); soft(x+1,y+1,w-2,h-2,5,'FFFFFF',on and 'CBEBE8' or 'E3E9F0')
 end
-local function disc(cx,cy,rr,c)
+disc=function(cx,cy,rr,c)
  for dy=-rr,rr do local dx=math.floor(math.sqrt(rr*rr-dy*dy)); fill(cx-dx,cy+dy,2*dx+1,1,c) end
 end
 local function icon(i,x,y)
@@ -1636,8 +1652,8 @@ local function draw()
  if page=='home' then
   text('HOME',12,4,75,ink,12);center(clockLabel,112,4,96,ink,12)
   if Library.devActive then text('U',211,4,12,'319D91',12) elseif active then hint('note',208,3) end
-  if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('heart',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
- else text(({gba='Games',music='Music',player='Now playing',booktools='Audiobook tools',musictools='Music controls',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
+  if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('pokeball',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
+ else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
  soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
  if page=='home' then
@@ -1657,7 +1673,16 @@ local function draw()
  elseif page=='powerdetails' then panel(12,29,296,170,false);for i,line in ipairs(Q.powerRows or {}) do text(line,22,37+(i-1)*21,276,ink,11) end;center(Q.message~='' and Q.message or 'A: export report  B: back',12,204,296,muted,10)
  elseif page=='booktools' then Q.drawBooks()
  elseif page=='player' then
-  widget(); panel(12,151,296,52,false); local book=Library.bookKey(path);text(book and (Library.chapter~='' and Library.chapter or (book==path and name(book) or book:sub(12))) or 'Volume '..math.floor(vol*100)..'%',23,157,270,ink,14); text(Library.mediaError~='' and Library.mediaError or book and ('Speed '..Library.speed..'x  |  Y: '..(Library.chapterTimer and 'Chapter timer ON' or 'End chapter timer')) or (artKey==path and artAlbum~='' and artAlbum or 'Left / Right: seek 5 seconds'),23,178,270,muted,11); if book then center('L2: book tools  Left/Right: 30 sec',10,204,300,muted,10) end
+  widget();panel(12,140,296,75,false)
+  local book=Library.bookKey(path);local pct=dur>0 and math.floor(math.max(0,math.min(100,pos/dur*100))) or 0
+  local remaining=math.max(0,dur-pos)/(book and math.max(.5,tonumber(Library.speed) or 1) or 1)
+  local subtitle=book and (Library.chapter~='' and Library.chapter or (book==path and name(book) or book:sub(12))) or (artKey==path and artAlbum~='' and artAlbum or 'Music playback')
+  text(subtitle,23,144,272,ink,12)
+  text((active and 'Playing' or 'Paused')..'  '..pct..'%  |  '..clock(remaining)..' left',23,162,272,muted,11)
+  local sleep=Library.chapterTimer and 'Chapter end' or timerRemaining>0 and clock(timerRemaining) or 'Off'
+  text((book and ('Speed '..Library.speed..'x  |  ') or '')..'Vol '..math.floor(vol*100)..'%  |  Sleep '..sleep,23,179,272,muted,10)
+  text(Library.mediaError~='' and Library.mediaError or (book and 'L2: tools   Left/Right: 30 sec   A: pause' or 'L2: controls   Left/Right: 5 sec   A: pause'),23,198,272,Library.mediaError~='' and 'A03570' or muted,10)
+
  elseif page=='last' then
   panel(12,45,296,143,false); tile(3,24,68); if lastIndex then libraryArt({kind='game',art=lastIndex},31,75,48) end; text(lastGame and Library.gameTitle(lastGame,gamePrefs) or 'No game played yet',101,67,195,ink,14); text(lastGame and 'Launch game' or 'Choose a game',101,91,195,muted,12); text('Manual saves / states only',24,151,272,muted,12)
  elseif page=='settings' then Q.drawSettings()
@@ -1710,7 +1735,7 @@ local function draw()
   panel(12,36,296,76,fileSel==1); text('Music / '..#songs..' tracks',24,49,270,ink,14); text('Open music library',24,73,270,muted,11)
   panel(12,123,296,76,fileSel==2); text('roms / '..#games..' games',24,136,270,ink,14); text('Open game library',24,160,270,muted,11)
  elseif page=='pokemon' then
-  panel(12,42,296,155,false);center('Pokemon virtual pet',18,54,284,ink,17);hint('heart',152,81)
+  panel(12,42,296,155,false);center('Pokemon virtual pet',18,54,284,ink,17);hint('pokeball',152,81)
   center(Library.petReady and 'Opening your pet...' or 'Pet game not installed',18,106,284,ink,14)
   if not Library.petReady then center('Install the Pokemon pet package',18,131,284,muted,12);center('R2 or B to return',18,158,284,muted,11) end
  elseif page=='tama' then drawPet()
@@ -1725,7 +1750,7 @@ local function draw()
  local function centeredPair(key,symbol,c)
   local w=polish.hints[key][1]+3+polish.hints[symbol][1];return pair(key,symbol,math.floor(c-w/2+.5))
  end
- if page=='home' then pair('keyL2','note',12);centeredPair('keyA','play',160);pair('keyR2','heart',266)
+ if page=='home' then pair('keyL2','note',12);centeredPair('keyA','play',160);pair('keyR2','pokeball',266)
  elseif page=='booktools' then hint('keyA',12,222);text(Q.book.mode=='name' and 'Save' or 'Choose',34,224,105,muted,10);pair('keyB','back',274)
  elseif page=='music' or page=='gba' then
   pair('keyL2','note',12);soft(79,223,13,13,6,'FFFFFF','D5DFE8');center('Y',79,223,13,ink,10);for i=0,2 do fill(95+i*4,227,3,6,'8194A9') end
@@ -1834,7 +1859,7 @@ while running do
  local bgx,bgy=backgroundOffset()
  local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Library.bgKey or '',math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
  if now>=rpgNoticeUntil and (rpgNotice or Library.petNotice) then rpgNotice=nil;Library.petNotice=nil;lastFrame=nil end
- if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
+ if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=1000 or elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
  if page=='pokemon' and Library.petReady then if Library.petRuntime then local f=io.open(ipc..'/pet-return','w');if f then f:write(backPage=='album' and 'music' or backPage,'\n',home,'\n',grids.gba.tab,'\n',grids.gba.sel,'\n',grids.music.tab,'\n',grids.music.sel,'\n');f:close() end end;running=false;code=43 end
  sdl.SDL_Delay((gridMoving or Q.anim.busy) and 20 or 35)
  else

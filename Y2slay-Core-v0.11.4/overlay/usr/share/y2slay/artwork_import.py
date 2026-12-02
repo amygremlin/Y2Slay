@@ -1,5 +1,5 @@
 """Discover user artwork case-insensitively; source files are never rewritten."""
-import hashlib,os,struct
+import hashlib,os,struct,re
 from pathlib import Path
 EXT={'.png','.jpg','.jpeg','.bmp','.tga'}
 def dimensions(p):
@@ -37,8 +37,8 @@ def safe_image(p,root):
 
 def index(root,games,output):
     root=Path(root);output=Path(output);images={}
-    for dirname in ('icons','Icons','Artwork'):
-        base=root/dirname
+    for base in sorted(root.iterdir()):
+        if base.name.casefold() not in ('icon','icons','artwork'):continue
         if base.is_symlink() or not base.is_dir():continue
         for directory,dirs,files in os.walk(base,followlinks=False):
             dirs[:]=sorted(d for d in dirs if not (Path(directory)/d).is_symlink())
@@ -46,7 +46,16 @@ def index(root,games,output):
             for f in sorted(files):
                 p=Path(directory)/f
                 if len(images)>=4096:break
-                if safe_image(p,root):images.setdefault(str(p.relative_to(root)).casefold(),str(p.relative_to(root)))
+                rel=p.relative_to(root);normal=Path('icons',*rel.parts[1:])
+                if safe_image(p,root):images.setdefault(str(normal).casefold(),str(rel))
+    def title(value):
+        value=re.sub(r'\[[^]]*\]|\([^)]*\)','',value)
+        return ''.join(c for c in value.casefold() if c.isalnum())
+    aliases={}
+    for key,rel in images.items():
+        p=Path(key);stem=p.stem
+        if Path(stem).suffix.lower() in ('.gba','.gb','.gbc'):stem=Path(stem).stem
+        aliases.setdefault((p.parent.name.casefold(),title(stem)),[]).append(rel)
     rows=[]
     for game in games:
         p=Path(game);stem=p.with_suffix('') if p.suffix else p
@@ -56,13 +65,19 @@ def index(root,games,output):
                 found=images.get(str(base).casefold()+ext)
                 if found:break
             if found:break
+        if not found:
+            for system in (p.parent.name.casefold(),'icons'):
+                matches=aliases.get((system,title(stem.name)),[])
+                if len(matches)==1:found=matches[0];break
         if found:rows.append(game+'\t'+found+'\n')
     if rows:(output/'artwork.tsv').write_text(''.join(rows))
     source=None
-    for folder in (root,root/'Backgrounds',root/'Wallpapers'):
+    folders=[root]+sorted(p for p in root.iterdir() if p.name.casefold() in ('background','backgrounds','wallpaper','wallpapers'))
+    for folder in folders:
         if folder.is_symlink() or not folder.is_dir():continue
-        choices=sorted(p for p in folder.iterdir() if p.stem.casefold() in ('wallpaper','background','current') and safe_image(p,root))
+        choices=sorted((p for p in folder.iterdir() if safe_image(p,root) and (folder!=root or p.stem.casefold() in ('wallpaper','background','current'))),key=lambda p:(p.stem.casefold() not in ('current','wallpaper','background'),p.name.casefold()))
         if choices:source=choices[0];break
+    print('ARTWORK_INDEX games=%d matched=%d background=%s' % (len(games),len(rows),'found' if source else 'missing'),flush=True)
     if source:
         raw=source.read_bytes();key=hashlib.sha256(raw).hexdigest();cache=root/'.art-cache'
         if cache.is_symlink():return

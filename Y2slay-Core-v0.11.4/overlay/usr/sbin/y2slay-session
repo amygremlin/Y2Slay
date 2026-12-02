@@ -47,6 +47,13 @@ mkdir -p "$ROOT" || exec /usr/sbin/y2slay-recovery
 # Explicit new update entry point; immutable built-in shell is the seed.
 stock07=2061c938fb1d1fcd71b8b91ddbd9b1a8fdc51d5500ad4ac86d2dcd91b03bfd3a
 installed=$(sha256sum "$ROOT/launch.sh" 2>/dev/null | cut -d ' ' -f1)
+# Exact delivered device-polish launcher; leave custom launchers intact.
+if [ "$installed" = 6f905ea39b4c7faa65539cc3c018fba2758150ed07dee9771853243fbaafc44e ] || [ "$installed" = 1bcff918d2aeb1d203472654f36ad2fd528ad352c8a89918eec9f8ea079c667a ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre-device-repair-backup.sh" &&
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" &&
+    mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+    rm -f "$ROOT/.launcher-code-version"
+fi
 # Exact audiobook-upgrade launcher; preserve custom launchers and all user data.
 if [ "$installed" = eb055c10e851a57e81eac8ed9d4c3f6640ea3c574ca46acb086f191dc185e6f0 ] ||
    [ "$installed" = 7531bb7bf92c92c00d1edf66568a9d72c9d78e853ebc451f16afd1e75e2a21e6 ]; then

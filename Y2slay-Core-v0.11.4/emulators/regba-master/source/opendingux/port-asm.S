@@ -10,7 +10,7 @@
 # $5 = parameter #2: unsigned int CodeLength
 # Clobbered: $1, $2, $4, $5
 ReGBA_MakeCodeVisible:
-#ifdef MIPS_32R2
+#if defined(MIPS_32R2) && !defined(MIPS_XBURST)
   rdhwr $1, $1            # read SYNCI_Step into $1
   beq   $1, $0, 2f        # no need to use SYNCI? return
   addiu $2, $1, -1

@@ -79,12 +79,39 @@ struct ReuseHeader {
 
 /* These represent code caches. */
 FULLY_UNINITIALIZED(uint8_t readonly_code_cache[READONLY_CODE_CACHE_SIZE])
-  __attribute__((aligned(CODE_ALIGN_SIZE)));
+  __attribute__((aligned(65536)));
 uint8_t* readonly_next_code = readonly_code_cache;
 
 FULLY_UNINITIALIZED(uint8_t writable_code_cache[WRITABLE_CODE_CACHE_SIZE])
-  __attribute__((aligned(CODE_ALIGN_SIZE)));
+  __attribute__((aligned(65536)));
 uint8_t* writable_next_code = writable_code_cache;
+
+#ifdef GCW_ZERO
+#include <sys/mman.h>
+#include <unistd.h>
+/* Linux does not promise executable .bss. Only the two JIT arenas need it. */
+int ReGBA_PrepareCodeCaches(void)
+{
+  long page = sysconf(_SC_PAGESIZE);
+  if (page <= 0 || page > 65536) return -1;
+  if (mprotect(readonly_code_cache, READONLY_CODE_CACHE_SIZE, PROT_READ|PROT_WRITE|PROT_EXEC) != 0) return -1;
+  return mprotect(writable_code_cache, WRITABLE_CODE_CACHE_SIZE, PROT_READ|PROT_WRITE|PROT_EXEC);
+}
+int ReGBA_TestCodeCaches(void)
+{
+  uint32_t *code = (uint32_t *)readonly_code_cache;
+  unsigned n;
+  for (n=42;n<=43;n++) {
+    code[0]=0x24020000|n; /* addiu v0,zero,n */
+    code[1]=0x03e00008; /* jr ra */
+    code[2]=0;          /* delay slot */
+    ReGBA_MakeCodeVisible(code,12);
+    if (((int (*)(void))code)() != (int)n) return -1;
+  }
+  return 0;
+}
+#endif
+
 
 /* These represent Metadata Areas. */
 FULLY_UNINITIALIZED(uint32_t *rom_branch_hash[ROM_BRANCH_HASH_SIZE]);

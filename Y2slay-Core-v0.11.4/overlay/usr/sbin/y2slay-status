@@ -38,9 +38,13 @@ sample_battery() {
             v=; IFS= read -r v < "$d/status"
             case "$v" in Charging|Discharging|'Not charging'|Full) b_status=$v;; esac
         fi
-        if [ "$b_percent" != unknown ] || [ "$b_voltage" != unknown ]; then
-            battery=$b_percent; voltage=$b_voltage; charging=$b_status
+        if [ "$b_percent" != unknown ]; then
+            battery=$b_percent; charging=$b_status
+            [ "$b_voltage" = unknown ] || voltage=$b_voltage
             break
+        fi
+        if [ "$voltage" = unknown ] && [ "$b_voltage" != unknown ]; then
+            voltage=$b_voltage; charging=$b_status
         fi
     done
 }

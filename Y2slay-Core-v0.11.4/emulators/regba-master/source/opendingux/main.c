@@ -138,8 +138,18 @@ void init_main()
 	StatsInitGame();
 }
 
+extern int ReGBA_PrepareCodeCaches(void);
+extern int ReGBA_TestCodeCaches(void);
 int main(int argc, char *argv[])
 {
+ if (ReGBA_PrepareCodeCaches() != 0) { perror("ReGBA executable code cache"); return 1; }
+ if (argc==2 && strcmp(argv[1],"--jit-selfcheck")==0) {
+  int result=ReGBA_TestCodeCaches();
+  if (result==0) puts("Y2SLAY_GBA_JIT executable cache + rewritten code passed");
+  return result==0 ? 0 : 1;
+ }
+ fprintf(stderr,"Y2SLAY_GBA_JIT_READY\n");
+
 	u32 i;
 	u32 vcount = 0;
 	u32 ticks;
@@ -170,6 +180,7 @@ int main(int argc, char *argv[])
 	}
 
 	init_video();
+    fprintf(stderr,"Y2SLAY_GBA_VIDEO_READY\n");
     if (y2_enabled()) y2_launch_animation(OutputSurface);
 
 	// Copy the user's .gpsp directory into main_path
@@ -187,9 +198,9 @@ int main(int argc, char *argv[])
 	sprintf(file, "%s/gba_bios.bin", main_path);
 
 	if (argc > 1) {
-		sprintf(file, "%s", argv[1]);
-		dirname(file);
-		sprintf(file, "%s/gba_bios.bin", file);
+        char parent[MAX_PATH + 1];
+        snprintf(parent, sizeof(parent), "%s", argv[1]);
+        snprintf(file, sizeof(file), "%s/gba_bios.bin", dirname(parent));
 	}
 
 	if(load_bios(file) == -1)
@@ -215,6 +226,7 @@ int main(int argc, char *argv[])
 	ReGBA_ProgressUpdate(3, 3);
 	ReGBA_ProgressFinalise();
 
+	fprintf(stderr,"Y2SLAY_GBA_BIOS_READY\n");
 	init_main();
 	init_sdlaudio();
 	init_sound();
@@ -293,6 +305,7 @@ int main(int argc, char *argv[])
 #endif
 	}
 
+	fprintf(stderr,"Y2SLAY_GBA_ROM_READY\n");
 	// We'll never actually return from here.
 
 	SetGameResolution();

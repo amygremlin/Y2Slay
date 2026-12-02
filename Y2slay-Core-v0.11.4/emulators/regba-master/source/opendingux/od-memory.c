@@ -34,8 +34,10 @@ uint8_t* ReGBA_MapEntireROM(FILE_TAG_TYPE File, size_t Size)
 		MAP_PRIVATE,
 		fileno(File),
 		0 /* offset into file */);
+	if (Result == MAP_FAILED) return NULL;
 	if (Result != NULL)
 	{
+		MappedFileSize = Size;
 		MappedFile = File;
 #  if TRACE_MEMORY
 		ReGBA_Trace("I: Mapped a ROM to memory via the operating system");

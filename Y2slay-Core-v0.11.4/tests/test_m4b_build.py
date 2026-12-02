@@ -27,7 +27,7 @@ class M4BBuildTests(unittest.TestCase):
             args=['bash',str(BASE/'scripts/test-m4b-target.sh'),str(p),shutil.which('ffmpeg'),str(p/'fixtures')]
             ok=subprocess.run(args,env=env,capture_output=True,text=True,timeout=40)
             self.assertEqual(ok.returncode,0,ok.stdout+ok.stderr)
-            self.assertEqual(ok.stdout.count('M4B PASS'),4)
+            self.assertEqual(ok.stdout.count('M4B PASS'),8)
             q.write_text('#!/bin/sh\nexit 0\n')
             bad=subprocess.run(args,env=env,capture_output=True,text=True,timeout=40)
             self.assertNotEqual(bad.returncode,0)

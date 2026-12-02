@@ -13,7 +13,7 @@ local function source(p)
  opened=p;position=0;playing=false;pitch=1
  return {stop=function() playing=false end,release=function() end,getDuration=function() return 200 end,setVolume=function() end,setPitch=function(_,v)pitch=v end,play=function() playing=true;return true end,pause=function() playing=false end,seek=function(_,t)position=t end,tell=function()return position end,isPlaying=function()return playing end,chapters=p:match('m4b$') and {{start=0,title='First'},{start=50,title='Second'}} or nil}
 end
-package.loaded.m4bstream={new=function(p)return source(p)end}
+package.loaded.m4bstream={reap=function()end,new=function(p)return source(p)end}
 love={timer={sleep=function()end},filesystem={getInfo=function(p)local f=io.open(p);if f then f:close();return {} end end},audio={newSource=source},event={quit=function()end}}
 local function cmd(s)local f=assert(io.open('commands','a'));f:write(s,'\\n');f:close()end
 local function step(n)for i=1,n do love.update(.1) end end

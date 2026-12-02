@@ -29,3 +29,16 @@ R2 opens Pokémon from launcher pages and overlays, including Watch Mode; it nev
 ## USB console access
 
 See USB-CONSOLE.md and the bundled host helpers. This is an opt-in ten-minute MTP session and an authenticated host-to-Cloud relay, not a console SSH server or arbitrary remote shell. Power, USB, audio output, MTP stability and long-session behavior still require physical evidence. The earlier hours-later launcher exit is not declared fixed by this update.
+
+
+## Device regression follow-up
+
+The new device log records ReGBA segmentation faults during launch. Its code caches now explicitly request executable permission on only their own page-aligned arenas; XBurst uses kernel cache maintenance. A native MIPS probe executes and rewrites code before image assembly. Startup phase messages make any remaining hardware failure identifiable. Corrected an overlapping BIOS-path format operation. This is not a claim that the reported ROM has been tested on the console.
+
+Artwork folders accept Icon, Icons or Artwork with any letter case. ROM release/patch tags in parentheses or brackets may be omitted from the image filename when the normalized match is unique. Exact filenames take priority; ambiguous matches are not guessed. Any supported filename in Backgrounds/Wallpapers (singular or plural, any case) can be selected automatically, with current/wallpaper/background preferred, then filename order. Originals are preserved. Refresh USB library after copying. Logs now include discovery counts and game-art results.
+
+The player adds playing/paused status, progress percentage, remaining listening time, volume, sleep timer and audiobook speed/chapter details. The Pokémon entry/status heart is replaced by a Poké Ball.
+
+M4B seeks and cancellation do not block waiting for the previous FFmpeg process. Only the decoder child is terminated; queued children are reaped without waiting. Chapter metadata stays with the existing bounded reader; FFmpeg skips its redundant chapter-track scan. Native decoder tests include AAC and ALAC files with valid media offsets and metadata beyond 700 MiB. These sparse fixtures test file addressing, not an hours-long playback soak or the user's exact audiobook. No arbitrary whole-file size limit is imposed by the player. Multi-second UI frames remain logged even after the initial diagnostic quota.
+
+The newly uploaded physical Power-details report confirms jz-battery provides roughly 4.16 V, with no capacity, charge/energy counter, current or charging-status measurement. Voltage is retained as the honest fallback. A percentage remains blocked on calibration or driver support; this build does not invent one. Real capacity from another battery supply now takes priority over an earlier voltage-only supply.
