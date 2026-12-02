@@ -94,3 +94,5 @@ target. This also selects pinned host-dtc through the existing upstream
 package recipe. It changes neither the saved release configuration nor the
 Linux source/configuration. Regression checks cover ordering, FIT support and
 checksum-table restoration when the host-tools target fails.
+
+Correction validation: 352 host tests passed in 31.919 seconds, zero failures/skips. Replacement baseline run: https://github.com/amygremlin/Y2Slay/actions/runs/46805167764 at commit 3047e28. It is in progress; the host-tool correction has not yet completed native CI validation.
