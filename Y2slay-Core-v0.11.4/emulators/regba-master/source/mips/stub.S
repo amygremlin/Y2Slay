@@ -1,3 +1,5 @@
+# O32 C callees own the caller's first 16 stack bytes for argument spills.
+# Keep bridge saves above that area and frames aligned to eight bytes.
 # unofficial gameplaySP kai
 #
 # Copyright (C) 2006 Exophase <exophase@gmail.com>
@@ -232,16 +234,16 @@
 mips_update_gba:
   sw $4, REG_PC($16)              # current PC = $4
 
-  addiu $sp, $sp, -4              # make room on the stack
-  sw $ra,($sp)                    # save return address
+  addiu $sp, $sp, -24              # make room on the stack
+  sw $ra,16($sp)                    # save return address
   collapse_flags                  # update cpsr
   save_registers                  # save registers
   jal update_gba                  # process the next event
   sw $0, CHANGED_PC_STATUS($16)
 
   lw $1, CHANGED_PC_STATUS($16)   # load the new value 3 instructions early
-  lw $ra, ($sp)                   # restore return address
-  addiu $sp, $sp, 4               # fix stack
+  lw $ra, 16($sp)                   # restore return address
+  addiu $sp, $sp, 24               # fix stack
   
   bne $1, $0, lookup_pc
   addu $17, $2, $0                # $17 = new cycle count (delay slot)
@@ -320,19 +322,19 @@ mips_indirect_branch_dual:
   addiu $ra, $ra, -8              # rewind return address to function call
   sw $1, ($ra)                    # modify to call new handler
   
-  addiu $sp, $sp, -12             # adjust the stack to allow for a call
-  sw    $ra, 0($sp)               # save the return address (branch delay)
-  sw    $4,  4($sp)
-  sw    $5,  8($sp)
+  addiu $sp, $sp, -32             # adjust the stack to allow for a call
+  sw    $ra, 16($sp)               # save the return address (branch delay)
+  sw    $4,  20($sp)
+  sw    $5,  24($sp)
 
   move  $4, $ra                    # parameter #1: start of code to be flushed
   jal   ReGBA_MakeCodeVisible
   ori   $5, $0, 4                  # parameter #2: length (branch delay)
 
-  lw    $ra, 0($sp)
-  lw    $4,  4($sp)
-  lw    $5,  8($sp)
-  addiu $sp, $sp, 12              # adjust the stack back
+  lw    $ra, 16($sp)
+  lw    $4,  20($sp)
+  lw    $5,  24($sp)
+  addiu $sp, $sp, 32              # adjust the stack back
 
 #ifdef PERFORMANCE_IMPACTING_STATISTICS
   la $1, Stats
@@ -389,19 +391,19 @@ mips_indirect_branch_dual:
   addiu $ra, $ra, -8              # rewind return address to function call
   sw $1, ($ra)                    # modify to call new handler
 
-  addiu $sp, $sp, -12             # adjust the stack to allow for a call
-  sw    $ra, 0($sp)               # save the return address (branch delay)
-  sw    $4,  4($sp)
-  sw    $5,  8($sp)
+  addiu $sp, $sp, -32             # adjust the stack to allow for a call
+  sw    $ra, 16($sp)               # save the return address (branch delay)
+  sw    $4,  20($sp)
+  sw    $5,  24($sp)
 
   move  $4, $ra                    # parameter #1: start of code to be flushed
   jal   ReGBA_MakeCodeVisible
   ori   $5, $0, 4                  # parameter #2: length (branch delay)
 
-  lw    $ra, 0($sp)
-  lw    $4,  4($sp)
-  lw    $5,  8($sp)
-  addiu $sp, $sp, 12              # adjust the stack back
+  lw    $ra, 16($sp)
+  lw    $4,  20($sp)
+  lw    $5,  24($sp)
+  addiu $sp, $sp, 32              # adjust the stack back
 
 #ifdef PERFORMANCE_IMPACTING_STATISTICS
   la $1, Stats
@@ -2448,8 +2450,8 @@ execute_store_io_u8:
   region_check 4, patch_store_u8
   andi $5, $5, 0xFF               # make value 8bit (BNE delay slot)
   andi $4, $4, 0x3FF              # wrap around address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
 
   save_registers
   jal write_io_register8          # write the value out
@@ -2556,8 +2558,8 @@ execute_store_io_u16:
   region_check 4, patch_store_u16
   andi $5, $5, 0xFFFF             # make value 16bit
   andi $4, $4, 0x3FE              # wrap around/align address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
 
   save_registers
   jal write_io_register16         # write the value out
@@ -2658,8 +2660,8 @@ execute_store_io_u32:
   region_check 4, patch_store_u32
   nop                             # cannot delay usefully here (depends on $4)
   andi $4, $4, 0x3FC              # wrap around/align address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
 
   save_registers
   jal write_io_register32         # write the value out
@@ -2873,17 +2875,17 @@ execute_load_full_u8:
 #endif
 
 ext_load_u8:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory8                # read the value
   nop
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 #execute_load_s8:
 execute_load_full_s8:
@@ -2904,13 +2906,13 @@ execute_load_full_s8:
   nop                             # cannot delay usefully here
 
 ext_load_s8:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory8                # read the value
   nop
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
 #ifdef MIPS_32R2
@@ -2920,7 +2922,7 @@ ext_load_s8:
   sra $2, $2, 24
 #endif
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 #execute_load_u16:
 execute_load_full_u16:
@@ -2956,17 +2958,17 @@ execute_load_full_u16:
 #endif
 
 ext_load_u16:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory16               # read the value
   nop
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 #execute_load_s16:
 execute_load_full_s16:
@@ -3002,13 +3004,13 @@ execute_load_full_s16:
 #endif
 
 ext_load_s16:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory16_signed        # read the value
   nop
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
 #ifdef MIPS_32R2
@@ -3018,7 +3020,7 @@ ext_load_s16:
   sra $2, $2, 16
 #endif
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 #execute_load_u32:
 execute_load_full_u32:
@@ -3054,31 +3056,31 @@ execute_load_full_u32:
 #endif
 
 ext_load_u32:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory32               # read the value
   nop
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 ext_aligned_load32:
-  addiu $sp, $sp, -8              # make room on the stack for $ra
-  sw $ra, ($sp)                   # store return address
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)                   # store return address
   save_registers
   jal read_memory32               # read the value
-  sw $6, 4($sp)                   # save the GBA PC register (branch delay)
+  sw $6, 20($sp)                   # save the GBA PC register (branch delay)
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
-  lw $6, 4($sp)                   # restore the GBA PC register
+  lw $6, 20($sp)                   # restore the GBA PC register
 
   jr $ra                          # return
-  addiu $sp, $sp, 8               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 # General ext memory routines
 
@@ -3110,45 +3112,45 @@ alert_loop:
   addu $17, $2, $0                # $17 = new cycle counter
 
   j lookup_pc
-  addiu $sp, $sp, 4               # fix the stack (delay slot)
+  addiu $sp, $sp, 24               # fix the stack (delay slot)
 
 irq_alert:
   restore_registers
   j lookup_pc                     # PC has changed, get a new one
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 no_alert:
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # we can return
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 smc_dma:
   j lookup_pc
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 
 ext_store_eeprom:
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_eeprom                # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # we can return
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 # 8bit ext memory routines
 
 ext_store_io8:
   andi $5, $5, 0xFF               # make value 8bit
   andi $4, $4, 0x3FF              # wrap around address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_io_register8          # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
@@ -3202,17 +3204,17 @@ ext_store_oam8:
 ext_store_backup:
   andi $5, $5, 0xFF               # make value 8bit
   andi $4, $4, 0xFFFF             # mask value
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_backup                # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # we can return
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 .data
 .align 2
@@ -3259,8 +3261,8 @@ ext_store_u8:
 ext_store_io16:
   andi $4, $4, 0x3FF              # wrap around address
   andi $5, $5, 0xFFFF             # make value 16bit
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_io_register16         # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
@@ -3307,17 +3309,17 @@ ext_store_oam16:
 
 ext_store_rtc:
   andi $5, $5, 0xFFFF             # make value 16bit
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_rtc                   # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
 
-  lw $ra, ($sp)                   # restore return address
+  lw $ra, 16($sp)                   # restore return address
   restore_registers
 
   jr $ra                          # we can return
-  addiu $sp, $sp, 4               # fix the stack (delay)
+  addiu $sp, $sp, 24               # fix the stack (delay)
 
 .data
 .align 2
@@ -3362,8 +3364,8 @@ ext_store_u16:
 
 ext_store_io32:
   andi $4, $4, 0x3FF              # wrap around address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_io_register32         # write the value out
   sw $6, REG_PC($16)              # save the PC (delay slot)
@@ -3451,8 +3453,8 @@ ext_store_u32:
 
 ext_store_io32a:
   andi $4, $4, 0x3FF              # wrap around address
-  addiu $sp, $sp, -4              # make room on the stack for $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # make room on the stack for $ra
+  sw $ra, 16($sp)
   save_registers
   jal write_io_register32         # write the value out
   sw $6, REG_SAVE($16)            # save a2 (delay)
@@ -3588,8 +3590,8 @@ execute_read_spsr:
 # $4: Current pc
 
 execute_swi:
-  addiu $sp, $sp, -4              # push $ra
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24              # push $ra
+  sw $ra, 16($sp)
   lui $1, %hi(SUPERVISOR_LR)
   sw $4, %lo(SUPERVISOR_LR)($1)   # store next PC in the supervisor's LR
   collapse_flags                  # get cpsr in $2
@@ -3607,11 +3609,11 @@ execute_swi:
   jal set_cpu_mode                # set the CPU mode to supervisor
   ori $4, $0, 3                   # 3 is supervisor mode (delay slot)
 
-  lw $ra, ($sp)                   # pop $ra
+  lw $ra, 16($sp)                   # pop $ra
   restore_registers
 
   jr $ra                          # return
-  addiu $sp, $sp, 4               # fix stack (delay slot)
+  addiu $sp, $sp, 24               # fix stack (delay slot)
 
 # $4: pc to restore to
 # returns in $4
@@ -3632,18 +3634,18 @@ execute_spsr_restore:
 #endif
   sw $1, REG_CPSR($16)            # cpsr = spsr[cpu_mode]
   extract_flags_body              # extract flags from $1
-  addiu $sp, $sp, -4
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24
+  sw $ra, 16($sp)
   save_registers
   jal execute_spsr_restore_body   # do the dirty work in this C function
   nop
 
-  lw $ra, ($sp)
+  lw $ra, 16($sp)
   restore_registers
   addu $4, $2, $0                 # move return value to $4
 
   jr $ra
-  addiu $sp, $sp, 4
+  addiu $sp, $sp, 24
 
 no_spsr_restore:
   jr $ra
@@ -3660,8 +3662,8 @@ execute_store_cpsr:
   and $2, $2, $4                  # $2 = (cpsr & (~store_mask))
   or $1, $1, $2                   # $1 = new cpsr combined with old
   extract_flags_body              # extract flags from $1
-  addiu $sp, $sp, -4
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24
+  sw $ra, 16($sp)
   save_registers
   jal execute_store_cpsr_body     # do the dirty work in this C function
   addu $4, $1, $0                 # load the new CPSR (delay slot)
@@ -3669,18 +3671,18 @@ execute_store_cpsr:
   bne $2, $0, changed_pc_cpsr     # this could have changed the pc
   nop
 
-  lw $ra, ($sp)
+  lw $ra, 16($sp)
   restore_registers
 
   jr $ra
-  addiu $sp, $sp, 4
+  addiu $sp, $sp, 24
 
 changed_pc_cpsr:
   jal block_lookup_address_arm    # GBA address is in $4
   addu $4, $2, $0                 # load new address in $4 (delay slot)
   restore_registers               # restore registers
   jr $2                           # jump to the new address
-  addiu $sp, $sp, 4               # get rid of the old ra (delay slot)
+  addiu $sp, $sp, 24               # get rid of the old ra (delay slot)
 
 
 # $4: new spsr
@@ -3833,18 +3835,18 @@ execute_arm_translate:
   .end execute_arm_translate
 
 call_bios_hle:
-  addiu $sp, $sp, -4
-  sw $ra, ($sp)
+  addiu $sp, $sp, -24
+  sw $ra, 16($sp)
   collapse_flags
   save_registers
   jalr $1
   nop
 
-  lw $ra, ($sp)
+  lw $ra, 16($sp)
   restore_registers
 
   jr $ra
-  addiu $sp, $sp, 4               # branch delay
+  addiu $sp, $sp, 24               # branch delay
 
 .bss
 .align 2

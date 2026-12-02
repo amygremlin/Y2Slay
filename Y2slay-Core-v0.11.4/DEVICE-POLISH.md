@@ -46,3 +46,5 @@ The newly uploaded physical Power-details report confirms jz-battery provides ro
 Dark mode now retains and dims built-in wallpapers rather than discarding them. Imported backgrounds keep their original colors.
 
 The GBA gate additionally launches the actual frontend with dummy SDL drivers and a generated ARM-loop ROM, requiring three emulated video frames. SDL initialization/allocation failures now report their reason and exit safely instead of continuing with null surfaces. This does not emulate the RG280V display or audio drivers.
+
+The stronger frontend test reproduced a fault that the earlier linkage/JIT-buffer probe missed. Debugging isolated an O32 assembly/C calling-convention violation: bridge code saved its return address at offset zero of a 4-byte frame, while a compiled C callee legally spilled its argument into that address. The fix reserves the mandatory 16-byte argument area, moves saved registers above it and keeps all bridge frames eight-byte aligned, including cache maintenance. The same generated-ROM test then passed locally for eight seconds with emulated video cadence. CI repeats this gate; the physical game still requires retesting.
