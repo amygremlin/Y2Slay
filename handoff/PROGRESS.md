@@ -10,7 +10,7 @@ the tracked tree. Historical archives and historical workflows remain available.
 
 Current-instance validation:
 
-- 22 existing kernel-focused tests passed; the new tracked-workflow guard passed.
+- Full host regression suite: **351 tests passed in 43.278 seconds**, no failures or skips, with the hash-verified RC1.5 pet installation package. See `evidence/current-host-tests.log`. This includes the kernel tests and tracked-workflow guard.
 - The pinned 2022-09-22 SDK downloaded and passed SHA-256 verification.
 - The pinned Buildroot checkout recovered the SDK release configuration with
   zero kernel-setting differences from `od_gcw0_defconfig`.
