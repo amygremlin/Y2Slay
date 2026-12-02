@@ -4,6 +4,7 @@ import pathlib
 import tarfile
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 BASE = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('kernel_packager', BASE / 'scripts/build-kernel-image.py')
@@ -12,6 +13,21 @@ spec.loader.exec_module(b)
 
 
 class KernelArchiveTests(unittest.TestCase):
+    def test_broken_output_sidecar_link_is_not_followed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            rescue = root / 'rescue.gz'
+            pet = root / 'pet.zip'
+            rescue.write_bytes(b'fixture')
+            pet.write_bytes(b'fixture')
+            output = root / 'candidate.img.gz'
+            pathlib.Path(str(output) + '.json').symlink_to(root / 'outside')
+            a = SimpleNamespace(rescue=rescue, pet=pet, output=output,
+                                rescue_sha256=b.im.filehash(rescue))
+            with self.assertRaisesRegex(ValueError, 'Output sidecar'):
+                b.build(a)
+            self.assertFalse((root / 'outside').exists())
+
     def archive(self, root, name, link=False):
         path = root / 'modules.tar.gz'
         with tarfile.open(path, 'w:gz') as tf:

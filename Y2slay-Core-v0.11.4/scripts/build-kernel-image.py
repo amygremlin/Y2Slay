@@ -60,7 +60,8 @@ def build(a):
     k.need(not a.output.exists() and not a.output.is_symlink()
            and a.output.name.endswith('.img.gz'), 'Output must be a new .img.gz file')
     for suffix in ('.json', '.sha256'):
-        k.need(not Path(str(a.output) + suffix).exists(), 'Output sidecar already exists')
+        sidecar = Path(str(a.output) + suffix)
+        k.need(not sidecar.exists() and not sidecar.is_symlink(), 'Output sidecar already exists')
     # Keep all stock image gates intact, including pet ownership and both fscks.
     v.verify(SimpleNamespace(image=a.rescue, pet=a.pet, rootfs_sha256=a.rootfs_sha256,
                              allow_preview=False, workdir=a.workdir))
