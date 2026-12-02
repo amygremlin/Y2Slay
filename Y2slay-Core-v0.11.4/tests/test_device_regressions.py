@@ -21,6 +21,14 @@ class DeviceRegressionTests(unittest.TestCase):
    png=b'\x89PNG\r\n\x1a\n'+b'\0'*8+struct.pack('>II',48,48)+b'\0'*8
    for name in ('Sonic (EU).png','Sonic (US).png'):(root/'icons/GBA'/name).write_bytes(png)
    art.index(root,['roms/GBA/Sonic (JP).gba'],root/'out');self.assertFalse((root/'out/artwork.tsv').exists())
+ def test_dark_mode_keeps_builtin_wallpaper_visible(self):
+  import test_library as library
+  t=library.LibraryTests();t.setUp()
+  try:
+   Path('appearance.txt').write_text('dark\n')
+   h=library.HARNESS.replace('function sd.SDL_SetAlpha() return 0 end','local dim=false;function sd.SDL_SetAlpha(s,_,a) if s.w==352 then assert(a==82);dim=true end;return 0 end').replace('assert(code==0 and flips>2)','assert(code==0 and flips>2 and dim)')
+   t.lua('local scenario="unavailable";local events={{100,275},{300,276},{900,0,12}}\n'+h)
+  finally:t.tearDown()
  def test_voltage_supply_does_not_hide_real_capacity(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);base=root/'sys/class/power_supply'

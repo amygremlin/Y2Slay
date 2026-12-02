@@ -34,7 +34,8 @@ with tempfile.TemporaryDirectory() as tmp:
     harness = HARNESS.replace('local flips=0', 'local flips=0;local f=assert(io.open("draw","w"));local count=0')
     harness = harness.replace('return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom', "f:write(string.format('%d %d %d %d %d\\n',v.x,v.y,v.w,v.h,c));return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom", 1)
     harness = harness.replace('return {w=w,h=h,depth=depth} end', "count=count+1;local p=assert(io.open('sprite'..count,'wb'));p:write(b.raw);p:close();return {id=count,w=w,h=h,depth=depth} end")
-    harness = harness.replace('function sd.SDL_UpperBlit() return 0 end', "function sd.SDL_UpperBlit(s,_,_,r) f:write('ART '..r[0].x..' '..r[0].y..' '..s.id..' '..s.w..' '..s.h..' '..s.depth..'\\n');return 0 end\nfunction sd.SDL_SetClipRect(_,r) if r then local a=r[0];f:write('CLIP '..a.x..' '..a.y..' '..a.w..' '..a.h..'\\n')else f:write('CLIP 0 0 320 240\\n') end end")
+    harness = harness.replace('function sd.SDL_UpperBlit() return 0 end', "function sd.SDL_UpperBlit(s,_,_,r) f:write('ART '..r[0].x..' '..r[0].y..' '..s.id..' '..s.w..' '..s.h..' '..s.depth..' '..(s.alpha or 255)..'\\n');return 0 end\nfunction sd.SDL_SetClipRect(_,r) if r then local a=r[0];f:write('CLIP '..a.x..' '..a.y..' '..a.w..' '..a.h..'\\n')else f:write('CLIP 0 0 320 240\\n') end end")
+    harness = harness.replace('function sd.SDL_SetAlpha() return 0 end','function sd.SDL_SetAlpha(s,_,a) s.alpha=a;return 0 end')
     harness = harness.replace('flips=flips+1; return 0 end', "flips=flips+1;f:write('FRAME '..ticks..'\\n');return 0 end")
     harness = harness.replace('assert(code==0 and flips>2);', 'assert(code==0 and flips>2);f:close();')
     (root / 'test.lua').write_text('local scenario="unavailable";local events=' + events + '\n' + harness)
@@ -61,10 +62,13 @@ with tempfile.TemporaryDirectory() as tmp:
         elif row.startswith('CLIP'):
             x,y,w,h = map(int,row.split()[1:]); clip=(x,y,x+w,y+h)
         elif row.startswith('ART'):
-            _,x,y,k,w,h,depth = row.split()
+            _,x,y,k,w,h,depth,alpha = row.split()
             if k not in sprites:
                 sprites[k] = Image.frombytes('RGBA' if depth=='32' else 'RGB',(int(w),int(h)),(root/('sprite'+k)).read_bytes())
-            paste(sprites[k],int(x),int(y))
+            art=sprites[k]
+            if int(alpha)<255:
+                art=art.convert('RGBA');art.putalpha(int(alpha))
+            paste(art,int(x),int(y))
         else:
             x,y,w,h,c = map(int,row.split());paste(Image.new('RGB',(w,h),((c>>16)&255,(c>>8)&255,c&255)),x,y)
     assert len(seen) == len(targets)

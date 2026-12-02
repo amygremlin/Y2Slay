@@ -1044,7 +1044,7 @@ local function background()
   if wall then sdl.SDL_FreeSurface(wall.surface); wall=nil end
   wallTheme=signature
   if sx==1 and (sy==1 or sy==2) then
-   local w,h=wallpaper.width,wallpaper.height;local raw=unhex(wallpaper.images[theme]);local custom=io.open(ipc..'/background.rgb','rb');if custom then local bytes=custom:read(320*240*3+1);custom:close();if bytes and #bytes==320*240*3 then w,h,raw=320,240,bytes end elseif darkMode then raw=nil end
+   local w,h=wallpaper.width,wallpaper.height;local raw=unhex(wallpaper.images[theme]);local custom=io.open(ipc..'/background.rgb','rb');if custom then local bytes=custom:read(320*240*3+1);custom:close();if bytes and #bytes==320*240*3 then w,h,raw=320,240,bytes end end
    if raw then
    if sy==2 then local rows={}; for j=0,h-1 do local line=raw:sub(j*w*3+1,(j+1)*w*3); rows[#rows+1]=line; rows[#rows+1]=line end; raw=table.concat(rows); h=h*2 end
    local buf=ffi.new('uint8_t[?]',#raw); ffi.copy(buf,raw,#raw)
@@ -1053,11 +1053,13 @@ local function background()
     -- The wallpaper is opaque: convert once to the display format, rather than RGB24 on every flip.
     local converted=sdl.SDL_DisplayFormat and sdl.SDL_DisplayFormat(surface) or nil
     if converted~=nil then sdl.SDL_FreeSurface(surface);wall={surface=converted,w=w,h=h} else wall={surface=surface,buffer=buf,w=w,h=h} end
+    if darkMode and not (Library.bgKey and Library.bgKey~='') then wall.dim=true;sdl.SDL_SetAlpha(wall.surface,0x10000,82) end
    end
    end
   end
  end
  local dx,dy=backgroundOffset()
+ if wall and wall.dim then fill(0,0,320,240,'171B25') end
  if not blit(wall,(Library.bgKey and Library.bgKey~='' and 0 or -16)+dx,(Library.bgKey and Library.bgKey~='' and 0 or -16)+dy) then local t=darkMode and {'17202D','30263C'} or themeColors[theme];grad(0,0,320,240,t[1],t[2]) end
 end
 local function center(str,x,y,w,c,size)
