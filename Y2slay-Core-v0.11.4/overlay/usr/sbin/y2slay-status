@@ -3,30 +3,46 @@
 # No screen control, root commands, power events or pet state changes yet.
 D=/run/y2slay
 umask 022
+# Known battery backends may omit type; never interpret a USB supply as battery.
+sample_battery() {
+    battery=unknown; charging=unknown; voltage=unknown
+    for d in "${Y2SLAY_POWER_SUPPLY_ROOT:-/sys/class/power_supply}"/*; do
+        kind=; [ ! -r "$d/type" ] || IFS= read -r kind < "$d/type"
+        case "$kind" in
+            Battery) ;;
+            '') case "${d##*/}" in battery|BAT[0-9]*|jz-battery*|jz4770-battery*|jz4740-battery*|axp*-battery) :;; *) continue;; esac;;
+            *) continue;;
+        esac
+        b_percent=unknown; b_voltage=unknown; b_status=unknown
+        if [ -r "$d/capacity" ]; then
+            v=; IFS= read -r v < "$d/capacity"
+            case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -le 3 ] && [ "$v" -le 100 ] && b_percent=$v;; esac
+        fi
+        if [ -r "$d/voltage_now" ]; then
+            v=; IFS= read -r v < "$d/voltage_now"
+            case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && b_voltage=$v;; esac
+        fi
+        if [ -r "$d/status" ]; then
+            v=; IFS= read -r v < "$d/status"
+            case "$v" in Charging|Discharging|'Not charging'|Full) b_status=$v;; esac
+        fi
+        if [ "$b_percent" != unknown ] || [ "$b_voltage" != unknown ]; then
+            battery=$b_percent; voltage=$b_voltage; charging=$b_status
+            break
+        fi
+    done
+}
+if [ "$1" = --battery-sample ]; then
+    sample_battery
+    printf 'battery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\n' "$battery" "$charging" "$voltage"
+    exit 0
+fi
 while :; do
     read -r uptime ignored < /proc/uptime
     now=$(date +%s 2>/dev/null)
     case "$now" in ''|*[!0-9]*) now=0;; esac
     valid=0; [ "$now" -ge 1704067200 ] && valid=1
-    battery=unknown; charging=unknown; voltage=unknown
-    for d in /sys/class/power_supply/*; do
-        [ -r "$d/type" ] || continue
-        IFS= read -r kind < "$d/type" || continue
-        [ "$kind" = Battery ] || continue
-        if [ -r "$d/capacity" ]; then
-            v=; IFS= read -r v < "$d/capacity"; case "$v" in ''|*[!0-9]*) :;; *) [ "$v" -le 100 ] && battery=$v;; esac
-        fi
-        if [ -r "$d/voltage_now" ]; then
-            IFS= read -r v < "$d/voltage_now" || v=; case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && voltage=$v;; esac
-        fi
-        if [ -r "$d/status" ]; then IFS= read -r charging < "$d/status" || charging=unknown; fi
-        break
-    done
-    # Some stock jz-battery reports expose only voltage, not type/capacity.
-    if [ "$voltage" = unknown ] && [ -r /sys/class/power_supply/jz-battery/voltage_now ]; then
-        IFS= read -r v < /sys/class/power_supply/jz-battery/voltage_now || v=
-        case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && voltage=$v;; esac
-    fi
+    sample_battery
     brightness=unknown; if [ -r /sys/class/backlight/backlight/brightness ]; then IFS= read -r brightness < /sys/class/backlight/backlight/brightness || brightness=unknown; fi
     {
         printf 'schema=1\nuptime=%s\nclock_epoch=%s\nclock_plausible=%s\nbattery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\nbrightness=%s\n' "$uptime" "$now" "$valid" "$battery" "$charging" "$voltage" "$brightness"

@@ -20,7 +20,16 @@ def integer(path, lo, hi):
 def sample(sysroot=Path('/sys'), proc=Path('/proc')):
     base = sysroot / 'class/power_supply'
     candidates = sorted(base.glob('*'))
-    d = next((p for p in candidates if read(p/'type') == 'Battery'), base/'jz-battery')
+    def battery(p):
+        kind = read(p/'type')
+        known = (p.name == 'battery' or p.name.startswith(('BAT', 'jz-battery',
+                 'jz4770-battery', 'jz4740-battery')) or
+                 (p.name.startswith('axp') and p.name.endswith('-battery')))
+        return kind == 'Battery' or (not kind and known)
+    batteries = [p for p in candidates if battery(p)]
+    d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or
+              integer(p/'voltage_now',2500000,5000000) is not None),
+             batteries[0] if batteries else base/'jz-battery')
     def measure(key, lo, hi):
         return integer(d/key, lo, hi)
     # Do not infer charge from voltage, or assume an absent charger status.
@@ -36,6 +45,9 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
     except (AttributeError, ValueError, IndexError):
         uptime = None
     return {'schema': 1, 'boot_id': read(proc/'sys/kernel/random/boot_id'), 'uptime_s': uptime,
+            'available_supplies': [{'name': p.name, 'type': read(p/'type'),
+                                    'voltage_uv': integer(p/'voltage_now',2500000,5000000),
+                                    'capacity_percent': integer(p/'capacity',0,100)} for p in candidates],
             'supply': d.name if d.exists() else None, 'voltage_uv': measure('voltage_now',2500000,5000000),
             'capacity_percent': measure('capacity',0,100), 'status': status,
             'current_ua': measure('current_now',-10000000,10000000),

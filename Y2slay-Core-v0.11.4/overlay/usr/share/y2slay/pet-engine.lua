@@ -24,6 +24,15 @@ function pet_dispatch(method,p,utc,trusted,t)
   local s=state.training_session or state.battle_session
   if s then local a=state.training_session and 'training_cancel' or 'battle_cancel';action(a,{session_id=s.id},'core-close-'..state.revision) end
  end
+ -- UI time follows the validated live clock, not the last durable event tick.
+ -- Keep simulation state and save cadence unchanged while drawing quiet periods.
+ local function ui_snapshot(s)
+  local v=J.snapshot(s)
+  if modernClock and trusted and v.clock_valid then
+   v.local_time=require('pet.daynight').view(utc,(s.timezone_bias or 840)-840)
+  end
+  return v
+ end
  if method=='tick' then stage(J.tick(state,utc,trusted))
  elseif method=='status' then result=J.status(state);local v=J.snapshot(state);result.species_id=v.active and v.active.species_id;result.name=v.active and v.active.name;result.utc=state.utc;result.seq=state.seq
  elseif method=='snapshot' then result=J.snapshot(state)
@@ -34,7 +43,7 @@ function pet_dispatch(method,p,utc,trusted,t)
  elseif method=='ui_open' then cancel();U=U or require('pet.ui');ui=U.new();clockPrompt=false;modernClock=pcall(require,'pet.daynight')
  elseif method=='ui_close' then cancel();ui=nil;clockPrompt=false
  elseif method=='ui_frame' then
-  assert(ui,'UI_NOT_OPEN');local v=J.snapshot(state);local a,args=U.expired(ui,v,t)
+  assert(ui,'UI_NOT_OPEN');local v=ui_snapshot(state);local a,args=U.expired(ui,v,t)
   if p.key and p.key~='' then
    if not v.clock_valid then
     if modernClock then
@@ -43,7 +52,7 @@ function pet_dispatch(method,p,utc,trusted,t)
    elseif not a then a,args=U.input(ui,v,p.key,t) end
   end
   if a and a~='confirm_clock' then local e=action(a,args,'ui-'..p.operation_id);U.feedback(ui,a,e,t) end
-  local view=J.snapshot(candidate or state);result.commands=U.draw(ui,view,t)
+  local view=ui_snapshot(candidate or state);result.commands=U.draw(ui,view,t)
   result.modern_clock=modernClock;result.fast_redraw=false
   if view.clock_valid and view.expedition then
    for _,cmd in ipairs(result.commands) do if cmd[1]=='I' and cmd[2]:match('^expedition_') and cmd[4]==30 then result.fast_redraw=true;break end end

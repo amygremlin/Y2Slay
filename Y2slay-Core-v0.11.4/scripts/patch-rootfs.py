@@ -75,6 +75,13 @@ def patch(root):
         p=root/name
         if not p.is_file() or p.is_symlink() or digest(p)!=expected:
             raise ValueError('Unexpected upstream file: '+name)
+    # uMTPrd 1.6.2 can stall every endpoint when macOS leaves its event
+    # endpoint unread. Upstream workaround: issue #90, comment 1804794715.
+    # Keep the stock gadget, service lifecycle and file operations unchanged.
+    name='etc/umtprd/umtprd.conf'
+    config=replace_once((root/name).read_text(),'# no_inotify 0x1',
+                        '# macOS compatibility: refresh/reconnect after device-side changes.\nno_inotify 0x1')
+    write(root,name,config,0o644)
     for kind,name,header,prog,finish in [
         ('boot','etc/init.d/rcS',START,PROGRESS,FINISH),
         ('shutdown','etc/init.d/rcK',STOP,PROGRESS.replace(' + ',' - '),FINISH.replace('PROGRESS 100','PROGRESS 0'))]:
@@ -95,7 +102,7 @@ dd if=/dev/zero of=/dev/fb0 >/dev/null 2>&1
 printf '\\n' | /usr/bin/fbv -reak "$1"
 """)
     # No SSH setup, even on devices with an old opt-in marker. Keep stock
-    # USB services untouched; do not delete any pre-existing keys or binaries.
+    # USB service lifecycle unchanged; do not delete any pre-existing keys or binaries.
     write(root,'etc/init.d/S49dropbear-keys.sh',
           '#!/bin/sh\n# Y2slay: SSH host-key generation disabled.\nexit 0\n')
     name='usr/sbin/frontend_start';s=(root/name).read_text()
