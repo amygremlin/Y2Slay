@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '46883582867'
-      RESCUE_SHA: 90cad1458e9ca6b6a710f6cf4204b9b36a26f92849376a3621fcfaad35e0312f
-      ROOTFS_SHA: 4577032d51ef8bed617e50c85b0f6429bdc51012d7149fae922e8d2c380662da
+      RESCUE_RUN: '46885176321'
+      RESCUE_SHA: fd57639053cf582ada8c7a641479ab53ed80c09067f5f636ef6cc0b49025de30
+      ROOTFS_SHA: 36470cbfabc2bf7b6677aa0f92e7a23298f089115287884d85425c8cf56dda25
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46883582867
+          run-id: 46885176321
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -163,7 +163,7 @@ jobs:
             'See DEVICE-POLISH.md and USB-CONSOLE.md. Hardware retesting is still required.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46883582867' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46885176321' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()
