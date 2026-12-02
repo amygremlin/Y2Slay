@@ -230,3 +230,20 @@ Power short presses are observed using KEY_POWER bitmap polling, without input g
 Extended explicit ten-minute/twelve-request Developer Link with fixed self-test, decoder test, bounded display blank/readback/restore and framebuffer capture. Mac helper relays over authenticated Cloud SSH to a same-user Unix socket; no console SSH server or arbitrary request commands. B can keep an explicitly opened session active across launcher handoffs; Y/Home closes it. Cloud cannot reach the Mac USB cable until the host helper is running. See USB-CONSOLE.md. No physical USB relay access, button test, audio output retest or battery-life measurement is claimed yet.
 
 392 full local tests passed before the final background cache regression; final local suite and native CI results follow below. Screenshots under Core previews/device-polish are actual Lua/mock-SDL renders, not target captures. First intermediate failures reflected changed L2/R2 navigation, a corrected atlas generator binding and a background-import logger scope bug caught by its new regression. No integrity checks were disabled.
+
+
+### Final device-polish build evidence (2026-12-02)
+
+Final userspace source `ec584d9`, stock-rescue CI **46885176321**: **395 tests passed, zero skips** (28.434 s), native GB/GBC/GBA builds, ABI/MIPS and AAC+ALAC gates passed. The new power observer also executed its actual MIPS `--selfcheck` under the CI target probe (`KEY_POWER=116`, 25–799 ms, no grab); this is not a physical button test. Final fixes clear expired emulator notifications from letterboxes, reserve L2/R2 even with old custom game mappings, report failed power exports truthfully under LuaJIT and continue battery discovery past incomplete counters. Actual extracted rescue rootfs power service, pet engine/service, console tests and OpenAL configuration match source; MIPS helper and native-default marker are present.
+
+Separate stock rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46885176321/artifacts/15606725714
+Rescue image SHA-256: `fd57639053cf582ada8c7a641479ab53ed80c09067f5f636ef6cc0b49025de30`.
+Rootfs SHA-256: `36470cbfabc2bf7b6677aa0f92e7a23298f089115287884d85425c8cf56dda25`.
+
+Final rebuilt-baseline full SD image: **46886194950**, packaging source `08b1a99`, artifact **15607490467**:
+https://github.com/amygremlin/Y2Slay/actions/runs/46886194950/artifacts/15607490467
+Filename: `Y2slay-RG280V-device-polish-EXPERIMENTAL.img.gz`.
+SHA-256: `fb2fd364941178df233d2b2ebc2a1a49801d170d5a7064ad851c023323b921e1`.
+Independent final readback passed: raw 3,355,443,200 bytes, unchanged bootloader, rootfs/data preserved from the verified rescue, exact pinned original baseline kernel with matching modules, mandatory ext4/FAT checks. Downloaded SHA-256 and gzip integrity passed locally. Bundled DEVICE-POLISH.md and USB-CONSOLE.md match tracked source. Full readback evidence is retained at `handoff/evidence/device-polish-image-verification.txt`. Earlier device-polish candidates are superseded by this artifact.
+
+Physical acceptance remains pending: short-power screen blank/wake and original long-hold behavior, actual LCD performance/chords, real capacity/counter availability, M4B long playback/speaker output, pet durable time/startup, Mac MTP stability and the hours-later launcher exit. Screen-off is awake idle, not kernel suspend; voltage alone cannot produce a truthful percentage. No automatic CPU/voltage/suspend changes or final 1.0 qualification. The opt-in Mac-to-Cloud USB helper is bundled; no relay socket was connected at final verification, so no live console tests were performed. Use a spare >=8 GB card and preserve saves, PetData, media and the working rescue. No merge or release promotion.
