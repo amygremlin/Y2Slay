@@ -47,6 +47,15 @@ cmd('play Music/demo.mp3');step(8);cmd('mark_add Music/demo.mp3\\tMusic');step(4
         self.worker("cmd('book Audiobooks/Book A/01.mp3');step(8);assert(position==83.25);cmd('mark_add Audiobooks/Book A/02.mp3\\tTest');step(4)")
         self.assertEqual(Path('audiobook-marks.tsv').read_text(), bad)
 
+    def test_empty_metadata_and_oversize_write_do_not_destroy_data(self):
+        Path('audiobook-progress.tsv').write_text('')
+        Path('audiobook-marks.tsv').write_text('Y2N1\n')
+        self.lua('''local B=require('audiobooks');local s=require('library').lines('tracks');local p,err=B.progress(s);assert(p==nil and err);
+assert(not B.write('audiobook-marks.tsv',{{id=1,path='Audiobooks/'..string.rep('a',1048576),pos=0,name='Test'}},'marks'));
+local f=assert(io.open('audiobook-marks.tsv'));assert(f:read('*a')=='Y2N1\\n');f:close()''')
+        self.worker("cmd('book Audiobooks/Book A/01.mp3');step(8);assert(playing)")
+        self.assertEqual(Path('audiobook-progress.tsv').read_text(), '')
+
     def test_failed_bookmark_rename_preserves_file_and_worker_state(self):
         self.worker('''cmd('play Audiobooks/Book A/01.mp3');step(8);position=10;cmd('mark_add Audiobooks/Book A/01.mp3\\tOriginal');step(4);
 local rename=os.rename;os.rename=function(a,b)if b=='audiobook-marks.tsv' then return nil end;return rename(a,b)end;

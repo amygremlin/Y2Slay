@@ -27,7 +27,7 @@ local function number(v,hi) v=tonumber(v);return v and v==v and v>=0 and v<=hi a
 function M.label(s) return tostring(s or ''):gsub('[^ -~]',' '):gsub('^%s+',''):gsub('%s+$',''):sub(1,24) end
 local function load(file,songs,kind)
  local f=io.open(file,'rb');if not f then return {} end
- local raw=f:read(1048577);f:close();if #raw>1048576 then return nil,'Audiobook data too large' end
+ local raw=f:read(1048577) or '';f:close();if #raw>1048576 then return nil,'Audiobook data too large' end
  local header=kind=='progress' and 'Y2B1' or 'Y2N1'
  if raw:sub(1,#header+1)~=header..'\n' then return nil,'Unreadable audiobook data' end
  local out={};local ids={};local count=0
@@ -60,7 +60,7 @@ function M.write(file,records,kind)
   if kind=='progress' then rows[#rows+1]=string.format('%s\t%.3f\t%.3f\t%d\t%d\n',b.path,b.pos,b.duration,b.order,b.done and 1 or 0)
   else rows[#rows+1]=string.format('%d\t%s\t%.3f\t%s\n',b.id,b.path,b.pos,b.name) end
  end
- local data=table.concat(rows);local f=io.open(file..'.tmp','wb');if not f then return false end
+ local data=table.concat(rows);if #data>1048576 then return false end;local f=io.open(file..'.tmp','wb');if not f then return false end
  local ok=f:write(data);local closed=f:close();if not ok or not closed then return false end
  f=io.open(file..'.tmp','rb');if not f then return false end;local read=f:read(#data+1);f:close()
  if read~=data then return false end;return os.rename(file..'.tmp',file) and true or false
