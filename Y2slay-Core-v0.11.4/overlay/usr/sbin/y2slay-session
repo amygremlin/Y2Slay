@@ -92,4 +92,7 @@ if [ -f /run/y2slay/power/saved ]; then
     [ ! -f /run/y2slay/power/saved ] || /usr/sbin/y2slay-power --restore
 fi
 printf 'shell exit=%s\n' "$rc" >> "$HOME_DIR/y2slay-session.log"
+# One bounded snapshot after cleanup, before a retry can overwrite live logs.
+# Failure to write diagnostics must never prevent independent recovery.
+/usr/bin/python3 /usr/share/y2slay/session-report.py "$HOME_DIR" "$rc" >> "$HOME_DIR/y2slay-session.log" 2>&1 || true
 exec /usr/sbin/y2slay-recovery

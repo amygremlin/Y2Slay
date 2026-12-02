@@ -184,3 +184,11 @@ Kernel remains the successful unmodified baseline from run 46805167764.
 Next: user retests clock advancing, actual battery telemetry and OpenMTP
 transfer stability. These device/Mac outcomes are not hardware-verified here.
 Back up saves/PetData and media; use a spare card. No stable release promotion.
+
+## Long-running session exit investigation (2026-12-02)
+
+User reports that an **earlier image, before the clock/battery/MTP update**, returned to OpenDingux after several hours. Foreground activity and the device's crash logs are not yet known. No physical reproduction or root cause established. The existing image builder already patches the launcher to preserve its real exit status; the source template's `exit 0` is not evidence that the packaged image masks failures.
+
+Added a one-shot `session-report.py` after existing session cleanup and before independent recovery. It atomically stores bounded diagnostic/session/pet log tails, the shell exit status, boot ID, uptime, memory and selected VM counters in `Y2slay/Last-session-report.txt`. It does not monitor, restart, change power policy or copy saves/media. Memory is explicitly labeled as sampled after cleanup; exit statuses >=128 are only possible signals, not proof of an OOM kill. Recovery's existing allowlisted export includes the report. Rootfs readback compares the installed reporting script. Read/write failures cannot block recovery.
+
+Regression coverage executes the actual packaged dispatch against representative exit codes, checks report bounds/unsafe-file rejection and persistence across log overwrite, and runs the real embedded Home UI through 24 simulated hours with changing clock and bounded/released mock SDL surfaces. This is accelerated host coverage, not a physical 24-hour soak or native driver/RAM qualification. Console diagnostics remain required to identify the reported crash. Existing clock/battery/MTP fixes remain included.
