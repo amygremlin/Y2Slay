@@ -57,6 +57,15 @@ class BatteryBackendTests(unittest.TestCase):
             (p/'charge_now').write_text('0\n');self.assertEqual(self.sample(root)['battery_percent'],'0')
             (p/'charge_full').write_text('0\n');(p/'voltage_now').write_text('4161000\n');self.assertEqual(self.sample(root)['battery_percent'],'unknown')
 
+    def test_incomplete_counter_does_not_hide_another_supply(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp);supplies=root/'sys/class/power_supply'
+            for name in ('a-partial','b-real'):
+                p=supplies/name;p.mkdir(parents=True);(p/'type').write_text('Battery\n')
+            (supplies/'a-partial/charge_full').write_text('2000000\n')
+            (supplies/'b-real/voltage_now').write_text('3900000\n')
+            result=diagnostics.sample(root/'sys',root/'proc');self.assertEqual(result['supply'],'b-real');self.assertEqual(result['voltage_uv'],3900000)
+
     def test_wrong_units_and_non_battery_are_not_inferred(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

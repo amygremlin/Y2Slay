@@ -17,6 +17,15 @@ def integer(path, lo, hi):
         return None
 
 
+def counter_capacity(d):
+    for counter in ('charge','energy'):
+        now=integer(d/(counter+'_now'),0,20000000)
+        full=integer(d/(counter+'_full'),1,20000000)
+        if now is not None and full is not None and now<=full:
+            return now*100//full,counter+' counters'
+    return None,None
+
+
 def sample(sysroot=Path('/sys'), proc=Path('/proc')):
     base = sysroot / 'class/power_supply'
     candidates = sorted(base.glob('*'))
@@ -29,8 +38,7 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
     batteries = [p for p in candidates if battery(p)]
     d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or
               integer(p/'voltage_now',2500000,5000000) is not None or
-              integer(p/'charge_full',1,20000000) is not None or
-              integer(p/'energy_full',1,20000000) is not None),
+              counter_capacity(p)[0] is not None),
              batteries[0] if batteries else base/'jz-battery')
     def measure(key, lo, hi):
         return integer(d/key, lo, hi)
@@ -47,11 +55,7 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
     except (AttributeError, ValueError, IndexError):
         uptime = None
     capacity=measure('capacity',0,100);source='capacity' if capacity is not None else None
-    if capacity is None:
-        for counter in ('charge','energy'):
-            now=measure(counter+'_now',0,20000000);full=measure(counter+'_full',1,20000000)
-            if now is not None and full is not None and now<=full:
-                capacity=now*100//full;source=counter+' counters';break
+    if capacity is None:capacity,source=counter_capacity(d)
     return {'schema': 1, 'boot_id': read(proc/'sys/kernel/random/boot_id'), 'uptime_s': uptime,
             'available_supplies': [{'name': p.name, 'type': read(p/'type'),
                                     'voltage_uv': integer(p/'voltage_now',2500000,5000000),

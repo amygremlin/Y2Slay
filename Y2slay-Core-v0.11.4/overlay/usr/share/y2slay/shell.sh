@@ -1773,7 +1773,7 @@ local function keyRaw(k)
  if pocketMode~='idle' then if Q.watch and k=='r2' then unlock('Pokemon care');backPage=pocketBack;page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
  if page=='booktools' then Q.bookKey(k);return end
  if page=='musictools' then Q.mediaKey(k);return end
- if page=='powerdetails' then if k=='b' then page='settings' elseif k=='a' then local ok=os.execute('/usr/bin/python3 /usr/share/y2slay/power-report.py --export /media/data/local/home/Y2slay');Q.message=ok and 'Saved Power-details.json' or 'Export failed' end;return end
+ if page=='powerdetails' then if k=='b' then page='settings' elseif k=='a' then local ok=os.execute('/usr/bin/python3 /usr/share/y2slay/power-report.py --export /media/data/local/home/Y2slay');Q.message=(ok==0 or ok==true) and 'Saved Power-details.json' or 'Export failed' end;return end
  if Q.mode~='' then if Q.mode=='quick' then Q.quickKey(k) elseif Q.mode=='game' then Q.gameKey(k) else Q.renameKey(k) end;return end
  if page=='home' and k=='up' then Q.openQuick();return end
  if page=='gba' and k=='start' then Q.openGame();return end

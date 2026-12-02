@@ -26,6 +26,18 @@ class DevicePolishTests(unittest.TestCase):
    t.lua('local scenario="unavailable";local events='+events+'\n'+library.HARNESS)
    self.assertEqual(Path('appearance.txt').read_text(),'dark\n')
   finally:t.tearDown()
+ def test_luajit_failed_export_does_not_report_saved(self):
+  t=library.LibraryTests();t.setUp()
+  try:
+   p=Path('software.lua');body=p.read_text();anchor='local function draw()\n';assert anchor in body
+   body=body.replace(anchor,"Q.powerRows={};Q.message='';page='powerdetails';os.execute=function()return 256 end;\n"+anchor,1)
+   p.write_text(body)
+   h=library.HARNESS.replace("assert(code==0 and flips>2)","assert(code==0 and flips>=1)")
+   h=h.replace("dofile('software.lua')","local open=io.open;dofile('software.lua')")
+   # Capture the actual UI text through a narrow assertion at the failure branch.
+   p.write_text(p.read_text().replace("Q.message=(ok==0 or ok==true) and 'Saved Power-details.json' or 'Export failed'", "Q.message=(ok==0 or ok==true) and 'Saved Power-details.json' or 'Export failed';assert(Q.message=='Export failed')",1))
+   t.lua('local scenario="unavailable";local events={{100,306},{300,0,12}}\n'+h)
+  finally:t.tearDown()
  def test_l2_music_panel_controls_volume_timer_and_playback(self):
   t=library.LibraryTests();t.setUp()
   try:
