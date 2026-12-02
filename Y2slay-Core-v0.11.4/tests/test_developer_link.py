@@ -67,7 +67,7 @@ class DeveloperTests(unittest.TestCase):
     def test_ui_explicit_start_and_close(self):
         t=test_library.LibraryTests();t.setUp()
         try:
-            events='{{800,276},{1000,306},{1600,276},{1800,306},{1900,274},{2000,306},{2700,306},{3100,280},{3500,308},{4200,27,12}}'
+            events='{{800,276},{1000,306},{1600,276},{1800,306},{1900,274},{2000,306},{2700,306},{3100,280},{3500,304},{4200,27,12}}'
             h=HARNESS.replace('package.preload.ffi=function() return {','package.preload.ffi=function() return {C={getpid=function()return 123 end},')
             h=h.replace("dofile('software.lua')", "local calls={};os.execute=function(s) calls[#calls+1]=s;return true end;dofile('software.lua');assert(#calls==2 and calls[1]:match('developer%-link.py start') and calls[2]:match('developer%-link.py stop'))")
             t.lua('local scenario="unavailable";local events='+events+'\n'+h)

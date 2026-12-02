@@ -37,7 +37,7 @@ dofile('main.lua');love.load();
     def test_player_speed_timer_ui(self):
         os.environ.pop('Y2SLAY_AUDIO_WORKER',None)
         Path('status').write_text('true\n20\n200\n0.65\nAudiobooks/Book A/01.mp3\n0\n\n\n1\n\n')
-        self.t.lua('local scenario="unavailable";local events={{800,280},{1400,273},{1600,274},{1800,304},{2000,308},{2400,27,12}}\n'+HARNESS)
+        self.t.lua('local scenario="unavailable";local events={{800,304},{1400,273},{1600,274},{1800,304},{2000,308},{2400,27,12}}\n'+HARNESS)
         commands=Path('commands').read_text();self.assertIn('speed 1\n',commands);self.assertIn('speed -1\n',commands);self.assertIn('timer chapter\n',commands)
     def test_m4b_pitch_preserved_across_seek(self):
         self.t.lua('''local pitch=1;love={audio={newQueueableSource=function()pitch=1;return {setVolume=function()end,setPitch=function(_,p)pitch=p end,stop=function()end,release=function()end}end}};local s=require('m4bstream').new('Audiobooks/Book.m4b',{duration=100},function()error('unexpected pipe')end);s:setPitch(1.5);s:seek(42);assert(pitch==1.5 and s:tell()==42)''')

@@ -20,6 +20,7 @@
 #include "common.h"
 #include "y2slay-pilot.h"
 #include "y2slay-visual.h"
+#include "y2slay-lcd.h"
 static int y2_notice; static Uint32 y2_until;
 void y2slay_notice(int kind) { y2_notice=kind; y2_until=SDL_GetTicks()+1400; }
 
@@ -99,7 +100,7 @@ void SetMenuResolution()
 void SetGameResolution()
 {
 #ifdef GCW_ZERO
-	video_scale_type ResolvedScaleMode = ResolveSetting(ScaleMode, PerGameScaleMode);
+	video_scale_type ResolvedScaleMode = y2_enabled() ? scaled_aspect : ResolveSetting(ScaleMode, PerGameScaleMode);
 	unsigned int Width = GBA_SCREEN_WIDTH, Height = GBA_SCREEN_HEIGHT;
 	if (ResolvedScaleMode != hardware)
 	{
@@ -1511,7 +1512,7 @@ void ReGBA_RenderScreen(void)
 	{
 		Stats.TotalRenderedFrames++;
 		Stats.RenderedFrames++;
-		video_scale_type ResolvedScaleMode = ResolveSetting(ScaleMode, PerGameScaleMode);
+		video_scale_type ResolvedScaleMode = y2_enabled() ? scaled_aspect : ResolveSetting(ScaleMode, PerGameScaleMode);
 		if (FramesBordered < 3)
 		{
 			ApplyScaleMode(ResolvedScaleMode);
@@ -1565,7 +1566,7 @@ void ReGBA_RenderScreen(void)
 				gba_convert(OutputSurface->pixels, GBAScreenSurface->pixels);
 #endif
 		}
-		ReGBA_DisplayFPS();
+		if (!y2_enabled()) ReGBA_DisplayFPS();
 
 		ReGBA_VideoFlip();
 
@@ -1932,12 +1933,12 @@ void ReGBA_VideoFlip()
 	if (SDL_MUSTLOCK(OutputSurface))
 	{
 		SDL_UnlockSurface(OutputSurface);
-        if (y2_enabled()) y2_draw_notice(OutputSurface,y2_notice,y2_until);
+        if (y2_enabled()) { y2_lcd(OutputSurface); y2_draw_notice(OutputSurface,y2_notice,y2_until); }
 		SDL_Flip(OutputSurface);
 		SDL_LockSurface(OutputSurface);
 	}
 	else {
-        if (y2_enabled()) y2_draw_notice(OutputSurface,y2_notice,y2_until);
+        if (y2_enabled()) { y2_lcd(OutputSurface); y2_draw_notice(OutputSurface,y2_notice,y2_until); }
 		SDL_Flip(OutputSurface);
     }
 

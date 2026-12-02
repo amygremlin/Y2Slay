@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import time
 
-ACTIONS = ('snapshot', 'system', 'usb', 'power', 'logs')
+ACTIONS = ('snapshot', 'system', 'usb', 'power', 'logs', 'self-test', 'media-test', 'display-test', 'screenshot')
 
 def transfer(binary, mode, remote, local):
     return subprocess.run([str(binary), mode, remote, str(local)], timeout=20).returncode

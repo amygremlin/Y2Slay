@@ -48,7 +48,7 @@ jobs:
           unzip -p ../Y2slay-RG280V-experimental.zip 'Y2slay-RG280V-experimental/Y2slay-RG280V-v0.2.img.gz' | sha256sum | tee "$RUNNER_TEMP/y2logs/base-hash.txt"
           grep -q '^e5d1b349604ea445adb3fa333c31c244a618d4bf3626279d5422b7fd46754585 ' "$RUNNER_TEMP/y2logs/base-hash.txt"
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y squashfs-tools curl lua5.4 liblua5.4-0 build-essential zlib1g-dev qemu-user binutils ffmpeg libmtp-dev pkg-config libext2fs-dev e2fsprogs dosfstools
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools curl python3-pil lua5.4 liblua5.4-0 build-essential zlib1g-dev qemu-user binutils ffmpeg libmtp-dev pkg-config libext2fs-dev e2fsprogs dosfstools
       - name: Verify exact RG280V boot chain
         if: inputs.package_rootfs
         run: python3 scripts/audit-boot-chain.py --base ../Y2slay-RG280V-experimental.zip | tee "$RUNNER_TEMP/y2logs/boot-chain.json"
@@ -188,6 +188,8 @@ jobs:
           cp "$RUNNER_TEMP/y2logs/image-verification.log" image-dist/VERIFICATION.txt
           cp INSTALL.txt ACCEPTANCE.md image-dist/
           cp AUDIOBOOKS.md image-dist/
+          cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
+          zip -j image-dist/USB-CONSOLE-HOST.zip tools/y2dev.py tools/usb-cloud-bridge.py tools/console-link.py tools/y2mtp.c tools/build-y2dev.sh USB-CONSOLE.md
           cp RELEASE.json image-dist/RELEASE.json
       - uses: actions/upload-artifact@v4
         if: success() && inputs.package_rootfs

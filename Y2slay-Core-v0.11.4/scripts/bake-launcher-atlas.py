@@ -21,7 +21,8 @@ def generate(source):
     bracket=source[source.index('local function brackets(x,y,w,h)'):source.index('local function tile(i,x,y)')]
     with tempfile.TemporaryDirectory() as td:
         root=Path(td); out=root/'atlas.txt'; lua=root/'atlas.lua'
-        lua.write_text('local sprites={};local polish={atlas={}}\n'
+        experience=root/'experience.lua';experience.write_text(re.search(r'cat > \"\$ROOT/experience.lua.tmp\" <<\'Y2SLAY_CODE_END\'\n(.*?)\nY2SLAY_CODE_END',source,re.S).group(1))
+        lua.write_text('local Experience=dofile('+repr(str(experience))+');local darkMode=false;local sprites={};local polish={atlas={}}\n'
             'local out=assert(io.open('+repr(str(out))+',"w"))\n'
             'local function sprite(raw,w,h) out:write(w," ",h," ",(raw:gsub(".",function(c)return string.format("%02x",c:byte())end)),"\\n");return {} end\n'
             'local function blit()end\n'+tile+bracket+

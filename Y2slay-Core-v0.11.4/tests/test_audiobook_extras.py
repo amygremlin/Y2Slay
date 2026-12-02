@@ -71,6 +71,6 @@ for i=1,5 do cmd('speed 1');step(4) end;assert(pitch==2.5);cmd('timer 300');step
     def test_tools_ui_name_editor_and_timer_commands(self):
         os.environ.pop('Y2SLAY_AUDIO_WORKER',None)
         Path('status').write_text('true\n20\n200\n0.65\nAudiobooks/Book A/01.mp3\n0\n\n\n1\n\n\n')
-        events='{{100,280},{300,280},{500,306},{700,273},{900,306},{1100,274},{1300,274},{1500,274},{1700,275},{1900,274},{2100,275},{2300,308},{2500,0,12}}'
+        events='{{100,304},{300,280},{500,306},{700,273},{900,306},{1100,274},{1300,274},{1500,274},{1700,275},{1900,274},{2100,275},{2300,308},{2500,0,12}}'
         self.lua('local scenario="unavailable";local events='+events+'\n'+HARNESS)
         cmds=Path('commands').read_text();self.assertIn('mark_add Audiobooks/Book A/01.mp3\tCookmark',cmds);self.assertIn('speed 1\n',cmds);self.assertIn('timer 300\n',cmds)

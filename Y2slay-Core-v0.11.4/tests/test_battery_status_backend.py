@@ -50,6 +50,13 @@ class BatteryBackendTests(unittest.TestCase):
             (root/'b-real/voltage_now').write_text('3900000\n')
             self.assertEqual(self.sample(root)['battery_voltage_uv'], '3900000')
 
+    def test_percentage_uses_measured_counters_not_voltage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp);p=root/'jz-battery';p.mkdir();(p/'charge_full').write_text('2000000\n');(p/'charge_now').write_text('1000000\n')
+            self.assertEqual(self.sample(root)['battery_percent'],'50')
+            (p/'charge_now').write_text('0\n');self.assertEqual(self.sample(root)['battery_percent'],'0')
+            (p/'charge_full').write_text('0\n');(p/'voltage_now').write_text('4161000\n');self.assertEqual(self.sample(root)['battery_percent'],'unknown')
+
     def test_wrong_units_and_non_battery_are_not_inferred(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

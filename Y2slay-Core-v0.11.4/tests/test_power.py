@@ -18,6 +18,10 @@ class PowerTests(unittest.TestCase):
         self.lock();self.u.write_text('107.0 0\n');self.req(stamp=107);self.step();self.u.write_text('113.0 0\n');self.step();self.assertEqual(self.b.read_text().strip(),'0')
     def test_external_brightness_wakes(self):
         self.lock();self.b.write_text('9\n');self.step();self.assertEqual(self.state(),['awake','101','external_wake']);self.step();self.assertEqual(self.b.read_text().strip(),'9')
+    def test_physical_button_lease_and_release(self):
+        (self.dir/'button-locked').write_text('1000000001\n');self.step();self.assertEqual(self.b.read_text().strip(),'0')
+        self.u.write_text('900.25 0\n');self.step();self.assertEqual(self.b.read_text().strip(),'0')
+        (self.dir/'button-locked').unlink();self.step();self.assertEqual(self.b.read_text().strip(),'6');self.assertFalse((self.dir/'saved').exists())
     def test_bad_request_and_future_timestamp(self):
         for bad in ['lock 101 101\n','lock x 100\n','poweroff 101 100\n','lock 101 100 extra\n']:
             (self.dir/'request').write_text(bad);self.step();self.assertEqual(self.b.read_text().strip(),'6')

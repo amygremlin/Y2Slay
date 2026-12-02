@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """SDL 1.2 software client. Never opens or writes a pet save."""
+import hashlib
 import ctypes as C, json, os, secrets, socket, sys, time
 from pathlib import Path
 from collections import OrderedDict
@@ -41,7 +42,9 @@ class Renderer:
         if not self.screen:l.SDL_Quit();raise RuntimeError('SDL display unavailable')
         self.canvas=l.SDL_CreateRGBSurface(0,320,240,32,0xff,0xff00,0xff0000,0xff000000)
         if not self.canvas:l.SDL_Quit();raise RuntimeError('SDL canvas unavailable')
-        l.SDL_ShowCursor(0);self.cache=OrderedDict();self.strips=OrderedDict();self.sprites=OrderedDict();self.bounds={}
+        l.SDL_ShowCursor(0);self.cache=OrderedDict();self.strips=OrderedDict();self.sprites=OrderedDict();self.bounds={};self.verified_assets=set()
+        try:self.precomputed=json.loads(Path(__file__).with_name('pet-sprite-bounds.json').read_text())
+        except (OSError,ValueError):self.precomputed={}
     def _rgba(self,w,h):
         p=self.sdl.SDL_CreateRGBSurface(0,w,h,32,0xff,0xff00,0xff0000,0xff000000)
         if not p:raise RuntimeError('SDL surface allocation failed')
@@ -54,6 +57,8 @@ class Renderer:
     def asset(self,path):
         def create():
             f=(self.package/path).resolve();f.relative_to(self.package)
+            expected=self.precomputed.get('assets',{}).get(path)
+            if expected and hashlib.sha256(f.read_bytes()).hexdigest()==expected:self.verified_assets.add(path)
             p=self.load(os.fsencode(str(f)))
             if not p:raise RuntimeError('Missing asset: '+path)
             q=self._rgba(p.contents.w,p.contents.h);self.sdl.SDL_SetAlpha(p,0,255)
@@ -77,6 +82,9 @@ class Renderer:
         key=(path,x,y,w,h,limit)
         def create():
             sheet=self.asset(path);s=sheet.contents;bk=(path,y,w,h)
+            key=str(path)+'|'+str(y)+'|'+str(w)+'|'+str(h)
+            pre=getattr(self,'precomputed',{}).get('bounds',{}).get(key)
+            if bk not in self.bounds and path in getattr(self,'verified_assets',set()) and pre and len(pre)==4 and 0<=pre[0]<pre[2]<=w and 0<=pre[1]<pre[3]<=h:self.bounds[bk]=tuple(pre)
             if bk not in self.bounds:
                 # Union bounds for all frames in this row: stable registration.
                 left,top,right,bottom=w,h,0,0
@@ -159,6 +167,7 @@ class ClockEditor:
         c.extend([['T',160,155,'526580','c','Left/right field, up/down value'],['T',160,172,'344563','c','A again to confirm' if self.confirm else 'A: review / B: cancel'],['T',160,190,'A03570','c',self.error[:35] or 'Set again after a full restart.']]);return c
 
 def main():
+    launch_start=time.monotonic();first_frame=True
     client=Client();token=client.request('ui_open')['token'];renderer=None
     try:
         renderer=Renderer(Path(os.environ['Y2SLAY_PET_ROOT']));start=time.monotonic();ignore_until=start+.35;editor=None;last=None
@@ -187,6 +196,7 @@ def main():
                     shortcut='X' if result.get('modern_clock') else 'Y'
                     result['commands'].extend([['R',8,195,304,16,'E7EFF9'],['T',160,198,'344563','c',shortcut+': set UTC clock manually']])
                 renderer.draw(result['commands'])
+                if first_frame:print('PET_FIRST_FRAME seconds=%.3f'%(time.monotonic()-launch_start),flush=True);first_frame=False
             period=frame_period(last,editor is not None)
             time.sleep(max(0,period-(time.monotonic()-frame_start)) if period==.05 else period)
     finally:

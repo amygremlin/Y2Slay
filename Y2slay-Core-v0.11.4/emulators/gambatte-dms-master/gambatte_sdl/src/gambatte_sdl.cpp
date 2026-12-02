@@ -30,6 +30,7 @@
 #include "../../libgambatte/src/bootloader.h"
 #include <SDL.h>
 #include "y2slay-pilot.h"
+#include "y2slay-lcd.h"
 #include "y2slay-resume.h"
 #include "y2slay-visual.h"
 extern void y2slay_notice(int);
@@ -795,6 +796,7 @@ int GambatteSdl::exec(int const argc, char const *const argv[]) {
 
 	init_globals(&gambatte, &blitter); //init global pointers
 
+	if(y2_enabled()){selectedscaler="Aspect 1.66x Fast";showfps=0;ghosting=0;dmgbordername="NONE";gbcbordername="NONE";}
 	blitter.CheckIPU();
 	blitter.setBufferDimensions(); //set appropiate resolution on startup
 
@@ -990,6 +992,7 @@ int GambatteSdl::exec(int const argc, char const *const argv[]) {
 
 	init_globals(&gambatte, &blitter); //init global pointers
 
+	if(y2_enabled()){selectedscaler="Aspect 1.66x Fast";showfps=0;ghosting=0;dmgbordername="NONE";gbcbordername="NONE";}
 	blitter.CheckIPU();
 	blitter.setBufferDimensions(); //set appropiate resolution on startup
 
@@ -1162,13 +1165,6 @@ bool GambatteSdl::handleEvents(BlitterWrapper &blitter) {
     if (y2_enabled()) {
         static int held = 0;
         const Uint8 *keys = SDL_GetKeyState(NULL);
-        static int mediaHeld=0;
-        if (y2_media_enabled()) {
-            int delta=y2_media_chord(&mediaHeld,keys[SDLK_ESCAPE],keys[SDLK_UP],keys[SDLK_DOWN],keys[SDLK_PAGEDOWN]||keys[SDLK_PAGEUP]||keys[SDLK_RETURN]||keys[SDLK_SPACE]);
-            if(delta) y2_media_volume(delta);
-            if(mediaHeld) for(keymap_t::iterator i=keyMap.begin();i!=keyMap.end();++i)
-                if(i->first==SDLK_UP||i->first==SDLK_DOWN||i->first==SDLK_ESCAPE) inputGetter.is &= ~i->second;
-        }
         int chord = y2_chord(&held, keys[SDLK_ESCAPE], keys[SDLK_PAGEDOWN], keys[SDLK_PAGEUP], keys[SDLK_RETURN]);
         if (chord == Y2_EXIT) { gambatte.saveSavedata(); return true; }
         if (chord == Y2_SAVE || chord == Y2_LOAD) {
@@ -1181,7 +1177,7 @@ bool GambatteSdl::handleEvents(BlitterWrapper &blitter) {
             }
             y2slay_notice(ok ? chord : Y2_FAIL);
         }
-        if (held || (y2_resume_enabled() && keys[SDLK_ESCAPE] && keys[SDLK_SPACE])) {
+        if (held) {
             for (keymap_t::iterator i=keyMap.begin(); i!=keyMap.end(); ++i)
                 if (i->first==SDLK_ESCAPE || i->first==SDLK_RETURN || i->first==SDLK_PAGEUP || i->first==SDLK_PAGEDOWN || (y2_resume_enabled() && keys[SDLK_SPACE] && i->first==SDLK_SPACE)) inputGetter.is &= ~i->second;
         }
@@ -1193,6 +1189,8 @@ static std::size_t const gb_samples_per_frame = 35112;
 static std::size_t const gambatte_max_overproduction = 2064;
 
 static bool isFastForward(Uint8 const *keys) {
+    if(y2_enabled()) y2_power_wait();
+	if (y2_enabled()) return keys[SDLK_PAGEDOWN] && !keys[SDLK_ESCAPE] && !keys[SDLK_PAGEUP] && !keys[SDLK_RETURN];
 	if (ffwhotkey == 1) {
 #if defined VERSION_FUNKEYS
 		return keys[SDLK_m];
@@ -1227,7 +1225,7 @@ int GambatteSdl::run(long const sampleRate, int const latency, int const periods
         [](void *v,const char *p)->int { ResumeContext *c=(ResumeContext*)v; const BlitterWrapper::Buf b=c->blitter->inBuf(); return c->gb->saveState(b.pixels,b.pitch,std::string(p)); },
         [](void *v,const char *p)->int { return ((ResumeContext*)v)->gb->loadState(std::string(p)); },
         [](void *v)->int { return ((ResumeContext*)v)->gb->saveSavedata(); },
-        [](void*,int paused)->int { SDL_PumpEvents(); if(paused){SDL_Event e;while(SDL_PollEvent(&e)){} } const Uint8 *k=SDL_GetKeyState(NULL);if(k[SDLK_ESCAPE]&&k[SDLK_SPACE])return 1; return 0; },
+        [](void*,int paused)->int { SDL_PumpEvents(); if(paused){SDL_Event e;while(SDL_PollEvent(&e)){} } const Uint8 *k=SDL_GetKeyState(NULL);return 0; },
         [](int p){SDL_PauseAudio(p);}, [](){SDL_Delay(20);}
     };
     if (!y2_resume_enabled()) SDL_PauseAudio(0);

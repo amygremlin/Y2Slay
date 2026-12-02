@@ -28,6 +28,16 @@ function pet_dispatch(method,p,utc,trusted,t)
  -- Keep simulation state and save cadence unchanged while drawing quiet periods.
  local function ui_snapshot(s)
   local v=J.snapshot(s)
+  if trusted and v.clock_valid and utc>=s.utc and utc-s.utc<=60 then
+   local delta=utc-s.utc;v.utc=utc
+   if v.active then
+    v.active.age=v.active.age+delta
+    if v.active.stage=='egg' then
+     v.active.hatch_seconds_remaining=math.max(0,600-v.active.age)
+     v.active.warmth_cooldown=math.max(0,(v.active.warmth_cooldown or 0)-delta)
+    end
+   end
+  end
   if modernClock and trusted and v.clock_valid then
    v.local_time=require('pet.daynight').view(utc,(s.timezone_bias or 840)-840)
   end

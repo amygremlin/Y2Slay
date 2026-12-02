@@ -85,6 +85,9 @@ def session_catalog(root, output):
             os.replace(tmp, str(output/name))
         finally:
             if os.path.exists(tmp): os.unlink(tmp)
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('artwork_import',Path(__file__).with_name('artwork_import.py'));art=importlib.util.module_from_spec(spec);spec.loader.exec_module(art)
+    art.index(root,games,output)
     print('CATALOG games=%d tracks=%d playlists=%d' % (len(games), len(tracks), len(playlists)), flush=True)
 
 
@@ -202,7 +205,7 @@ def run_game(root, request, runner=RUNNER, opk=OPK, invoke=subprocess.run, gamba
         # Selecting a stock game invalidates any pending pilot boot intent.
         if (root/'QuickResume').is_dir() and not (root/'QuickResume').is_symlink():
             qr.Store(root).disarm()
-        pilot = (root/'ENABLE-EMULATOR-PILOT.txt').is_file()
+        pilot = (pilot_directory/'native-default').is_file() or (root/'ENABLE-EMULATOR-PILOT.txt').is_file()
         if os.environ.get('Y2SLAY_MEDIA_COMMANDS') and not pilot:
             raise ValueError('Background audio requires the native emulator pilot')
         binary = pilot_directory / ('regba/regba.elf' if is_gba else 'gambatte/gambatte-dms')
@@ -235,8 +238,7 @@ def run_game(root, request, runner=RUNNER, opk=OPK, invoke=subprocess.run, gamba
             env['Y2SLAY_MANUAL_STATE']=str(directory/name)
             env['Y2SLAY_ART']=str(pilot_directory/'art')
             env['Y2SLAY_CONSOLE']=Path(rel).suffix[1:].upper()
-            if (root/'SKIP-CARTRIDGE-ANIMATION.txt').exists(): env['Y2SLAY_SKIP_ANIMATION']='1'
-            else: env.pop('Y2SLAY_SKIP_ANIMATION',None)
+            env['Y2SLAY_SKIP_ANIMATION']='1'
             if (root/'MUTE-CARTRIDGE-ANIMATION.txt').exists() or env.get('Y2SLAY_MEDIA_COMMANDS'): env['Y2SLAY_MUTE_ANIMATION']='1'
             else: env.pop('Y2SLAY_MUTE_ANIMATION',None)
             cmd=[str(binary),str(root/rel)]; cwd=str(binary.parent)

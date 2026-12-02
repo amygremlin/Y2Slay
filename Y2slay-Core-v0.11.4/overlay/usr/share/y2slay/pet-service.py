@@ -118,11 +118,15 @@ class Owner:
         try:os.fsync(d)
         finally:os.close(d)
         self.rebase_manual(utc);return True
-    def advance(self,force=False):
+    def advance(self,force=False,publish=True):
         if self.manual_request():return self.clock.last[0],True
         utc,trusted,gap=self.clock.sample();s=self.query('status',utc=utc,trusted=trusted)
-        if force or (s['clock_valid'] and not trusted) or (s.get('next_due_utc') is not None and utc>=s['next_due_utc']):self.query('tick',utc=utc,trusted=trusted)
-        self.publish(not gap and not self.suppress)
+        # An unwarmed egg has no event deadline, but its age/cooldown must still
+        # advance. Commit at most once per minute between real event deadlines.
+        due=s.get('next_due_utc')
+        if s['clock_valid']:due=min(due if due is not None else s['utc']+60,s['utc']+60)
+        if force or (s['clock_valid'] and not trusted) or (due is not None and utc>=due):self.query('tick',utc=utc,trusted=trusted)
+        if publish:self.publish(not gap and not self.suppress)
         if self.ui_token and time.monotonic()-self.ui_last>5:self.query('ui_close');self.ui_token=None
         return utc,trusted
     def publish(self,live):
@@ -157,7 +161,7 @@ class Owner:
             if not target.exists() or target.read_bytes()!=b:atomic(target,b)
     def handle(self,method,p):
         if self.failed:raise RuntimeError('SAVE_FAILED: restart and inspect')
-        utc,trusted=self.advance();now=time.monotonic()
+        utc,trusted=self.advance(publish=method not in ('ui_frame','ui_open'));now=time.monotonic()
         if self.ui_token and now-self.ui_last>5:self.query('ui_close');self.ui_token=None
         if method=='status' or method=='snapshot' or method=='events':return self.query(method,p)
         if method=='flush':self.advance(force=True);return {'flushed':True}

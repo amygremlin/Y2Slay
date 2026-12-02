@@ -13,11 +13,37 @@ unset Y2SLAY_PROFILE SDL_VIDEODRIVER Y2SLAY_PROBE Y2SLAY_NO_AUDIO
 read -r seed_started rest < /proc/uptime
 seed_ok=1
 if [ ! -f "$ROOT/.launcher-code-version" ] || [ "$(cat "$ROOT/.launcher-code-version")" != 1.0.0-rc1 ] || [ -e "$ROOT/RESEED-LAUNCHER.txt" ]; then seed_ok=0; fi
-for mod in audiobooks.lua conf.lua m4b.lua m4bstream.lua main.lua glyphs.lua tama.lua cover.lua polish.lua wallpaper.lua library.lua software.lua; do
+for mod in experience.lua audiobooks.lua conf.lua m4b.lua m4bstream.lua main.lua glyphs.lua tama.lua cover.lua polish.lua wallpaper.lua library.lua software.lua; do
   [ -f "$ROOT/$mod" ] && [ -s "$ROOT/$mod" ] && [ ! -L "$ROOT/$mod" ] || seed_ok=0
 done
 if [ "$seed_ok" = 0 ]; then
 rm -f "$ROOT/.launcher-code-version"
+cat > "$ROOT/experience.lua.tmp" <<'Y2SLAY_CODE_END'
+local M={}
+function M.dark() local f=io.open('appearance.txt');if not f then return false end;local s=f:read('*l');f:close();return s=='dark' end
+local surfaces,labels={},{}
+function M.surface(c,dark)
+ if not dark then return c end;if surfaces[c] then return surfaces[c] end
+ local r,g,b=tonumber(c:sub(1,2),16),tonumber(c:sub(3,4),16),tonumber(c:sub(5,6),16)
+ local value=c;if (r+g+b)/3>145 then value=string.format('%02X%02X%02X',math.floor(32+(255-r)*.13),math.floor(36+(255-g)*.13),math.floor(48+(255-b)*.13)) end
+ surfaces[c]=value;return value
+end
+function M.text(c,dark)
+ if not dark then return c end;if labels[c] then return labels[c] end
+ local r,g,b=tonumber(c:sub(1,2),16),tonumber(c:sub(3,4),16),tonumber(c:sub(5,6),16)
+ local value=c;if (r+g+b)/3<170 then value=string.format('%02X%02X%02X',math.floor(185+r*.25),math.floor(190+g*.25),math.floor(198+b*.2)) end
+ labels[c]=value;return value
+end
+function M.frame(raw,dark)
+ if not dark then return raw end;local out={};local lookup={}
+ for i=1,#raw,4 do local rgb=raw:sub(i,i+2);local mapped=lookup[rgb]
+  if not mapped then local c=M.surface(string.format('%02X%02X%02X',raw:byte(i),raw:byte(i+1),raw:byte(i+2)),true);mapped=string.char(tonumber(c:sub(1,2),16),tonumber(c:sub(3,4),16),tonumber(c:sub(5,6),16));lookup[rgb]=mapped end
+  out[#out+1]=mapped..raw:sub(i+3,i+3)
+ end;return table.concat(out)
+end
+return M
+Y2SLAY_CODE_END
+mv "$ROOT/experience.lua.tmp" "$ROOT/experience.lua" || exit 1
 cat > "$ROOT/audiobooks.lua.tmp" <<'Y2SLAY_CODE_END'
 -- Optional audiobook extras; legacy resume bookmarks remain a separate file.
 local M={}
@@ -178,7 +204,7 @@ function M.new(path,meta,openPipe)
  local function close() if self.pipe then local p=self.pipe;self.pipe=nil;return p:close() end;return true end
  local function reset(t)
   if self.out then self.out:stop();self.out:release() end;close()
-  self.out=love.audio.newQueueableSource(rate,16,2,slots);self.out:setVolume(self.volume);if self.pitch~=1 then self.out:setPitch(self.pitch) end;self.pos=t;self.buf='';self.q={};self.eof=false;self.failed=false;self.started=false
+  self.out=love.audio.newQueueableSource(rate,16,2,slots);self.out:setVolume(self.volume);if self.pitch~=1 then self.out:setPitch(self.pitch) end;self.pos=t;self.buf='';self.q={};self.eof=false;self.failed=false;self.failure=nil;self.started=false
  end
  reset(0)
  function self:getDuration() return self.duration end
@@ -199,14 +225,14 @@ function M.new(path,meta,openPipe)
   if not self.pipe and not self.eof then self.pipe=(openPipe or transport)(path,self.pos) end
   for _=1,slots do
    if #self.q>=slots or self.eof and #self.buf==0 then break end
-   if #self.buf<bytes and not self.eof then local s,e=self.pipe:read(bytes-#self.buf);self.buf=self.buf..s; if e then self.eof=true;if not close() then self.failed=true end end end
+   if #self.buf<bytes and not self.eof then local s,e=self.pipe:read(bytes-#self.buf);self.buf=self.buf..s; if e then self.eof=true;if not close() then self.failed=true;self.failure='Decoder exited abnormally' end end end
    if #self.buf<bytes and not self.eof then break end
    local n=math.floor(math.min(bytes,#self.buf)/4); if n==0 then self.buf='';break end
    local data=love.sound.newSoundData(n,rate,16,2); local ffi=require('ffi');ffi.copy(data:getPointer(),self.buf,n*4)
-   if not self.out:queue(data) then data:release();break end;data:release();self.q[#self.q+1]=n;self.buf=self.buf:sub(n*4+1)
+   if not self.out:queue(data) then data:release();self.failed=true;self.failure='Audio buffer rejected';self.want=false;close();break end;data:release();self.q[#self.q+1]=n;self.buf=self.buf:sub(n*4+1)
   end
-  if #self.q>0 and not self.out:isPlaying() and (#self.q>=2 or self.eof or self.started) then if self.out:play()==false then self.failed=true;self.want=false;close();return end;self.started=true end
-  if self.eof and #self.q==0 and #self.buf==0 then self.want=false;if self.pos<self.duration-1 then self.failed=true end;self.pos=math.min(self.pos,self.duration) end
+  if #self.q>0 and not self.out:isPlaying() and (#self.q>=2 or self.eof or self.started) then if self.out:play()==false then self.failed=true;self.failure='Audio output could not start';self.want=false;close();return end;self.started=true end
+  if self.eof and #self.q==0 and #self.buf==0 then self.want=false;if self.pos<self.duration-1 then self.failed=true;self.failure=self.failure or 'Audio ended before the reported duration' end;self.pos=math.min(self.pos,self.duration) end
  end
  return self
 end
@@ -232,6 +258,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   local function field(x) return tostring(x or ''):gsub('[%z\1-\31\127]',' ') end
   local bookmarks=Library.bookmarks('audiobook-bookmarks.tsv',songs)
   local Books=require('audiobooks');local bookProgress,progressError=Books.progress(songs);local namedMarks,marksError=Books.marks(songs);local bookMessage=progressError or marksError or '';local markSequence=0;for _,m in ipairs(namedMarks or {}) do markSequence=math.max(markSequence,m.id) end
+  local function log(s) print('WORKER '..tostring(s)); io.stdout:flush() end
   local function readCover(p)
     local m=M4B.is(p) and M4B.read(p) or Cover.read(p); local key=Library.bookKey(p)
     if M4B.is(p) then local stem=p:sub(1,-5); for _,ext in ipairs({'.jpg','.png'}) do local f=io.open(stem..ext,'rb');if f then local bytes=f:read(4*1024*1024+1);f:close();if bytes and #bytes>0 and #bytes<=4*1024*1024 then m.image=bytes;break end end end end
@@ -247,12 +274,14 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     local scale=n/math.max(w,h);local dw,dh=math.max(1,math.floor(w*scale+.5)),math.max(1,math.floor(h*scale+.5))
     return math.floor((n-dw)/2),math.floor((n-dh)/2),dw,dh
   end
+  local iconMap={};for _,line in ipairs(Library.lines(dir..'/artwork.tsv')) do local p,a=line:match('^([^\t]+)\t([^\t]+)$');if p and a then iconMap[p]=a end end
   local function thumbnail(kind,i)
     local p=(kind=='game' and games or songs)[i]; if not p then return end
     local target=dir..'/thumbs/'..kind..i; local existing=io.open(target,'rb'); if existing then existing:close(); return end
     local bytes
     if kind=='game' then
-      local rpg=p:match('^roms/RPG/'); local stem=rpg and p or p:gsub('%.[^.]+$',''); local bases={'icons/'..stem:sub(6),rpg and (stem..'/cover') or stem}; for _,base in ipairs(bases) do for _,ext in ipairs({'.png','.jpg','.jpeg'}) do local f=io.open(base..ext,'rb'); if f then bytes=f:read(4*1024*1024+1); f:close(); if bytes and #bytes<=4*1024*1024 then break else bytes=nil end end end; if bytes then break end end
+      if iconMap[p] then local f=io.open(iconMap[p],'rb');if f then bytes=f:read(8*1024*1024+1);f:close();if #bytes>8*1024*1024 then bytes=nil end end end
+      local rpg=p:match('^roms/RPG/'); local stem=rpg and p or p:gsub('%.[^.]+$',''); local bases={'icons/'..stem:sub(6),rpg and (stem..'/cover') or stem}; for _,base in ipairs(bases) do if bytes then break end;for _,ext in ipairs({'.png','.jpg','.jpeg','.bmp','.tga'}) do local f=io.open(base..ext,'rb'); if f then bytes=f:read(4*1024*1024+1); f:close(); if bytes and #bytes<=4*1024*1024 then break else bytes=nil end end end; if bytes then break end end
     else bytes=readCover(p).image end
     local raw=''; if bytes and #bytes>0 then
       local ok,result=pcall(function()
@@ -261,16 +290,36 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
         for y=0,47 do for x=0,47 do local r,g,b,a=0,0,0,0
           if x>=px and x<px+dw and y>=py and y<py+dh then for dy=0,1 do for dx=0,1 do local rr,gg,bb,aa=data:getPixel(ox+math.min(sw-1,math.floor((x-px+(dx+.5)/2)*sw/dw)),oy+math.min(sh-1,math.floor((y-py+(dy+.5)/2)*sh/dh))); r=r+rr*aa;g=g+gg*aa;b=b+bb*aa;a=a+aa end end end
           pixels[#pixels+1]=string.char(math.floor((a>0 and r/a or 0)*255+.5),math.floor((a>0 and g/a or 0)*255+.5),math.floor((a>0 and b/a or 0)*255+.5),math.floor(a*255/4+.5)) end end; data:release(); return table.concat(pixels)
-      end); if ok then raw=result end
+      end);if ok then raw=result else log('ART_IMPORT_FAILED '..p..' '..tostring(result)) end
     end
     local f=io.open(target..'.tmp','wb'); if f then f:write(raw);f:close();os.rename(target..'.tmp',target) end
+  end
+  local backgroundJob=nil
+  local function backgroundStart()
+    local f=io.open(dir..'/background-source');if not f then return end
+    local p,key=f:read('*l','*l');f:close();if not p or not key or not key:match('^[0-9a-f]+$') or #key~=64 then return end
+    local cache='.art-cache/'..key..'.rgb';f=io.open(cache,'rb')
+    if f then local raw=f:read(320*240*3+1);f:close();if raw and #raw==320*240*3 then local out=io.open(dir..'/background.rgb','wb');if out then out:write(raw);out:close();out=io.open(dir..'/background-ready','w');if out then out:write(key);out:close() end end;return end end
+    f=io.open(p,'rb');if not f then return end;local raw=f:read(8*1024*1024+1);f:close();if not raw or #raw>8*1024*1024 then return end
+    local ok,data=pcall(function()return love.image.newImageData(love.filesystem.newFileData(raw,'background'))end)
+    if not ok then log('BACKGROUND_IMPORT_FAILED '..tostring(data));return end
+    local w,h=data:getDimensions();if w*h>4194304 or w>4096 or h>4096 then data:release();log('BACKGROUND_TOO_LARGE');return end
+    backgroundJob={data=data,w=w,h=h,y=0,rows={},key=key,cache=cache}
+  end
+  local function backgroundStep()
+    local j=backgroundJob;if not j then return end
+    local scale=math.max(320/j.w,240/j.h);local ox=(j.w-320/scale)/2;local oy=(j.h-240/scale)/2
+    for y=j.y,math.min(239,j.y+3) do local row={};for x=0,319 do local r,g,b,a=j.data:getPixel(math.min(j.w-1,math.floor(ox+x/scale)),math.min(j.h-1,math.floor(oy+y/scale)));a=a or 1;row[#row+1]=string.char(math.floor((r*a+.12*(1-a))*255+.5),math.floor((g*a+.13*(1-a))*255+.5),math.floor((b*a+.18*(1-a))*255+.5)) end;j.rows[#j.rows+1]=table.concat(row) end
+    j.y=j.y+4;if j.y<240 then return end
+    j.data:release();local raw=table.concat(j.rows);local f=io.open(j.cache..'.tmp','wb');if f then f:write(raw);f:close();os.rename(j.cache..'.tmp',j.cache) end
+    f=io.open(dir..'/background.rgb.tmp','wb');if f then f:write(raw);f:close();os.rename(dir..'/background.rgb.tmp',dir..'/background.rgb');f=io.open(dir..'/background-ready','w');if f then f:write(j.key);f:close() end end
+    backgroundJob=nil;log('BACKGROUND_IMPORTED')
   end
   local function indexOne()
     if not metaOut then return end
     local p=songs[metaIndex]; if not p then metaOut:close();metaOut=nil;os.rename(dir..'/metadata.tmp',dir..'/metadata');return end
     local m=readCover(p); metaOut:write(table.concat({metaIndex,field(m.title),field(m.artist),field(m.album),field(m.albumartist),tonumber((m.track or ''):match('^%d+')) or 0,m.image and 1 or 0},'\t'),'\n');metaIndex=metaIndex+1
   end
-  local function log(s) print('WORKER '..tostring(s)); io.stdout:flush() end
   local function publish()
     local chapters={path};if source then for i,c in ipairs(source.chapters or {}) do if i<=512 then chapters[#chapters+1]=string.format('%.3f\t%s',c.start,field(c.title)) end end end;local chapterData=table.concat(chapters,'\n')..'\n';if chapterData~=efficiency.chapterData then local f=io.open(dir..'/chapters.tmp','w');if f then local ok=f:write(chapterData);local closed=f:close();if ok and closed and os.rename(dir..'/chapters.tmp',dir..'/chapters') then efficiency.chapterData=chapterData end end end
     local payload=string.format('%s\n%.3f\n%.3f\n%.3f\n%s\n',tostring(active),pos,duration,volume,path); local chapter=''; if source and source.chapters then for _,c in ipairs(source.chapters) do if c.start<=pos then chapter=c.title else break end end end; payload=payload..table.concat({tostring(math.ceil(timer)),mediaError,field(chapter),tostring(listening.applied),listening.boundary and 'chapter' or '',field(bookMessage)},'\n')..'\n'; if payload==efficiency.lastStatus then return end; local f=io.open(dir..'/status.tmp','w');if not f then return end;local ok=f:write(payload);local closed=f:close();if ok and closed and os.rename(dir..'/status.tmp',dir..'/status') then efficiency.lastStatus=payload end
@@ -427,15 +476,16 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     elseif cmd=='play' and known[arg] and love.filesystem.getInfo(arg,'file') then
       startTrack(arg,0)
     elseif cmd=='toggle' and source then
-      if active then safe('pause',source.pause,source); active=false;local ok,v=safe('tell',source.tell,source);if ok then pos=finite(v,0,864000,pos) end;saveSession() else finishedBook=false;local ok,r=safe('play',source.play,source); active=ok and r~=false end
+      if source.failed then local t=finite(source.tell and source:tell(),0,864000,pos);startTrack(path,t) elseif active then safe('pause',source.pause,source); active=false;local ok,v=safe('tell',source.tell,source);if ok then pos=finite(v,0,864000,pos) end;saveSession() else finishedBook=false;local ok,r=safe('play',source.play,source); active=ok and r~=false end
     elseif cmd=='chapter' and source and M4B.is(path) then listening.boundary=nil; local d=tonumber(arg) or 1; local t=M4B.chapterTarget(source.chapters or {},pos,d); if t~=nil or #(source.chapters or {})==0 then t=t or math.max(0,math.min(duration-.1,pos+d*30)); if safe('chapter seek',source.seek,source,t) then finishedBook=false;pos=t;saveSession() end end
     elseif cmd=='seek' and source then listening.boundary=nil; local t=math.max(0,math.min(math.max(0,duration-.1),pos+(tonumber(arg) or 0))); if safe('seek',source.seek,source,t) then finishedBook=false;pos=t; saveSession() end
     elseif cmd=='volume' then local delta=finite(arg,-1,1,0); volume=math.max(0,math.min(1,volume+delta)); if source then safe('volume',source.setVolume,source,petAudio and petAudio:gain(volume) or volume) end; saveSession() end
     publish()
   end
-  function love.load() log('READY'); restoreSession(); publish(); metaOut=io.open(dir..'/metadata.tmp','w') end
+  function love.load() backgroundStart();log('READY'); restoreSession(); publish(); metaOut=io.open(dir..'/metadata.tmp','w') end
   function love.update(dt)
     if petAudio then petAudio:update(dt,os.time) end
+    if backgroundJob and not efficiency.hidden then backgroundStep() end
     -- The private session owns this append-only file until the worker exits.
     -- Seek to clear stdio EOF after another process appends. Retry failed opens.
     if not commandsFile then commandsFile=io.open(dir..'/commands','r') end
@@ -450,7 +500,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
       if ok then source=s; local a,b=safe('duration',source.getDuration,source); duration=a and tonumber(b) or 0; safe('volume',source.setVolume,source,petAudio and petAudio:gain(volume) or volume); applySpeed(); if restorePos>0 then local t=math.min(restorePos,math.max(0,duration-.1)); if safe('restore seek',source.seek,source,t) then pos=t else pos=0 end end; if restorePlay then local a,b=safe('play',source.play,source); active=a and b~=false else active=false end; log('TRACK '..p); safe('cover',makeCover,p) end
       publish()
     end end
-    if source and source.pump then local ok=safe('M4B stream',source.pump,source); if not ok or source.failed then listening.boundary=nil;mediaError='M4B playback error'; if not ok then safe('M4B stop',source.stop,source) end end end
+    if source and source.pump then local ok=safe('M4B stream',source.pump,source); if not ok or source.failed then listening.boundary=nil;mediaError='M4B: '..(source.failure or 'stream error')..' (A: retry)'; if not ok then safe('M4B stop',source.stop,source) end end end
     poll=poll+dt; if poll>=.25 then poll=0; if source then
       local was,prev=active,pos; local a,b=safe('tell',source.tell,source); if not finishedBook and a and type(b)=='number' and b==b and b>=0 and b<1e9 then pos=b end; local a,b=safe('playing',source.isPlaying,source); if a then active=b end
       local key=Library.bookKey(path)
@@ -482,7 +532,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     local fast=pending or (petAudio and petAudio.cry) or (not efficiency.hidden and (active or metaOut or thumbQueue[thumbAt])) or (active and M4B.is(path))
     love.timer.sleep(fast and .05 or active and .10 or .25)
   end
-  function love.quit() if commandsFile then commandsFile:close();commandsFile=nil end; if petAudio then petAudio:close() end; if source or pending then saveSession() end; if metaOut then metaOut:close(); metaOut=nil end; stop(); publish(); log('QUIT') end
+  function love.quit() if backgroundJob then backgroundJob.data:release();backgroundJob=nil end;if commandsFile then commandsFile:close();commandsFile=nil end; if petAudio then petAudio:close() end; if source or pending then saveSession() end; if metaOut then metaOut:close(); metaOut=nil end; stop(); publish(); log('QUIT') end
   function love.errorhandler(msg) log('ERROR '..tostring(msg)); return function() return 1 end end
   love.errhand=love.errorhandler
   return
@@ -762,11 +812,13 @@ if screen==nil then log('320x240 failed '..err()); screen=sdl.SDL_SetVideoMode(3
 if screen==nil then log('MODE_ERROR '..err()); sdl.SDL_Quit(); os.exit(23) end
 local sw,sh=tonumber(screen.w),tonumber(screen.h)
 log('SURFACE '..sw..'x'..sh..' pitch='..tonumber(screen.pitch)); sdl.SDL_ShowCursor(0)
+local Experience=dofile('experience.lua');local darkMode=Experience.dark()
 local r=ffi.new('YRect[1]'); local cache={}; local cacheCount=0; local sx,sy=sw/320,sh/240
 local function color(hex)
  if not cache[hex] then if cacheCount>=2048 then cache={}; cacheCount=0 end; cacheCount=cacheCount+1; cache[hex]=sdl.SDL_MapRGB(screen.format,tonumber(hex:sub(1,2),16),tonumber(hex:sub(3,4),16),tonumber(hex:sub(5,6),16)) end; return cache[hex]
 end
-local function fill(x,y,w,h,c)
+local function fill(x,y,w,h,c,isText)
+ if not isText then c=Experience.surface(c,darkMode) end
  local x1,y1=math.max(0,math.floor(x*sx)),math.max(0,math.floor(y*sy)); local x2,y2=math.min(sw,math.floor((x+w)*sx)),math.min(sh,math.floor((y+h)*sy))
  if x2<=x1 or y2<=y1 then return end
  r[0].x=x1; r[0].y=y1; r[0].w=x2-x1; r[0].h=y2-y1; sdl.SDL_FillRect(screen,r,color(c))
@@ -809,15 +861,15 @@ local function textWidth(str,size)
  for i=1,#str do w=w+(font[str:byte(i)] or font[63])[1] end; return w
 end
 local function text(str,x,y,width,c,size)
- str=cleanText(str); size=polish.fonts[size or 11] and (size or 11) or 11
+ c=Experience.text(c,darkMode);str=cleanText(str); size=polish.fonts[size or 11] and (size or 11) or 11
  if sx~=1 or (sy~=1 and sy~=2) then return oldText(str,x,y,width,c,size) end
  if textWidth(str,size)>width then while #str>0 and textWidth(str..'...',size)>width do str=str:sub(1,-2) end; str=str..'...' end
  local font=polish.fonts[size]; for i=1,#str do local b=str:byte(i); local v=font[b] or font[63]; if b~=32 and not blit(glyph(size,b,c),x,y) then oldText(str:sub(i,i),x,y,v[1]+2,c,size) end; x=x+v[1] end
 end
 -- All frames share this software-defined rounded bevel; artwork contains no frame.
 local function sharedTile(size)
- size=size or 62; local id="frame"..size; if sprites[id] then return sprites[id] end; local scale=62/size; local height=size+math.ceil(3/scale)
- if polish.atlas and polish.atlas[id] then sprites[id]=sprite(unhex(polish.atlas[id]),size,height);return sprites[id] end
+ size=size or 62; local id="frame"..size;local cacheID=id..(darkMode and ":dark" or ""); if sprites[cacheID] then return sprites[cacheID] end; local scale=62/size; local height=size+math.ceil(3/scale)
+ if polish.atlas and polish.atlas[id] then sprites[cacheID]=sprite(Experience.frame(unhex(polish.atlas[id]),darkMode),size,height);return sprites[cacheID] end
  local function coverage(x,y,left,top,w,h,rad)
   local dx=math.max(left+rad-x,0,x-(left+w-rad)); local dy=math.max(top+rad-y,0,y-(top+h-rad));
   if x<left or y<top or x>=left+w or y>=top+h then return false end
@@ -833,7 +885,7 @@ local function sharedTile(size)
   end end
   if aa>0 then raw[#raw+1]=string.char(math.floor(rr/aa+.5),math.floor(gg/aa+.5),math.floor(bb/aa+.5),math.floor(aa/16+.5)) else raw[#raw+1]='\0\0\0\0' end
  end end
- sprites[id]=sprite(table.concat(raw),size,height); return sprites[id]
+ sprites[cacheID]=sprite(Experience.frame(table.concat(raw),darkMode),size,height); return sprites[cacheID]
 end
 local function artIcon(i)
  if not sprites[i] then sprites[i]=sprite(unhex(polish.icons[i]),48,48) end; return sprites[i]
@@ -849,6 +901,7 @@ local function grad(x,y,w,h,a,b)
 end
 local panelCache,panelOrder={},{}
 local function soft(x,y,w,h,rad,a,b)
+ a=Experience.surface(a,darkMode);b=Experience.surface(b,darkMode)
  local key=table.concat({w,h,rad,a,b},':'); local s=panelCache[key]
  if not s then
   local raw={}; local ar,ag,ab=tonumber(a:sub(1,2),16),tonumber(a:sub(3,4),16),tonumber(a:sub(5,6),16); local br,bg,bb=tonumber(b:sub(1,2),16),tonumber(b:sub(3,4),16),tonumber(b:sub(5,6),16)
@@ -883,7 +936,7 @@ local function gameSystem(p) return (p:match('^roms/([^/]+)/') or '?') end
  local page='home'; local home,sel=1,1; local motion=true; local theme=1; local themeColors={{'F7F9FD','D8DFE9'},{'FFF4F9','E9CADA'},{'EDF8FF','C1DDEB'},{'EDE7F5','C5B9D9'}}; local prefs=io.open('shell-prefs.txt','r'); if prefs then local a,b=prefs:read('*l','*l'); prefs:close(); theme=math.max(1,math.min(4,math.floor(tonumber(a) or 1))); motion=b~='off' end; local backPage='home'; local libraryBack='home'; local now=0; local settingsSel=1; local fileSel=1; local homes={'Games','Music','Last Played','Settings'}; local cols={'E7A1C4','9BC8E1','C8B6E5','B0CDD0'}
 local active,pos,dur,vol,path=false,0,0,.65,''; Library.bookMessage=''; Library.mediaError=''; Library.chapter=''; Library.speed=1; Library.chapterTimer=false; local worker=false; local timerRemaining=0; local timerIndex=1; local timerOptions={0,900,1800,3600,7200}; local timerNames={'Off','15 min','30 min','60 min','120 min'}
 local function status()
- local f=io.open(ipc..'/status'); if not f then return end; local a,p,d,v,t,tm,err,ch,sp,ct,bm=f:read('*l','*l','*l','*l','*l','*l','*l','*l','*l','*l','*l'); f:close(); Library.bookMessage=bm or ''; Library.mediaError=err or ''; Library.chapter=ch or ''; Library.speed=tonumber(sp) or 1; Library.chapterTimer=ct=='chapter'; timerRemaining=tonumber(tm) or 0; if not t then return end
+ local f=io.open(ipc..'/status'); if not f then return end; local a,p,d,v,t,tm,err,ch,sp,ct,bm=f:read('*l','*l','*l','*l','*l','*l','*l','*l','*l','*l','*l'); f:close(); Library.bookMessage=bm or ''; Library.mediaError=err or ''; Library.chapter=ch or ''; Library.speed=tonumber(sp) or 1; if not Library.devChecked or now-Library.devChecked>=5000 then local dev=io.open('DeveloperLink/session.json');Library.devActive=false;if dev then local v=dev:read(2048) or '';dev:close();Library.devActive=v:match('\"active\":%s*true')~=nil end;Library.devChecked=now end;local bg=io.open(ipc..'/background-ready');if bg then Library.bgKey=bg:read('*l') or '';bg:close() end;Library.chapterTimer=ct=='chapter'; timerRemaining=tonumber(tm) or 0; if not t then return end
  active=a=='true'; pos=tonumber(p) or 0; dur=tonumber(d) or 0; vol=tonumber(v) or .65; path=t; worker=true
 end
 local function name(p) return Library.name(p) end
@@ -970,11 +1023,13 @@ local function backgroundOffset()
  return 0,0
 end
 local function background()
- if wallTheme~=theme then
+ local signature=tostring(theme)..':'..tostring(darkMode)..':'..(Library.bgKey or '')
+ if wallTheme~=signature then
   if wall then sdl.SDL_FreeSurface(wall.surface); wall=nil end
-  wallTheme=theme
+  wallTheme=signature
   if sx==1 and (sy==1 or sy==2) then
-   local w,h=wallpaper.width,wallpaper.height; local raw=unhex(wallpaper.images[theme])
+   local w,h=wallpaper.width,wallpaper.height;local raw=unhex(wallpaper.images[theme]);local custom=io.open(ipc..'/background.rgb','rb');if custom then local bytes=custom:read(320*240*3+1);custom:close();if bytes and #bytes==320*240*3 then w,h,raw=320,240,bytes end elseif darkMode then raw=nil end
+   if raw then
    if sy==2 then local rows={}; for j=0,h-1 do local line=raw:sub(j*w*3+1,(j+1)*w*3); rows[#rows+1]=line; rows[#rows+1]=line end; raw=table.concat(rows); h=h*2 end
    local buf=ffi.new('uint8_t[?]',#raw); ffi.copy(buf,raw,#raw)
    local surface=sdl.SDL_CreateRGBSurfaceFrom(buf,w,h,24,w*3,0xff,0xff00,0xff0000,0)
@@ -983,10 +1038,11 @@ local function background()
     local converted=sdl.SDL_DisplayFormat and sdl.SDL_DisplayFormat(surface) or nil
     if converted~=nil then sdl.SDL_FreeSurface(surface);wall={surface=converted,w=w,h=h} else wall={surface=surface,buffer=buf,w=w,h=h} end
    end
+   end
   end
  end
  local dx,dy=backgroundOffset()
- if not blit(wall,-16+dx,-16+dy) then local t=themeColors[theme]; grad(0,0,320,240,t[1],t[2]) end
+ if not blit(wall,(Library.bgKey and Library.bgKey~='' and 0 or -16)+dx,(Library.bgKey and Library.bgKey~='' and 0 or -16)+dy) then local t=darkMode and {'17202D','30263C'} or themeColors[theme];grad(0,0,320,240,t[1],t[2]) end
 end
 local function center(str,x,y,w,c,size)
  local label=cleanText(str); if textWidth(label,size)>w then while #label>0 and textWidth(label..'...',size)>w do label=label:sub(1,-2) end;label=label..'...' end; local n=textWidth(label,size); text(label,x+math.max(0,math.floor((w-n)/2)),y,w,c,size)
@@ -1129,7 +1185,7 @@ local function gridKey(pg,k)
  if k=='y' then g.tab=wrap(g.tab,pg=='gba' and #gameTabs or #musicTabs,1);g.sel=1;g.scroll=0;g.offset=0;launchMessage='';if pg=='music' and g.tab==7 then musicGroups=Library.music(songs,meta,playlists) end
  elseif k=='x' then g.large=not g.large;rows,cols=dimensions(g);g.scroll=Library.scroll(g.sel,rows,cols,0);g.offset=g.scroll*(g.large and 75 or 60)
  elseif k=='up' or k=='down' or k=='left' or k=='right' then g.sel=Library.move(g.sel,#items,rows,k);g.scroll=Library.scroll(g.sel,rows,cols,g.scroll)
- elseif k=='a' and items[g.sel] then local entry=items[g.sel]; if pg=='gba' then launchGame(entry.rom) elseif g.tab==7 then playerBack='music';page='player';command('book '..songs[entry.tracks[1]]) elseif g.tab==3 or g.tab==5 then play(entry.tracks[1]) else albumEntry=entry;trackSel=1;if entry.book then local b=Library.bookmarks('audiobook-bookmarks.tsv',songs)[entry.key];if b then for j,i in ipairs(entry.tracks) do if songs[i]==b.path then trackSel=j;break end end end end;page='album' end
+ elseif k=='a' and items[g.sel] then local entry=items[g.sel]; if pg=='gba' then launchGame(entry.rom) elseif entry.book then playerBack='music';page='player';command('book '..songs[entry.tracks[1]]) elseif g.tab==7 then playerBack='music';page='player';command('book '..songs[entry.tracks[1]]) elseif g.tab==3 or g.tab==5 then play(entry.tracks[1]) else albumEntry=entry;trackSel=1;if entry.book then local b=Library.bookmarks('audiobook-bookmarks.tsv',songs)[entry.key];if b then for j,i in ipairs(entry.tracks) do if songs[i]==b.path then trackSel=j;break end end end end;page='album' end
  elseif k=='b' then page=libraryBack end
 end
 local function toggleFavourite(i)
@@ -1271,6 +1327,12 @@ local function lockPocket(watch)
  if not lease(t) then unlock('Could not request screen off') else command('display_idle on');log('POCKET_REQUEST '..pocketToken) end
 end
 local function pocketTick()
+ local physical=readPower(powerDir..'/button-locked')
+ if physical and not serviceReady() then unlock('Power service stopped');return end
+ if physical then
+  if pocketMode~='button' then pocketBack=page;Q.watch=false;pocketMode='button';command('display_idle on');log('POWER_BUTTON_SCREEN_OFF') end
+  return
+ elseif pocketMode=='button' then pocketMode='idle';page=pocketBack;command('display_idle off');log('POWER_BUTTON_WAKE');return end
  if pocketMode=='idle' then return end
  if startHeld and now-startHeld>=1200 then unlock('Unlocked'); page=pocketBack; return end
  if pocketMode=='locked' and Q.lastPowerCheck and now-Q.lastPowerCheck<(Q.watch and 750 or 500) then return end
@@ -1358,9 +1420,9 @@ end
 Q.settingsCategories={{'Display','Brightness / themes','D9C5EB','9175B7','D'},{'Sound','Volume / timers','BCE2F0','639DB9','S'},{'Clock & power','Time / battery','D5E8D8','75A68A','C'},{'Storage','Library / space','F4D4E3','C385A7','F'},{'USB','File transfer','C7E8E7','65A6A5','U'},{'Maintenance','Recovery / tools','E2D9EE','9582AC','M'}}
 function Q.settingsItems()
  local g=Q.settingsGroup
- if g==1 then return {{'Brightness',Q.max and math.floor(Q.brightness*100/Q.max)..'%' or 'Unavailable','brightness'},{'Interface motion',motion and 'On' or 'Off','motion'},{'Themes','Open','themes'},{'Comfort mode',Q.comfort and 'On' or 'Off','comfort'},{'Quick settings','Open','quick'}}
+ if g==1 then return {{'Brightness',Q.max and math.floor(Q.brightness*100/Q.max)..'%' or 'Unavailable','brightness'},{'Interface motion',motion and 'On' or 'Off','motion'},{'Themes','Open','themes'},{'Comfort mode',Q.comfort and 'On' or 'Off','comfort'},{'Quick settings','Open','quick'},{'Dark mode',darkMode and 'On' or 'Off','dark'}}
  elseif g==2 then return {{'Media volume',math.floor(vol*100)..'%','volume'},{'Interface sounds',Q.sounds and 'On' or 'Off','sounds'},{'Music timer',Library.chapterTimer and 'End chapter' or timerRemaining>0 and math.ceil(timerRemaining/60)..' min' or 'Off','timer'}}
- elseif g==3 then return {{'Display clock',Q.clockSource=='unset' and 'Set time' or clockLabel,'clock'},{'Clock source',({unset='Not set',manual='Manual',wall='System',pet='Pokemon'})[Q.clockSource] or 'Unknown','info'},{'Battery',batteryLabel=='--' and 'Unavailable' or batteryLabel,'info'},{'Pocket / Watch mode','Open','pocket'}}
+ elseif g==3 then return {{'Display clock',Q.clockSource=='unset' and 'Set time' or clockLabel,'clock'},{'Clock source',({unset='Not set',manual='Manual',wall='System',pet='Pokemon'})[Q.clockSource] or 'Unknown','info'},{'Battery',batteryLabel=='--' and 'Unavailable' or batteryLabel,'info'},{'Pocket / Watch mode','Open','pocket'},{'Power details / export','Open','power'}}
  elseif g==4 then return {{'Media files','Browse','files'},{'Games indexed',tostring(#games),'info'},{'Audio files indexed',tostring(#songs),'info'},{'Free space',Q.storageFree,'storage'},{'Total capacity',Q.storageTotal,'info'}}
  elseif g==5 then return {{'USB file transfer','Open','usb'},{'Transfer backend','MTP','info'}}
  elseif g==6 then return {{'Recovery environment','Open','recovery'},{'Developer Link','Open','developer'},{'Firmware release','1.0.0-rc1','info'}} end
@@ -1384,9 +1446,11 @@ function Q.settingsKey(k)
  elseif id=='timer' and (d~=0 or k=='a') then timerIndex=wrap(timerIndex,#timerOptions,d==-1 and -1 or 1);command('timer '..timerOptions[timerIndex])
  elseif k=='a' then
   if id=='themes' then page='themes'
+  elseif id=='power' then Q.openPower()
   elseif id=='comfort' then Q.toggleComfort()
   elseif id=='sounds' then Q.toggleSounds()
   elseif id=='quick' then Q.openQuick()
+  elseif id=='dark' then Q.toggleDark()
   elseif id=='clock' then Q.openClock()
   elseif id=='pocket' then pocketBack='settings';pocketMsg='';page='pocket'
   elseif id=='files' then page='files'
@@ -1423,8 +1487,8 @@ function Q.drawSettings()
  else
   local rows=Q.settingsItems();local cat=Q.settingsCategories[Q.settingsGroup]
   text(cat[1],14,29,292,ink,15)
-  for i,row in ipairs(rows) do
-   local y=50+(i-1)*29;local on=i==settingsSel;panel(12,y,296,25,on)
+  local top=math.max(1,settingsSel-4);for i=top,math.min(#rows,top+4) do local row=rows[i]
+   local y=50+(i-top)*29;local on=i==settingsSel;panel(12,y,296,25,on)
    if on then soft(15,y+4,3,17,1,'69C9B5','319D91') end
    text(row[1],23,y+5,178,ink,12);center(row[2],204,y+5,96,on and '276C68' or muted,11)
   end
@@ -1463,6 +1527,38 @@ function Q.draw()
  local mark=Q.tween('modalFocus',54+(Q.sel-1)*(Q.mode=='quick' and 20 or 28),120);soft(20,math.floor(mark+.5)+4+dy,3,Q.mode=='quick' and 11 or 17,1,'69C9B5','319D91')
  center(Q.message~='' and Q.message or (Q.mode=='quick' and 'Left / Right: adjust   B: close' or 'A: select   B: close'),16,197+dy,282,muted,10)
 end
+Q.media={sel=1,revision=0}
+function Q.openMedia() Q.mode='';Q.media.sel=1;Q.media.revision=Q.media.revision+1;Q.media.back=page;page='musictools' end
+function Q.mediaKey(k)
+ Q.media.revision=Q.media.revision+1
+ if k=='b' or k=='l2' then page=Q.media.back or 'home';return end
+ if k=='up' or k=='down' then Q.media.sel=wrap(Q.media.sel,7,k=='up' and -1 or 1);return end
+ local n=Q.media.sel;local d=k=='left' and -1 or k=='right' and 1 or 0
+ if n==2 and (d~=0 or k=='a') then command('volume '..((d~=0 and d or 1)*.05))
+ elseif n==5 and (d~=0 or k=='a') then timerIndex=wrap(timerIndex,#timerOptions,d==-1 and -1 or 1);command('timer '..timerOptions[timerIndex])
+ elseif k=='a' then
+  if n==1 then if path~='' then command('toggle') else page='music';libraryBack='home' end
+  elseif n==3 then skip(-1) elseif n==4 then skip(1)
+  elseif n==6 then page='music';libraryBack='home'
+  elseif n==7 then playerBack=Q.media.back or 'home';page='player' end
+ end
+end
+function Q.drawMedia()
+ panel(12,29,296,38,false);text(path~='' and name(path) or 'Choose something to listen to',23,35,274,ink,14);text(active and 'Playing in the background' or 'Playback paused',23,53,274,muted,10)
+ local rows={active and 'Pause playback' or 'Play / resume','Volume: '..math.floor(vol*100)..'%','Previous track / chapter','Next track / chapter','Sleep: '..(Library.chapterTimer and 'End of chapter' or timerRemaining>0 and math.ceil(timerRemaining/60)..' min' or 'Off'),'Choose music or audiobook','Open player'}
+ local top=math.max(1,Q.media.sel-4);for i=top,math.min(#rows,top+4) do local y=73+(i-top)*26;panel(12,y,296,23,i==Q.media.sel);text(rows[i],24,y+4,272,ink,12) end
+ center('A: choose  Left/Right: volume or timer',12,205,296,muted,10)
+end
+function Q.toggleDark()
+ local nextMode=not darkMode;local f=io.open('appearance.txt.tmp','w');if not f then Q.message='Could not save appearance';return end
+ local ok=f:write(nextMode and 'dark\n' or 'light\n');local closed=f:close();if ok and closed and os.rename('appearance.txt.tmp','appearance.txt') then darkMode=nextMode;Q.message='';Q.media.revision=Q.media.revision+1 end
+end
+function Q.openPower()
+ Q.powerRows={};local ok,p=pcall(io.popen,'/usr/bin/python3 /usr/share/y2slay/power-report.py','r')
+ if ok and p then for line in p:lines() do if #Q.powerRows<8 then Q.powerRows[#Q.powerRows+1]=line end end;p:close() end
+ page='powerdetails';Q.message=''
+end
+
 Q.book={mode='tools',sel=1,cursor=1,draft='',marks={},chapters={},delete=false,timerIndex=1,revision=0}
 function Q.openBooks()
  Q.book.mode='tools';Q.book.sel=1;Q.book.delete=false;Q.book.timerIndex=nil;for i,t in ipairs(require('audiobooks').timers) do if Library.chapterTimer and t=='chapter' or not Library.chapterTimer and type(t)=='number' and t>=timerRemaining and Q.book.timerIndex==nil then Q.book.timerIndex=i end end;Q.book.timerIndex=Q.book.timerIndex or 1;Q.book.revision=Q.book.revision+1;page='booktools'
@@ -1539,11 +1635,11 @@ local function draw()
  grad(0,0,320,22,'FFFFFF','E8EDF3'); fill(0,22,320,1,'BCC7D4')
  if page=='home' then
   text('HOME',12,4,75,ink,12);center(clockLabel,112,4,96,ink,12)
-  if active then hint('note',208,3) end
+  if Library.devActive then text('U',211,4,12,'319D91',12) elseif active then hint('note',208,3) end
   if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('heart',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
- else text(({gba='Games',music='Music',player='Now playing',booktools='Audiobook tools',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
+ else text(({gba='Games',music='Music',player='Now playing',booktools='Audiobook tools',musictools='Music controls',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
- soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center('?',286,3,20,muted,10) end
+ soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
  if page=='home' then
   if path=='' then
    panel(10,28,300,105,false)
@@ -1557,6 +1653,8 @@ local function draw()
   brackets(math.floor(Q.tween('homeFocus',12+(home-1)*75,140)+.5),137,70,70)
  elseif page=='music' or page=='gba' then gridDraw(page)
  elseif page=='album' then drawAlbum()
+ elseif page=='musictools' then Q.drawMedia()
+ elseif page=='powerdetails' then panel(12,29,296,170,false);for i,line in ipairs(Q.powerRows or {}) do text(line,22,37+(i-1)*21,276,ink,11) end;center(Q.message~='' and Q.message or 'A: export report  B: back',12,204,296,muted,10)
  elseif page=='booktools' then Q.drawBooks()
  elseif page=='player' then
   widget(); panel(12,151,296,52,false); local book=Library.bookKey(path);text(book and (Library.chapter~='' and Library.chapter or (book==path and name(book) or book:sub(12))) or 'Volume '..math.floor(vol*100)..'%',23,157,270,ink,14); text(Library.mediaError~='' and Library.mediaError or book and ('Speed '..Library.speed..'x  |  Y: '..(Library.chapterTimer and 'Chapter timer ON' or 'End chapter timer')) or (artKey==path and artAlbum~='' and artAlbum or 'Left / Right: seek 5 seconds'),23,178,270,muted,11); if book then center('L2: book tools  Left/Right: 30 sec',10,204,300,muted,10) end
@@ -1593,11 +1691,11 @@ local function draw()
   panel(12,32,296,183,false)
   soft(25,44,49,37,6,'9BAAC3','63738D');soft(28,47,43,30,4,'E6EDF8','CBD9EC');text('>_',36,52,30,'526B8E',18)
   text('Developer Link',86,43,207,ink,18);text('USB diagnostics for your Mac',86,65,207,muted,11)
-  soft(25,90,270,26,6,'F5F9FD','DEE9F3');center('Read-only / No SSH / 10 min max',25,97,270,ink,11)
+  soft(25,90,270,26,6,'F5F9FD','DEE9F3');center('Bounded USB tests / 10 min max',25,97,270,ink,11)
   center(Q.devMessage or 'Connect USB and close OpenMTP.',20,125,280,muted,11)
   center('Run y2dev on your Mac.',20,143,280,muted,12)
   panel(25,166,270,30,true);hint('keyA',43,173);center('Open diagnostic session',61,173,218,ink,12)
-  center('B closes the session.',20,199,280,muted,10)
+  center('B: keep active  Y: close session',20,199,280,muted,10)
  elseif page=='pocket' then
   panel(12,37,296,171,false); text('Pocket mode',23,47,274,ink,19)
   text('Screen off; audio stays available.',23,73,274,muted,12)
@@ -1636,7 +1734,7 @@ local function draw()
   local k=page=='usb' and 'keyX' or 'keyA';hint(k,12,222);text(page=='usb' and 'Check USB' or page=='developer' and 'Open session' or 'Pocket',32,224,120,muted,10);if page=='pocket' then center('Y: Watch',115,224,90,muted,10) end
   local label=page=='usb' and Q.usbConfirm and 'Cancel' or 'Back';local x=308-textWidth(label,10);hint('keyB',x-19,222);text(label,x,224,60,muted,10)
  else
-  if page=='settings' then hint('keyX',12,222);text('Recovery',32,224,95,muted,10) elseif page=='player' and Library.bookKey(path) then hint('keyL2',12,222);text('Tools',34,224,68,muted,10) elseif page~='player' and page~='clock' then pair('keyL2','note',12) end
+  if page=='settings' then hint('keyX',12,222);text('Recovery',32,224,95,muted,10) elseif page=='player' then hint('keyL2',12,222);text('Tools',34,224,68,muted,10) elseif page~='player' and page~='clock' then pair('keyL2','note',12) end
   if page=='album' and albumEntry then hint('keyX',65,222);text(albumEntry.book and 'Resume' or 'Fav',84,224,54,muted,10) end
   if page=='clock' and Q.clockSource~='pet' then centeredPair('keyA','play',160) elseif page~='clock' then centeredPair('keyA',page=='player' and (active and 'pause' or 'play') or 'play',160) end
   pair('keyB','back',274)
@@ -1649,13 +1747,14 @@ local function draw()
 end
 local evt=ffi.new('uint8_t[64]'); local keys={[273]='up',[274]='down',[275]='right',[276]='left',[306]='a',[308]='b',[304]='y',[32]='x',[9]='l',[8]='r',[13]='start',[27]='select',[278]='home',[280]='l2',[281]='r2'}
 function Q.devCommand(mode)
- local pid=tonumber(ffi.C.getpid()); if not pid or pid<=1 then return false end
+ local pid=tonumber(os.getenv('Y2SLAY_SESSION_PID')) or tonumber(ffi.C.getpid()); if not pid or pid<=1 then return false end
  local rc=os.execute('/usr/bin/python3 /usr/share/y2slay/developer-link.py '..mode..' /media/data/local/home/Y2slay '..pid)
  return rc==0 or rc==true
 end
 local function keyRaw(k)
  -- Select is never a launcher exit. Home is safe even during USB or Watch.
  if k=='select' then return end
+ if k=='r2' and not Library.legacyPet and pocketMode=='idle' then Q.mode='';if page=='pokemon' then page=backPage else backPage=page;page='pokemon' end;return end
  if page=='usb' then
   if k=='home' then return end
   if k=='x' then Q.usbCheck()
@@ -1665,13 +1764,16 @@ local function keyRaw(k)
  end
  if page=='clock' then Q.clockKey(k);return end
  if page=='developer' then
-  if k=='b' or k=='home' then Q.devCommand('stop');page='settings';Q.devMessage=nil;return
-  elseif k=='a' then Q.devMessage=Q.devCommand('start') and 'Session requested; check y2dev' or 'Busy / unavailable; B to close';return
+  if k=='home' or k=='y' then Q.devCommand('stop');Library.devActive=false;page='settings';Q.devMessage=nil;return
+  elseif k=='b' then page='settings';Q.devMessage=nil;return
+  elseif k=='a' then Library.devActive=true;Q.devMessage=Q.devCommand('start') and 'Session requested; check y2dev' or 'Busy / unavailable; B to close';return
   else return end
  end
  log('KEY '..tostring(k)); if k=='home' then if pocketMode=='idle' then Q.mode='';page='home' end;return end
- if pocketMode~='idle' then if Q.watch and pocketBack=='home' and k=='r2' then unlock('Pokemon care');backPage='home';page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
+ if pocketMode~='idle' then if Q.watch and k=='r2' then unlock('Pokemon care');backPage=pocketBack;page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
  if page=='booktools' then Q.bookKey(k);return end
+ if page=='musictools' then Q.mediaKey(k);return end
+ if page=='powerdetails' then if k=='b' then page='settings' elseif k=='a' then local ok=os.execute('/usr/bin/python3 /usr/share/y2slay/power-report.py --export /media/data/local/home/Y2slay');Q.message=ok and 'Saved Power-details.json' or 'Export failed' end;return end
  if Q.mode~='' then if Q.mode=='quick' then Q.quickKey(k) elseif Q.mode=='game' then Q.gameKey(k) else Q.renameKey(k) end;return end
  if page=='home' and k=='up' then Q.openQuick();return end
  if page=='gba' and k=='start' then Q.openGame();return end
@@ -1681,7 +1783,7 @@ local function keyRaw(k)
  if k=='r2' and not Library.legacyPet then if page=='pokemon' then page='home' elseif page=='home' then backPage='home';page='pokemon' end;return end
  if page=='pokemon' then if k=='b' then page=backPage end;return end
  if k=='r2' then if page:sub(1,4)=='tama' then page='home';game=nil elseif page=='home' then backPage='home';page='tama' end;return end
- if k=='l2' then if page=='player' and Library.bookKey(path) then Q.openBooks() elseif page~='player' then playerBack=page;page='player' end; return end
+ if k=='l2' then if page=='player' and Library.bookKey(path) then Q.openBooks() else Q.openMedia() end;return end
  if page=='tama' or page=='tamastats' or page=='tamagame' or page=='tamaegg' then
   if page=='tama' then
    if k=='x' then command('tama_alert'); notice('Attention sound test') elseif k=='left' then petSel=wrap(petSel,12,-1) elseif k=='right' then petSel=wrap(petSel,12,1) elseif k=='up' or k=='down' then petSel=wrap(petSel,12,6) elseif k=='b' then page='home' elseif k=='a' then
@@ -1730,7 +1832,7 @@ while running do
  tint=tintTo -- Do not regenerate large tinted panel surfaces on each animation frame.
  systemStatus(); petTick(); if game and page=='tamagame' and (game.submit or now>=game.untilTick) then if game.submit and now<game.untilTick and game.cursor==game.target then game.score=game.score+1 end; game.round=game.round+1; game.submit=false; game.target=math.random(3); game.untilTick=now+1800; if game.round>5 then Tama.reward(pet,game.score); notice('Caught '..game.score..'/5 stars!'); savePet(); game=nil; page='tama' end end
  local bgx,bgy=backgroundOffset()
- local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
+ local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Library.bgKey or '',math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
  if now>=rpgNoticeUntil and (rpgNotice or Library.petNotice) then rpgNotice=nil;Library.petNotice=nil;lastFrame=nil end
  if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
  if page=='pokemon' and Library.petReady then if Library.petRuntime then local f=io.open(ipc..'/pet-return','w');if f then f:write(backPage=='album' and 'music' or backPage,'\n',home,'\n',grids.gba.tab,'\n',grids.gba.sel,'\n',grids.music.tab,'\n',grids.music.sel,'\n');f:close() end end;running=false;code=43 end
@@ -1760,6 +1862,8 @@ cd "$ROOT" || exit 1
 # relinquishes display access before the emulator opens it. Only the opt-in
 # native pilot permits overlapping audio clients.
 BROKER=/usr/share/y2slay/game-session.py
+# On-demand USB sessions may span foreground handoffs, but end with this launcher.
+export Y2SLAY_SESSION_PID=$$
 unset Y2SLAY_KEEP_MEDIA Y2SLAY_MEDIA_COMMANDS Y2SLAY_RETURN_HOME
 return_home=0
 if [ -f "$ROOT/ENABLE-BACKGROUND-AUDIO.txt" ] && { [ -f "$ROOT/ENABLE-EMULATOR-PILOT.txt" ] || [ -f "$ROOT/ENABLE-RESUME-PILOT.txt" ]; }; then
@@ -1780,6 +1884,7 @@ cleanup() {
   fi
   rm -f "$Y2SLAY_IPC/commands" "$Y2SLAY_IPC/status" "$Y2SLAY_IPC/status.tmp" "$Y2SLAY_IPC/tracks" "$Y2SLAY_IPC/games" "$Y2SLAY_IPC/cover" "$Y2SLAY_IPC/cover.tmp" "$Y2SLAY_IPC/launch" "$Y2SLAY_IPC/launch.tmp"
   rm -f "$Y2SLAY_IPC/chapters" "$Y2SLAY_IPC/chapters.tmp" "$Y2SLAY_IPC/metadata" "$Y2SLAY_IPC/metadata.tmp" "$Y2SLAY_IPC/playlists" "$Y2SLAY_IPC/pet-return"
+  rm -f "$Y2SLAY_IPC/artwork.tsv" "$Y2SLAY_IPC/background-source" "$Y2SLAY_IPC/background-ready" "$Y2SLAY_IPC/background.rgb" "$Y2SLAY_IPC/background.rgb.tmp"
   rm -rf "$Y2SLAY_IPC/thumbs"
   rmdir "$Y2SLAY_IPC" 2>/dev/null || true
 }
@@ -1795,7 +1900,7 @@ if ! /usr/bin/python3 "$BROKER" session-index "$ROOT" "$Y2SLAY_IPC"; then
 fi
 read -r index_ended rest < /proc/uptime
 printf 'INDEX_START %s INDEX_END %s\n' "$index_started" "$index_ended"
-Y2SLAY_AUDIO_WORKER=1 /usr/bin/love "$ROOT" & worker=$!
+ALSOFT_CONF=/usr/share/y2slay/alsoft.conf Y2SLAY_AUDIO_WORKER=1 /usr/bin/love "$ROOT" & worker=$!
 # The inner loop reopens the UI against the same worker after each game.
 while :; do
 Y2SLAY_RETURN_HOME="$return_home" /usr/bin/luajit "$ROOT/software.lua"

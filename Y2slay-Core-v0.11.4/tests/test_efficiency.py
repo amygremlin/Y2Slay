@@ -1,4 +1,4 @@
-"""Home-only Pokémon and workload reductions; no physical power claims."""
+"""Shell-wide Pokémon and workload reductions; no physical power claims."""
 import os, subprocess, tempfile, unittest
 from pathlib import Path
 import test_library
@@ -6,13 +6,14 @@ from test_shell import HARNESS, BASE
 import test_music_session
 
 class EfficiencyTests(unittest.TestCase):
-    def test_r2_ignored_in_library_and_player_then_home_opens(self):
-        t=test_library.LibraryTests();t.setUp()
-        try:
-            (t.d/'ENABLE-POKEMON-PET.txt').touch();(t.d/'PokemonPet').mkdir();(t.d/'PokemonPet/launch.sh').touch()
-            # A opens Games, R2 must not launch; B returns home, L2 player, R2 ignored, B home, R2 opens.
-            t.lua('local scenario="unavailable";local events={{800,306},{1500,281},{2100,308},{2800,280},{3500,281},{4100,308},{4800,281}}\n'+HARNESS.replace('assert(code==0 and flips>2)','assert(code==43 and flips>=2);assert(ticks>=4800)'))
-        finally:t.tearDown()
+    def test_r2_opens_pet_from_each_shell_surface(self):
+        for events in ('{{100,306},{300,281}}','{{100,280},{300,281}}','{{100,273},{300,281}}'):
+            with self.subTest(events=events):
+                t=test_library.LibraryTests();t.setUp()
+                try:
+                    (t.d/'ENABLE-POKEMON-PET.txt').touch();(t.d/'PokemonPet').mkdir();(t.d/'PokemonPet/launch.sh').touch()
+                    t.lua('local scenario="unavailable";local events='+events+'\n'+HARNESS.replace('assert(code==0 and flips>2)','assert(code==43 and flips>=1 and ticks<500)'))
+                finally:t.tearDown()
     def test_seed_once_and_repair(self):
         shell=(BASE/'overlay/usr/share/y2slay/shell.sh').read_text().split('cd "$ROOT" || exit 1\n# Each audio-worker',1)[0]
         with tempfile.TemporaryDirectory() as td:

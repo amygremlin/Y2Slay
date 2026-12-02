@@ -19,6 +19,7 @@
 #include <time.h>
 #include "y2slay-pilot.h"
 #include "y2slay-visual.h"
+#include "y2slay-lcd.h"
 static int y2_notice; static Uint32 y2_until;
 void y2slay_notice(int kind) { y2_notice=kind; y2_until=SDL_GetTicks()+1400; }
 #include "sdlblitter.h"
@@ -776,7 +777,7 @@ void SdlBlitter::present() {
 		SDL_LockYUVOverlay(overlay_.get());
 	} else {
 		//SDL_UpdateRect(screen_, 0, 0, screen_->w, screen_->h);
-		if (y2_enabled()) y2_draw_notice(screen,y2_notice,y2_until);
+		if (y2_enabled()) { y2_lcd(screen); y2_draw_notice(screen,y2_notice,y2_until); }
 		SDL_Flip(screen);
 	}
 }

@@ -11,6 +11,7 @@ cc=ccs[0]; cxx=cc.with_name(cc.name[:-3]+'g++'); sysroot=Path(subprocess.check_o
 print('Compiler:',cc,'Sysroot:',sysroot,flush=True);run(cc,'--version');run(cc,'-dumpmachine')
 assert (sysroot/'usr/include/SDL/SDL.h').is_file(), 'Target SDL 1.2 development headers missing'
 assert 'mipsel' in subprocess.check_output([str(cc),'-dumpmachine'],text=True), 'Wrong compiler target'
+run(cc,'-Os',B/'tools/power-input.c','-o',out/'y2slay-power-input')
 sdl=['-I'+str(sysroot/'usr/include/SDL')]; flags=['-O2','-fomit-frame-pointer','-ffunction-sections','-fdata-sections','-DHAVE_STDINT_H','-DVERSION_GCW0']+sdl
 # Compile Gambatte using the exact upstream file lists; no legacy Python 2 SCons dependency.
 if args.only in ('gambatte','both'):

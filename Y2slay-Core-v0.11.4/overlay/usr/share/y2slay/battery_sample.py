@@ -28,7 +28,9 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
         return kind == 'Battery' or (kind in (None, '', 'Unknown') and known)
     batteries = [p for p in candidates if battery(p)]
     d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or
-              integer(p/'voltage_now',2500000,5000000) is not None),
+              integer(p/'voltage_now',2500000,5000000) is not None or
+              integer(p/'charge_full',1,20000000) is not None or
+              integer(p/'energy_full',1,20000000) is not None),
              batteries[0] if batteries else base/'jz-battery')
     def measure(key, lo, hi):
         return integer(d/key, lo, hi)
@@ -44,12 +46,18 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
             uptime = None
     except (AttributeError, ValueError, IndexError):
         uptime = None
+    capacity=measure('capacity',0,100);source='capacity' if capacity is not None else None
+    if capacity is None:
+        for counter in ('charge','energy'):
+            now=measure(counter+'_now',0,20000000);full=measure(counter+'_full',1,20000000)
+            if now is not None and full is not None and now<=full:
+                capacity=now*100//full;source=counter+' counters';break
     return {'schema': 1, 'boot_id': read(proc/'sys/kernel/random/boot_id'), 'uptime_s': uptime,
             'available_supplies': [{'name': p.name, 'type': read(p/'type'),
                                     'voltage_uv': integer(p/'voltage_now',2500000,5000000),
                                     'capacity_percent': integer(p/'capacity',0,100)} for p in candidates],
             'supply': d.name if d.exists() else None, 'voltage_uv': measure('voltage_now',2500000,5000000),
-            'capacity_percent': measure('capacity',0,100), 'status': status,
+            'capacity_percent': capacity, 'capacity_source':source, 'status': status,
             'current_ua': measure('current_now',-10000000,10000000),
             'charge_now_uah': measure('charge_now',0,100000000),
             'charge_full_uah': measure('charge_full',1,100000000),

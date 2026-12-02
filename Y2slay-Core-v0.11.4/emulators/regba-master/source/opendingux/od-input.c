@@ -19,6 +19,7 @@
 
 #include "common.h"
 #include "y2slay-pilot.h"
+#include "y2slay-lcd.h"
 #include "y2slay-resume.h"
 extern uint32_t y2slay_load_path(const char *);
 extern uint32_t y2slay_save_path(const char *, const uint16_t *);
@@ -345,7 +346,7 @@ static int resume_save(void *unused,const char *p) {
 }
 static int resume_load(void *unused,const char *p) { return y2slay_load_path(p)==0; }
 static int resume_flush(void *unused) { return y2slay_flush_battery(); }
-static int resume_chord(void *unused,int paused) { SDL_PumpEvents(); if(paused){SDL_Event e;while(SDL_PollEvent(&e)){} } const Uint8 *k=SDL_GetKeyState(NULL);if(k[SDLK_ESCAPE]&&k[SDLK_SPACE])return 1; return 0; }
+static int resume_chord(void *unused,int paused) { SDL_PumpEvents(); if(paused){SDL_Event e;while(SDL_PollEvent(&e)){} } const Uint8 *k=SDL_GetKeyState(NULL);return 0; }
 static void resume_audio(int p) { SDL_PauseAudio(p); }
 static void resume_delay(void) { SDL_Delay(20); }
 void y2slay_resume_gate(void) {
@@ -366,6 +367,7 @@ enum ReGBA_Buttons ReGBA_GetPressedButtons()
 	CurButtons = FutureButtons;
 
 	if (y2_enabled()) {
+        y2_power_wait();
         static int held = 0;
         int chord = y2_chord(&held, !!(LastButtons & OPENDINGUX_BUTTON_SELECT),
             !!(LastButtons & OPENDINGUX_BUTTON_R2), !!(LastButtons & OPENDINGUX_BUTTON_L2),
@@ -382,13 +384,7 @@ enum ReGBA_Buttons ReGBA_GetPressedButtons()
             }
             y2slay_notice(ok ? chord : Y2_FAIL);
         }
-        if (y2_resume_enabled() && (LastButtons & OPENDINGUX_BUTTON_SELECT) && (LastButtons & OPENDINGUX_BUTTON_FACE_UP)) LastButtons &= ~(OPENDINGUX_BUTTON_SELECT | OPENDINGUX_BUTTON_FACE_UP);
-        static int mediaHeld=0;
-        if (y2_media_enabled()) {
-            int delta=y2_media_chord(&mediaHeld,!!(LastButtons&OPENDINGUX_BUTTON_SELECT),!!(LastButtons&OPENDINGUX_BUTTON_UP),!!(LastButtons&OPENDINGUX_BUTTON_DOWN),!!(LastButtons&(OPENDINGUX_BUTTON_START|OPENDINGUX_BUTTON_L2|OPENDINGUX_BUTTON_R2|OPENDINGUX_BUTTON_FACE_UP)));
-            if(delta) y2_media_volume(delta);
-            if(mediaHeld) LastButtons &= ~(OPENDINGUX_BUTTON_SELECT|OPENDINGUX_BUTTON_UP|OPENDINGUX_BUTTON_DOWN);
-        }
+        FastForwardFrameskip = (LastButtons & OPENDINGUX_BUTTON_R2) && !(LastButtons & (OPENDINGUX_BUTTON_SELECT|OPENDINGUX_BUTTON_L2|OPENDINGUX_BUTTON_START)) ? 4 : 0;
         if (held) LastButtons &= ~(OPENDINGUX_BUTTON_SELECT | OPENDINGUX_BUTTON_START | OPENDINGUX_BUTTON_L2 | OPENDINGUX_BUTTON_R2);
     } else ProcessSpecialKeys();
 	for (i = 0; i < 12; i++)

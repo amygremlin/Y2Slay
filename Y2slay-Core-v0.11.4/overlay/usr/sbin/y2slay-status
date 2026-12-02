@@ -18,6 +18,18 @@ sample_battery() {
             v=; IFS= read -r v < "$d/capacity"
             case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -le 3 ] && [ "$v" -le 100 ] && b_percent=$v;; esac
         fi
+        # Same-unit counters can provide a real fraction when capacity is absent.
+        if [ "$b_percent" = unknown ]; then
+            for counter in charge energy; do
+                used=; full=
+                [ ! -r "$d/${counter}_now" ] || IFS= read -r used < "$d/${counter}_now"
+                [ ! -r "$d/${counter}_full" ] || IFS= read -r full < "$d/${counter}_full"
+                case "$used:$full" in *[!0-9:]*|:*|*:) continue;; esac
+                if [ "${#used}" -le 8 ] && [ "${#full}" -le 8 ] && [ "$full" -gt 0 ] && [ "$full" -le 20000000 ] && [ "$used" -le "$full" ]; then
+                    b_percent=$((used * 100 / full));break
+                fi
+            done
+        fi
         if [ -r "$d/voltage_now" ]; then
             v=; IFS= read -r v < "$d/voltage_now"
             case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && b_voltage=$v;; esac

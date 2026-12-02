@@ -10,13 +10,14 @@ sys.path.insert(0, str(BASE / 'tests'))
 from test_library import extract
 from test_shell import run_lua, HARNESS
 
-out = BASE / 'previews/audiobooks'
+out = BASE / ('previews/device-polish/dark' if '--dark' in sys.argv else 'previews/device-polish/light') if '--shell' in sys.argv else BASE / 'previews/audiobooks'
 out.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     os.chdir(root)
     os.environ['Y2SLAY_IPC'] = tmp
     extract(root)
+    if '--dark' in sys.argv:(root/'appearance.txt').write_text('dark\n')
     (root / 'thumbs').mkdir()
     (root / 'commands').touch()
     (root / 'games').write_text('')
@@ -28,7 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / 'audiobook-bookmarks.tsv').write_text(f'{paths[0]}\t1420\n')
     (root / 'audiobook-marks.tsv').write_text(f'Y2N1\n1\t{paths[0]}\t420\tA familiar voice\n2\t{paths[0]}\t1220\tThe secret garden\n')
     (root / 'chapters').write_text(paths[0] + '\n0\tAn unexpected letter\n900\tThe secret garden\n2400\tBeyond the library\n')
-    events = '{{100,280},{700,280},{1400,306},{2100,308},{2400,274},{2700,306},{3400,308},{3600,274},{3800,274},{4100,306},{4700,308},{4900,280},{5100,308},{5300,275},{5500,306},{5700,304},{5900,304},{6100,304},{6300,304},{6500,304},{6700,304},{7500,0,12}}'
+    events = '{{100,304},{700,280},{1400,306},{2100,308},{2400,274},{2700,306},{3400,308},{3600,274},{3800,274},{4100,306},{4700,308},{4900,280},{5100,308},{5300,275},{5500,306},{5700,304},{5900,304},{6100,304},{6300,304},{6500,304},{6700,304},{7500,0,12}}'
+    if '--shell' in sys.argv:events='{{400,280},{1200,274},{1800,308},{2400,0,12}}'
     harness = HARNESS.replace('local flips=0', 'local flips=0;local f=assert(io.open("draw","w"));local count=0')
     harness = harness.replace('return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom', "f:write(string.format('%d %d %d %d %d\\n',v.x,v.y,v.w,v.h,c));return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom", 1)
     harness = harness.replace('return {w=w,h=h,depth=depth} end', "count=count+1;local p=assert(io.open('sprite'..count,'wb'));p:write(b.raw);p:close();return {id=count,w=w,h=h,depth=depth} end")
@@ -40,6 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
     screen = Image.new('RGB', (320, 240))
     clip = (0, 0, 320, 240)
     targets = {600: 'player', 1200: 'tools', 1900: 'name', 3200: 'bookmarks', 4500: 'chapters', 7200: 'resume'}
+    if '--shell' in sys.argv:targets={300:'home',900:'music-controls',1500:'music-volume'}
     seen = set()
     sprites = {}
     def paste(im, x, y):

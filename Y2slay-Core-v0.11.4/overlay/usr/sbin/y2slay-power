@@ -1,5 +1,6 @@
 #!/bin/sh
-# Unprivileged screen-off service. No suspend, poweroff, input grabbing or root commands.
+# Unprivileged screen-off service; short power press is observed without grabbing.
+# No kernel suspend, poweroff or root commands; pwswd retains long press.
 # --step is a host-test entry point. Production invocation takes no arguments.
 D=/run/y2slay/power
 B=/sys/class/backlight/backlight/brightness
@@ -30,6 +31,9 @@ step() {
     if valid "$now" && [ "${last_heartbeat:-}" != "$now" ]; then printf '%s\n' "$now" > "$D/heartbeat.tmp" && mv "$D/heartbeat.tmp" "$D/heartbeat" && last_heartbeat=$now; fi
     mode=; token=none; stamp=; extra=
     if [ -r "$D/request" ]; then read -r mode token stamp extra < "$D/request" || mode=; fi
+    if [ -r "$D/button-locked" ]; then
+        readval "$D/button-locked";mode=lock;token=$v;stamp=$now;extra=
+    fi
     # Only a bounded numeric token and monotonic lease may request screen off.
     if [ "$mode" != lock ] || ! valid "$now" || ! valid "$token" || ! valid "$stamp" || [ -n "$extra" ] || [ "$stamp" -gt "$now" ] || [ "$((now-stamp))" -gt 8 ]; then
         valid "$token" || token=none
@@ -52,13 +56,39 @@ step() {
 }
 case "$1" in
  --step) step; exit;;
- --restore) rm -f "$D/request"; restore; exit $?;;
+ --restore) rm -f "$D/request" "$D/button-locked"; restore; exit $?;;
  *) [ "$#" -eq 0 ] || exit 2;;
 esac
 [ -d "$D" ] || exit 1
-trap 'rm -f "$D/heartbeat"; restore; ack awake none stopped' EXIT
+input_pid=; input_dir=
+shutdown() {
+    [ -z "$input_pid" ] || kill "$input_pid" 2>/dev/null || true
+    [ -z "$input_dir" ] || { rm -f "$input_dir/events"; rmdir "$input_dir"; }
+    rm -f "$D/heartbeat" "$D/button-locked";restore;ack awake none stopped
+}
+trap shutdown EXIT
 trap 'exit 0' HUP INT TERM
+rm -f "$D/button-locked"
 restore || exit 1
 # An interrupted service does not reblank from a stale request.
 if [ -r "$D/request" ]; then read -r mode token stamp < "$D/request"; valid "$token" || token=none; ack awake "$token" restarted; else ack awake none ready; fi
-while :; do step; sleep 1; done
+if [ -x /usr/share/y2slay/power-input ]; then
+    input_dir=$(mktemp -d "$D/input.XXXXXX") || exit 1
+    mkfifo "$input_dir/events" || exit 1
+    /usr/share/y2slay/power-input > "$input_dir/events" 2> "$D/input.log" & input_pid=$!
+    sequence=0
+    while IFS= read -r event; do
+        case "$event" in
+          button)
+            if [ -f "$D/saved" ] || [ -f "$D/button-locked" ]; then
+                rm -f "$D/button-locked" "$D/request";restore;ack awake none button_wake
+            else
+                sequence=$((sequence+1));printf '%s\n' "$((1000000000+sequence))" > "$D/button-locked"
+            fi;;
+          input-unavailable) rm -f "$D/button-locked";restore;;
+        esac
+        step
+    done < "$input_dir/events"
+else
+    while :; do step; sleep 1; done
+fi

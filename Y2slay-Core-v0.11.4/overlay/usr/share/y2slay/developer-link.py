@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in, unprivileged USB/MTP diagnostic mailbox. Never executes requests."""
+"""Opt-in, unprivileged USB/MTP diagnostic mailbox. Never executes request text; fixed tests only."""
 import argparse
 import json
 import os
@@ -16,7 +16,7 @@ VERSION = 1
 LIFETIME = 600
 MAX_REQUESTS = 12
 MAX_READ = 32768
-ACTIONS = ('snapshot', 'system', 'usb', 'power', 'logs')
+ACTIONS = ('snapshot', 'system', 'usb', 'power', 'logs', 'self-test', 'media-test', 'display-test', 'screenshot')
 TOKEN = re.compile(r'[0-9a-f]{32}\Z')
 
 
@@ -58,6 +58,9 @@ def owner_identity(pid):
 
 def diagnostics(root, action):
     groups = {}
+    if action in ('self-test','media-test','display-test','screenshot'):
+        from console_tests import run
+        return {'console_test':run(root,action)}
     if action in ('snapshot', 'system'):
         groups['system'] = {p: safe_read(Path(p)) for p in (
             '/proc/uptime', '/proc/meminfo', '/proc/cpuinfo', '/proc/mounts', '/proc/version')}
@@ -89,7 +92,7 @@ def diagnostics(root, action):
         groups['rtc_setup'] = safe_read(Path('/var/run/y2slay-rtc-setup.json'))
         groups['rtc_alarm'] = safe_read(Path('/var/run/y2slay-rtc-alarm.json'))
         groups['cpu_policy'] = inventory()
-        groups['power'] = {'report': safe_read(root / 'Power-clock-report.txt'),
+        groups['power'] = {'display_state':safe_read(Path('/run/y2slay/power/state')), 'physical_button_lease':safe_read(Path('/run/y2slay/power/button-locked')), 'power_input_log':safe_read(Path('/run/y2slay/power/input.log')), 'report': safe_read(root / 'Power-clock-report.txt'),
                            'state': safe_read(Path('/sys/power/state')),
                            'mem_sleep': safe_read(Path('/sys/power/mem_sleep'))}
         import glob
@@ -100,7 +103,7 @@ def diagnostics(root, action):
     if action in ('snapshot', 'logs'):
         paths = (root.parent / 'Y2slay-boot-report.txt', root.parent / 'Y2slay-diagnostic.txt',
                  root.parent / 'y2slay-session.log', root.parent / 'y2slay-pet.log',
-                 root / 'game-result.txt')
+                 root / 'game-result.txt',root/'Last-session-report.txt',root/'Power-details.json')
         groups['logs'] = {p.name: safe_read(p, tail=True) for p in paths}
     return groups
 
