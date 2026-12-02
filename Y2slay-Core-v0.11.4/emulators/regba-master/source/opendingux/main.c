@@ -406,6 +406,7 @@ u32 update_gba()
 					// Transition from vblank to next screen
 					dispstat &= ~0x01;
 					frame_ticks++;
+                    if (frame_ticks==3) fprintf(stderr,"Y2SLAY_GBA_FRAMES_READY\n");
 
 					if(update_input())
 						continue;

@@ -44,3 +44,5 @@ M4B seeks and cancellation do not block waiting for the previous FFmpeg process.
 The newly uploaded physical Power-details report confirms jz-battery provides roughly 4.16 V, with no capacity, charge/energy counter, current or charging-status measurement. Voltage is retained as the honest fallback. A percentage remains blocked on calibration or driver support; this build does not invent one. Real capacity from another battery supply now takes priority over an earlier voltage-only supply.
 
 Dark mode now retains and dims built-in wallpapers rather than discarding them. Imported backgrounds keep their original colors.
+
+The GBA gate additionally launches the actual frontend with dummy SDL drivers and a generated ARM-loop ROM, requiring three emulated video frames. SDL initialization/allocation failures now report their reason and exit safely instead of continuing with null surfaces. This does not emulate the RG280V display or audio drivers.

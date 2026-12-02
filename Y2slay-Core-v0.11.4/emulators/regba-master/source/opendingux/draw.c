@@ -64,9 +64,8 @@ void init_video()
 {
 	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK) < 0)
 	{
-		printf("Failed to initialize SDL !!\n");
-		return;   // for debug
-		// exit(1);
+        fprintf(stderr,"ReGBA SDL initialization failed: %s\n",SDL_GetError());
+        exit(1);
 	}
 
 	SDL_ShowCursor(SDL_DISABLE);
@@ -77,12 +76,14 @@ void init_video()
 		SDL_DOUBLEBUF
 #endif
 		);
+	if (!OutputSurface) { fprintf(stderr,"ReGBA display mode failed: %s\n",SDL_GetError()); SDL_Quit(); exit(1); }
 	GBAScreenSurface = SDL_CreateRGBSurface(SDL_SWSURFACE, GBA_SCREEN_WIDTH, GBA_SCREEN_HEIGHT, 16,
 	  GBA_RED_MASK,
 	  GBA_GREEN_MASK,
 	  GBA_BLUE_MASK,
 	  0 /* alpha: none */);
 
+	if (!GBAScreenSurface) { fprintf(stderr,"ReGBA game surface failed: %s\n",SDL_GetError()); SDL_Quit(); exit(1); }
 	GBAScreen = (uint16_t*) GBAScreenSurface->pixels;
 }
 
