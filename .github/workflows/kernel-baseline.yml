@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '46860986254'
-      RESCUE_SHA: 32ad31d6791e51a583fad620b75933a22816b1bde82905324122425258aebd48
-      ROOTFS_SHA: 84d5ff1ecfd101be63a0b59074ad03d45568693f09ce7478b250db502fc47b1f
+      RESCUE_RUN: '46881042871'
+      RESCUE_SHA: 89c78ff82cea23f65d937626b6f4baf1f0fcfbe3b43b3681d096459c2d70659a
+      ROOTFS_SHA: 208908cf01c2db8b88d04e59869981f731b0ee9e9135f70640ef0019228fd6e1
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46860986254
+          run-id: 46881042871
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -125,7 +125,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --output image-dist/Y2slay-RG280V-audiobook-upgrade-EXPERIMENTAL.img.gz \
+            --output image-dist/Y2slay-RG280V-device-polish-EXPERIMENTAL.img.gz \
             2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
       - name: Independent candidate image readback and filesystem checks
         run: |
@@ -134,10 +134,12 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --image image-dist/Y2slay-RG280V-audiobook-upgrade-EXPERIMENTAL.img.gz \
+            --image image-dist/Y2slay-RG280V-device-polish-EXPERIMENTAL.img.gz \
             2>&1 | tee image-dist/VERIFICATION.txt
           cp ACCEPTANCE.md image-dist/
           cp AUDIOBOOKS.md image-dist/
+          cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
+          cp "$RUNNER_TEMP/rescue/USB-CONSOLE-HOST.zip" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/kernel.config" image-dist/
           printf '%s\n' \
@@ -154,9 +156,14 @@ jobs:
             'After a session ends, retrieve Y2slay/Last-session-report.txt before another session ends.' \
             'Audiobooks: Resume shelf, progress, named bookmarks, chapter/part list and listening tools.' \
             'L2 in the audiobook player opens tools; see AUDIOBOOKS.md for controls and rate/pitch limits.' \
+            'Native menu-free emulators: held R2 fast-forward; Select+L2 load; Select+R2 save; Start+Select exit.' \
+            'Short power press controls awake screen-off idle, not qualified kernel suspend.' \
+            'Includes dark mode, artwork conversion, music controls, pet simulation/startup fixes and bounded USB tests.' \
+            'Battery percentages require a real capacity or counter reading; voltage alone remains voltage.' \
+            'See DEVICE-POLISH.md and USB-CONSOLE.md. Hardware retesting is still required.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46860986254' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46881042871' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()
