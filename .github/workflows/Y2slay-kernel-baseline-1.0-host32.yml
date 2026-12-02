@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '46846211643'
-      RESCUE_SHA: 2f68d5b817ed4f6eed1d8af58b9a764971277c746032c8bcb3853e98a04dac4c
-      ROOTFS_SHA: f50fabb098175390e4bd3434e50bd95aad0c2df77eea61625af0622bc3108b80
+      RESCUE_RUN: '46860986254'
+      RESCUE_SHA: 32ad31d6791e51a583fad620b75933a22816b1bde82905324122425258aebd48
+      ROOTFS_SHA: 84d5ff1ecfd101be63a0b59074ad03d45568693f09ce7478b250db502fc47b1f
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46846211643
+          run-id: 46860986254
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -125,7 +125,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --output image-dist/Y2slay-RG280V-session-report-EXPERIMENTAL.img.gz \
+            --output image-dist/Y2slay-RG280V-audiobook-upgrade-EXPERIMENTAL.img.gz \
             2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
       - name: Independent candidate image readback and filesystem checks
         run: |
@@ -134,9 +134,10 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --image image-dist/Y2slay-RG280V-session-report-EXPERIMENTAL.img.gz \
+            --image image-dist/Y2slay-RG280V-audiobook-upgrade-EXPERIMENTAL.img.gz \
             2>&1 | tee image-dist/VERIFICATION.txt
           cp ACCEPTANCE.md image-dist/
+          cp AUDIOBOOKS.md image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/kernel.config" image-dist/
           printf '%s\n' \
@@ -151,9 +152,11 @@ jobs:
             'Mac MTP workaround disables event notifications; refresh/reconnect after device-side changes.' \
             'Hours-later session exit remains under investigation; no crash fix or hardware soak is claimed.' \
             'After a session ends, retrieve Y2slay/Last-session-report.txt before another session ends.' \
+            'Audiobooks: Resume shelf, progress, named bookmarks, chapter/part list and listening tools.' \
+            'L2 in the audiobook player opens tools; see AUDIOBOOKS.md for controls and rate/pitch limits.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46846211643' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46860986254' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()
