@@ -78,3 +78,19 @@ Baseline job logs explicitly report `source_preflight_passed: true` at
 last available log snapshot shows pinned host toolchain dependencies building;
 complete Linux compilation and baseline export are still pending. No custom
 kernel has been inserted into the rescue image.
+
+## Baseline image-generation failure and correction
+
+Run 46798046711 failed at 03:44 UTC after kernel/module compilation, when
+Linux attempted `arch/mips/boot/vmlinux.gz.itb`: `mkimage command not found`.
+The kernel/header source checks, initial GCC, uClibc and final GCC stages had
+completed. This is a missing host image-generation tool, not a remaining
+source checksum error. Baseline export did not run; this run is NOT a completed
+baseline and its diagnostic artifact is not flashable.
+
+The baseline builder now runs the pinned Buildroot `host-uboot-tools` target
+before `linux`, with `BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y` for that host
+target. This also selects pinned host-dtc through the existing upstream
+package recipe. It changes neither the saved release configuration nor the
+Linux source/configuration. Regression checks cover ordering, FIT support and
+checksum-table restoration when the host-tools target fails.

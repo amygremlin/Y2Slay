@@ -122,6 +122,11 @@ def release_archive_build(tree,work,make_args,pin,report,save):
         run(*args,'linux-headers-source','linux-source')
         require(digest(archive)==checksum,'Source archive changed during preflight')
         report['source_preflight_passed']=True
+        # The custom uzImage target also builds a FIT image. It does not select
+        # Buildroot's automatic U-Boot image dependency, so prepare the pinned
+        # host mkimage explicitly before starting Linux (not in parallel).
+        run(*args,'BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y','host-uboot-tools')
+        report['baseline_host_tools']=['host-uboot-tools']
         report['status']='baseline started; NOT FLASHABLE';save()
         run(*args,'linux')
         require(digest(archive)==checksum,'Source archive changed during build')
@@ -154,6 +159,8 @@ def resolve(tree,sdk,out,work,baseline=False,jobs=2):
         require(a.get('BR2_KERNEL_HEADERS_AS_KERNEL')=='y','Expected headers to use the same kernel source')
         release_archive_build(tree,work,make_args,pin,report,save)
     else:
+        run(*make_args,'BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y','host-uboot-tools')
+        report['baseline_host_tools']=['host-uboot-tools']
         report['status']='baseline started; NOT FLASHABLE';save()
         run(*make_args,'linux')
     configs=[p for p in (work/'build').glob('linux-*/.config') if p.is_file()]

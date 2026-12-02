@@ -43,7 +43,7 @@ class ReleaseConfigTests(unittest.TestCase):
                 def fake_run(*args):
                     calls.append(args)
                     if args[-1]=='od_gcw0_defconfig':work.mkdir();(work/'.config').write_bytes(sample(ref))
-                    else:
+                    elif args[-1]=='linux':
                         linux=work/'build/linux-test';(linux/'include/config').mkdir(parents=True);(linux/'.config').write_text('CONFIG_MIPS=y\n');(linux/'include/config/kernel.release').write_text('5.17.0-opendingux\n');(linux/'uzImage.bin').write_bytes(b'test kernel')
                 with patch.object(r,'SDK_SHA',r.digest(p)),patch.object(r,'git',side_effect=[r.BUILDROOT,'']),patch.object(r,'run',side_effect=fake_run):
                     if ref=='moving-branch':
@@ -84,8 +84,11 @@ class ReleaseConfigTests(unittest.TestCase):
                         linux=work/'build/linux-custom';(linux/'include/config').mkdir(parents=True);(linux/'.config').write_text('CONFIG_MIPS=y\n');(linux/'include/config/kernel.release').write_text('5.17.0-opendingux\n')
             with patch.object(r,'SDK_SHA',r.digest(p)),patch.object(r,'git',side_effect=[r.BUILDROOT,'']),patch.object(r,'run',side_effect=fake_run),patch.object(r,'prepare_release_archive',side_effect=self.fake_archive):
                 r.resolve(tree,p,out,work,True)
-            self.assertEqual(calls[-2][-2:],('linux-headers-source','linux-source'))
-            for args in calls[-2:]:
+            self.assertEqual(calls[-3][-2:],('linux-headers-source','linux-source'))
+            self.assertEqual(calls[-2][-1],'host-uboot-tools')
+            self.assertIn('BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y',calls[-2])
+            self.assertEqual(calls[-1][-1],'linux')
+            for args in calls[-3:]:
                 self.assertIn('LINUX_TARBALL='+r.RELEASE_LINUX_FULL_ARCHIVE,args)
                 self.assertIn('LINUX_HEADERS_CUSTOM_TARBALL_LOCATION='+r.RELEASE_LINUX_FULL_ARCHIVE,args)
                 self.assertIn('LINUX_DL_DIR='+str(work/'verified-linux-source'),args)
@@ -99,6 +102,16 @@ class ReleaseConfigTests(unittest.TestCase):
             with patch.object(r,'prepare_release_archive',side_effect=self.fake_archive),patch.object(r,'run',side_effect=subprocess.CalledProcessError(1,['make'])) as run:
                 with self.assertRaises(subprocess.CalledProcessError):r.release_archive_build(tree,work,['make'],{'build_url':r.RELEASE_LINUX_FULL_ARCHIVE},report,lambda:None)
             self.assertEqual(run.call_count,1);self.assertEqual(h.read_bytes(),original);self.assertNotIn('source_preflight_passed',report)
+    def test_host_tools_failure_restores_hash_and_skips_linux(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d);tree=root/'source';tree.mkdir();work=root/'work';work.mkdir();h=self.hash_layout(tree);original=h.read_bytes();report={};calls=[]
+            def fail_tools(*args):
+                calls.append(args)
+                if args[-1]=='host-uboot-tools':raise subprocess.CalledProcessError(2,list(args))
+            with patch.object(r,'prepare_release_archive',side_effect=self.fake_archive),patch.object(r,'run',side_effect=fail_tools):
+                with self.assertRaises(subprocess.CalledProcessError):r.release_archive_build(tree,work,['make'],{'build_url':r.RELEASE_LINUX_FULL_ARCHIVE},report,lambda:None)
+            self.assertEqual([c[-1] for c in calls],['linux-source','host-uboot-tools'])
+            self.assertEqual(h.read_bytes(),original);self.assertTrue(report['source_preflight_passed'])
     def test_archive_tamper_stops_before_compile(self):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d);tree=root/'source';tree.mkdir();work=root/'work';work.mkdir();h=self.hash_layout(tree);original=h.read_bytes();report={}
