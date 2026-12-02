@@ -1,0 +1,36 @@
+Parallel unsquashfs: Using 4 processors
+66 inodes (104 blocks) to write
+
+
+created 65 files
+created 45 directories
+created 1 symlink
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Verified 6141 files in 129 directories
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/tmp/y2-candidate-readback-kkmxly8j/candidate.data: 6307/179520 files (0.0% non-contiguous), 44676/716800 blocks
+fsck.fat 4.2 (2021-01-31)
+/tmp/y2-candidate-readback-kkmxly8j/boot.fat: 10 files, 21864/102186 clusters
+{
+  "status": "offline experimental image checks passed",
+  "image_sha256": "3460ab38beef675f742e1da7dd0f2d7336fe2e82a1738bbcf73027afebc84e47",
+  "raw_bytes": 3355443200,
+  "linux_commit": "757263488386fda8f0c9846cc35a08df693b0964",
+  "kernelrelease": "5.17.0-opendingux",
+  "module_vermagic": "5.17.0-opendingux mod_unload MIPS32_R2 32BIT ",
+  "bootloader": "unchanged",
+  "rootfs_and_data": "unchanged from verified rescue",
+  "filesystem_checks": {
+    "e2fsck": "passed",
+    "fsck.fat": "passed"
+  },
+  "physical_boot": "NOT TESTED; spare-card hardware acceptance required"
+}

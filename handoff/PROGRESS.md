@@ -139,3 +139,48 @@ not been promoted to stable Y2slay 1.0. Next required evidence is spare-card
 cold boot, display/buttons, audio, storage, USB, recovery and application
 acceptance on the RG280V. Preserve the working card and separate stock rescue.
 Kernel branding and power changes remain behind baseline hardware validation.
+
+## User-reported clock / battery / macOS MTP issues
+
+User reported a companion clock frozen at its initially set time, a question
+mark for battery/voltage, and OpenMTP crashing on their Mac while other devices
+work. Exact prior image identity and macOS version were not confirmed.
+
+Confirmed clock defect: presentation used the simulation's last durable UTC,
+which intentionally advances only on scheduled events. The UI adapter now
+uses validated live UTC for day/night/time presentation without changing save
+cadence or simulation state. The regression fails against the previous engine
+and passes against the corrected one.
+
+Battery reader and on-demand diagnostics now discover known untyped/Unknown
+and suffixed battery backends, skip empty candidates and reject USB/mains
+supplies and invalid voltage units. Diagnostic reports include supply names,
+types and available readings. Real device availability still needs retesting;
+capacity is not fabricated from voltage.
+
+MTP: pinned responder 1.6.2 supports no_inotify. Activate no_inotify 0x1 to
+avoid the documented macOS event-endpoint stall; all other active config
+settings and the USB service lifecycle remain unchanged. The stock config is
+newly hash-pinned before patching. Upstream evidence:
+https://github.com/viveris/uMTP-Responder/issues/90#issuecomment-1804794715
+This is a supported mitigation, not proof of the Mac application's crash cause.
+Refresh/reconnect after files change on the console. If crashes continue,
+request OpenMTP/macOS versions and the relevant Mac crash report.
+
+Run 46830910383 was intentionally superseded/cancelled before packaging.
+Final stock-kernel userspace run 46832067753 passed 368 host tests, native
+emulator/ABI/MIPS/AAC/ALAC gates and full-image checks. Downloaded rootfs files
+were checked against the source and confirmed to contain all fixes; the
+bundled responder binary contains the no_inotify option.
+
+Replacement rebuilt-kernel run 46834937395 passed independent full-image
+readback, both filesystems and preserved its verified updated userspace/data.
+Downloaded SHA-256 and gzip checks passed locally.
+Artifact: https://github.com/amygremlin/Y2Slay/actions/runs/46834937395/artifacts/15580909635
+Filename: Y2slay-RG280V-clock-battery-mtp-fix-EXPERIMENTAL.img.gz
+SHA-256: 3460ab38beef675f742e1da7dd0f2d7336fe2e82a1738bbcf73027afebc84e47
+Kernel remains the successful unmodified baseline from run 46805167764.
+
+Next: user retests clock advancing, actual battery telemetry and OpenMTP
+transfer stability. These device/Mac outcomes are not hardware-verified here.
+Back up saves/PetData and media; use a spare card. No stable release promotion.
