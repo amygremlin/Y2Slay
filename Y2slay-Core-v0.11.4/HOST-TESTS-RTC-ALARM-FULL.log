@@ -1,0 +1,1436 @@
+test_battery_report_fresh_and_stale_and_zero (test_alignment_polish.AlignmentPolishTests.test_battery_report_fresh_and_stale_and_zero) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_display_clock_editor_and_elapsed_minutes (test_alignment_polish.AlignmentPolishTests.test_display_clock_editor_and_elapsed_minutes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 TRANSITION settings -> clock
+SDL1 TRANSITION clock -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_music_back_on_right (test_alignment_polish.AlignmentPolishTests.test_music_back_on_right) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_symmetric_home_cover_and_footer (test_alignment_polish.AlignmentPolishTests.test_symmetric_home_cover_and_footer) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_landscape_and_portrait_fit_in_both_art_sizes (test_alignment_polish.ArtworkAspectTests.test_landscape_and_portrait_fit_in_both_art_sizes) ... WORKER READY
+WORKER TRACK Music/Z.mp3
+WORKER COVER Music/Z.mp3 FF0000 bytes=19200
+WORKER TRACK Music/A.mp3
+WORKER COVER Music/A.mp3 FF0000 bytes=19200
+ok
+test_book_grid_resume_action (test_audiobooks.AudiobookTests.test_book_grid_resume_action) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17555.76 86398.73
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 TRANSITION music -> album
+SDL1 KEY x
+SDL1 TRANSITION album -> player
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_book_groups_and_navigation (test_audiobooks.AudiobookTests.test_book_groups_and_navigation) ... ok
+test_bookmark_reopen_after_restart (test_audiobooks.AudiobookTests.test_bookmark_reopen_after_restart) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+ok
+test_chapter_autoadvance_and_timer (test_audiobooks.AudiobookTests.test_chapter_autoadvance_and_timer) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+ok
+test_independent_bookmarks (test_audiobooks.AudiobookTests.test_independent_bookmarks) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER TRACK Audiobooks/Book B/01.mp3
+WORKER COVER Audiobooks/Book B/01.mp3 9477A8 bytes=0
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+ok
+test_native_media_chord_and_command_c_cpp (test_background_audio.BackgroundTests.test_native_media_chord_and_command_c_cpp) ... ok
+test_shell_handoff_worker_lifetime (test_background_audio.BackgroundTests.test_shell_handoff_worker_lifetime) ... ok
+test_worker_media_gain_clamps_and_persists (test_background_audio.BackgroundTests.test_worker_media_gain_clamps_and_persists) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_recorder_start_and_release_marker (test_benchmark.BenchmarkTests.test_no_normal_recorder_start_and_release_marker) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+test_analyzer_reports_splash_without_guessing (test_boot_continuity.BootTests.test_analyzer_reports_splash_without_guessing) ... ok
+test_audit_rejects_corrupted_kernel (test_boot_continuity.BootTests.test_audit_rejects_corrupted_kernel) ... ok
+test_boot_attempts_are_bounded_and_debug_keeps_console (test_boot_continuity.BootTests.test_boot_attempts_are_bounded_and_debug_keeps_console) ... ok
+test_build_keeps_gates_and_reads_back_helper (test_boot_continuity.BootTests.test_build_keeps_gates_and_reads_back_helper) ... ok
+test_handoff_conditions (test_boot_continuity.BootTests.test_handoff_conditions) ... ok
+test_helper_reports_real_status (test_boot_continuity.BootTests.test_helper_reports_real_status) ... ok
+test_frontends_use_same_header (test_cartridge.CartridgeTests.test_frontends_use_same_header) ... ok
+test_native_frame_pack (test_cartridge.CartridgeTests.test_native_frame_pack) ... ok
+test_native_sequence_audio_and_missing_art (test_cartridge.CartridgeTests.test_native_sequence_audio_and_missing_art) ... ok
+test_brightness_never_zero_and_missing_device_safe (test_collection_polish.CollectionPolishTests.test_brightness_never_zero_and_missing_device_safe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17566.56 86439.75
+SDL1 KEY up
+SDL1 KEY left
+SDL1 KEY right
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17566.61 86439.96
+SDL1 KEY up
+SDL1 KEY right
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_failed_save_keeps_old_preferences (test_collection_polish.CollectionPolishTests.test_failed_save_keeps_old_preferences) ... ok
+test_favourite_and_move_via_ui_launch_original_rom (test_collection_polish.CollectionPolishTests.test_favourite_and_move_via_ui_launch_original_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17566.72 86440.38
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_order_title_favourites_roundtrip_and_stable_art (test_collection_polish.CollectionPolishTests.test_order_title_favourites_roundtrip_and_stable_art) ... ok
+test_quick_settings_media_and_timer_no_toggle (test_collection_polish.CollectionPolishTests.test_quick_settings_media_and_timer_no_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17566.83 86440.84
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_rename_ui_and_original_launch (test_collection_polish.CollectionPolishTests.test_rename_ui_and_original_launch) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17566.92 86441.19
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY left
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_comfort_exit_restore_and_actual_dim (test_comfort.ComfortTests.test_comfort_exit_restore_and_actual_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.02 86441.61
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.08 86441.82
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_comfort_restores_on_toggle (test_comfort.ComfortTests.test_comfort_restores_on_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.16 86442.14
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_missing_brightness_and_preexisting_dim (test_comfort.ComfortTests.test_missing_brightness_and_preexisting_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.25 86442.51
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.30 86442.72
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_sounds_toggle_persists (test_comfort.ComfortTests.test_sounds_toggle_persists) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.38 86443.05
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY b
+SDL1 TRANSITION settings -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.44 86443.25
+SDL1 KEY right
+SDL1 KEY left
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_synth_cached_and_independent (test_comfort.SoundWorkerTests.test_synth_cached_and_independent) ... WORKER READY
+ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_already_adaptive (test_cpu_policy.PolicyTests.test_already_adaptive) ... ok
+test_bad_or_incomplete_measurements (test_cpu_policy.PolicyTests.test_bad_or_incomplete_measurements) ... ok
+test_inventory_deduplicates_and_preserves_bytes (test_cpu_policy.PolicyTests.test_inventory_deduplicates_and_preserves_bytes) ... ok
+test_legacy_policy_fallback_and_no_write_permission (test_cpu_policy.PolicyTests.test_legacy_policy_fallback_and_no_write_permission) ... ok
+test_low_load_only_suggests_review (test_cpu_policy.PolicyTests.test_low_load_only_suggests_review) ... ok
+test_missing_multiple_and_bad_bounds (test_cpu_policy.PolicyTests.test_missing_multiple_and_bad_bounds) ... ok
+test_normal_runtime_no_new_service (test_cpu_policy.PolicyTests.test_normal_runtime_no_new_service) ... ok
+test_protected_workloads (test_cpu_policy.PolicyTests.test_protected_workloads) ... ok
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.63 86444.01
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+test_idle_cadence_checkpoint_and_defer_index (test_efficiency.EfficiencyTests.test_idle_cadence_checkpoint_and_defer_index) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_r2_ignored_in_library_and_player_then_home_opens (test_efficiency.EfficiencyTests.test_r2_ignored_in_library_and_player_then_home_opens) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17567.74 86444.48
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_seed_once_and_repair (test_efficiency.EfficiencyTests.test_seed_once_and_repair) ... ok
+test_native_chords_and_transaction_in_c_and_cpp (test_emulator_pilot.NativePilotTests.test_native_chords_and_transaction_in_c_and_cpp) ... ok
+test_opt_in_broker (test_emulator_pilot.NativePilotTests.test_opt_in_broker) ... Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+GAME_RESULT Last game selected; manual save required
+GAME_RESULT Y2slay emulator pilot; manual quick state available
+GAME_LAUNCH ['/tmp/tmpodohxlpd/pilot/regba/regba.elf', '/tmp/tmpodohxlpd/Y2slay/roms/GBA/Example.gba']
+GAME_RESULT ReGBA returned; save status unknown
+GAME_RESULT Last game selected; manual save required
+GAME_RESULT Y2slay emulator pilot; manual quick state available
+GAME_LAUNCH ['/tmp/tmpodohxlpd/pilot/regba/regba.elf', '/tmp/tmpodohxlpd/Y2slay/roms/GBA/Example.gba']
+GAME_RESULT ReGBA returned; save status unknown
+GAME_RESULT Pilot not built; remove ENABLE-EMULATOR-PILOT.txt
+ok
+test_first_grid_failure_downgrades_only_seed (test_gameboy.GameBoyTests.test_first_grid_failure_downgrades_only_seed) ... LCD_PROFILE grid candidate
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpzdb7__vz/Y2slay/gb.opk', '/tmp/tmpzdb7__vz/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS exit 1; safe LCD set, retry manually
+ok
+test_gb_gbc_launch (test_gameboy.GameBoyTests.test_gb_gbc_launch) ... LCD_PROFILE safe palette + persistence
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmprga8nwj0/Y2slay/gb.opk', '/tmp/tmprga8nwj0/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmprga8nwj0/Y2slay/gb.opk', '/tmp/tmprga8nwj0/Y2slay/roms/GBC/Color.GBC']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+ok
+test_grid_seed_and_safe_marker (test_gameboy.GameBoyTests.test_grid_seed_and_safe_marker) ... LCD_PROFILE grid candidate
+LCD_PROFILE safe recovery
+ok
+test_only_three_systems (test_gameboy.GameBoyTests.test_only_three_systems) ... ok
+test_seed_safe_palette_and_ghosting (test_gameboy.GameBoyTests.test_seed_safe_palette_and_ghosting) ... LCD_PROFILE safe palette + persistence
+ok
+test_shared_save_namespace (test_gameboy.GameBoyTests.test_shared_save_namespace) ... GAME_RESULT Duplicate ROM name: rename one first
+LCD_PROFILE safe palette + persistence
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpqzkyfe5u/Y2slay/gb.opk', '/tmp/tmpqzkyfe5u/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+ok
+test_symlink_config_not_overwritten (test_gameboy.GameBoyTests.test_symlink_config_not_overwritten) ... ok
+test_tabs_launch_correct_rom (test_gameboy.GameBoyTests.test_tabs_launch_correct_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.25 86446.50
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GB/Adventure.gb
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.33 86446.81
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBC/Color.GBC
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.47 86447.36
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Advance.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_duplicate_save_basename_refused (test_games.GameTests.test_duplicate_save_basename_refused) ... GAME_RESULT Duplicate ROM name: rename one first
+ok
+test_game_library_and_last_tile_requests (test_games.GameTests.test_game_library_and_last_tile_requests) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.55 86447.67
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Adventure's Quest (USA).gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.62 86447.94
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Adventure's Quest (USA).gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_launch_as_argv_preserves_spaces_and_quotes (test_games.GameTests.test_launch_as_argv_preserves_spaces_and_quotes) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmp1xcrtd6f/regba.opk', "/tmp/tmp1xcrtd6f/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA returned; save status unknown
+ok
+test_missing_emulator_preserves_history (test_games.GameTests.test_missing_emulator_preserves_history) ... GAME_RESULT ReGBA not installed
+ok
+test_nonzero_emulator_exit_not_a_save_ack (test_games.GameTests.test_nonzero_emulator_exit_not_a_save_ack) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpprtieb2e/regba.opk', "/tmp/tmpprtieb2e/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA exit 136; check log
+ok
+test_reject_symlink_and_non_gba (test_games.GameTests.test_reject_symlink_and_non_gba) ... GAME_RESULT Game missing or invalid path
+ok
+test_reject_traversal_and_multiple_lines (test_games.GameTests.test_reject_traversal_and_multiple_lines) ... GAME_RESULT Game missing or invalid path
+GAME_RESULT Invalid game request
+GAME_RESULT Invalid game request
+ok
+test_save_files_untouched (test_games.GameTests.test_save_files_untouched) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmp2hz7iyk7/regba.opk', "/tmp/tmp2hz7iyk7/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA returned; save status unknown
+ok
+test_boot_analyser_strips_fbv_control_prefix (test_hardware_evidence.EvidenceTests.test_boot_analyser_strips_fbv_control_prefix) ... ok
+test_catalog_avoids_resume_and_json_imports (test_hardware_evidence.EvidenceTests.test_catalog_avoids_resume_and_json_imports) ... ok
+test_no_automatic_cpu_trial (test_hardware_evidence.EvidenceTests.test_no_automatic_cpu_trial) ... ok
+test_interruption_restores (test_hardware_evidence.TrialTests.test_interruption_restores) ... ok
+test_preflight_and_rollback (test_hardware_evidence.TrialTests.test_preflight_and_rollback) ... ok
+test_readback_failure_restores (test_hardware_evidence.TrialTests.test_readback_failure_restores) ... ok
+test_refuse_changed_stock (test_hardware_evidence.TrialTests.test_refuse_changed_stock) ... ok
+test_reject_unknown_board_and_permissions (test_hardware_evidence.TrialTests.test_reject_unknown_board_and_permissions) ... ok
+test_voltage_render_and_percent_precedence (test_hardware_evidence.VoltageTests.test_voltage_render_and_percent_precedence) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_accept_immediately_after_open (test_hardware_polish.HardwarePolishTests.test_accept_immediately_after_open) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17568.96 86449.33
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_no_full_screen_mask_on_navigation (test_hardware_polish.HardwarePolishTests.test_no_full_screen_mask_on_navigation) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17569.04 86449.62
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 KEY b
+SDL1 TRANSITION pokemon -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_select_start_back_do_not_exit (test_hardware_polish.HardwarePolishTests.test_select_start_back_do_not_exit) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17569.11 86449.93
+SDL1 KEY start
+SDL1 KEY b
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY home
+SDL1 KEY right
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_static_home_does_not_redraw_periodically (test_hardware_polish.HardwarePolishTests.test_static_home_does_not_redraw_periodically) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17569.20 86450.25
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_grow_and_shrink_preserves_kernel_and_mirrors (test_image_packaging.ImageTests.test_grow_and_shrink_preserves_kernel_and_mirrors) ... ok
+test_pet_reject_traversal_and_duplicates (test_image_packaging.ImageTests.test_pet_reject_traversal_and_duplicates) ... ok
+test_reject_bad_mirror (test_image_packaging.ImageTests.test_reject_bad_mirror) ... ok
+test_reject_wrong_partition (test_image_packaging.ImageTests.test_reject_wrong_partition) ... ok
+test_release_requires_fs_checks_and_full_image (test_image_packaging.ImageTests.test_release_requires_fs_checks_and_full_image) ... ok
+test_art_geometry_and_no_fake_runtime_progress (test_kernel_milestone.KernelMilestoneTests.test_art_geometry_and_no_fake_runtime_progress) ... ok
+test_config_parsing (test_kernel_milestone.KernelMilestoneTests.test_config_parsing) ... ok
+test_logo_only_diff (test_kernel_milestone.KernelMilestoneTests.test_logo_only_diff) ... ok
+test_normal_image_never_uses_candidate (test_kernel_milestone.KernelMilestoneTests.test_normal_image_never_uses_candidate) ... ok
+test_pinned_source_inventory_and_dirty_refusal (test_kernel_milestone.KernelMilestoneTests.test_pinned_source_inventory_and_dirty_refusal) ... ok
+test_wrong_commit_config_and_binary_rejected (test_kernel_milestone.KernelMilestoneTests.test_wrong_commit_config_and_binary_rejected) ... ok
+test_baseline_only_after_source_and_config_match (test_kernel_release_config.ReleaseConfigTests.test_baseline_only_after_source_and_config_match) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "candidate_config_paths": [
+    "board/opendingux/configs/gcw0_defconfig"
+  ],
+  "kernel_references": [
+    {
+      "path": "board/opendingux/configs/gcw0_defconfig",
+      "line": 1,
+      "text": "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION=\"example\""
+    }
+  ],
+  "status": "review-required",
+  "note": "References are evidence, not an automatically verified Linux commit/config. No kernel installation."
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline started; NOT FLASHABLE"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline compiled; NOT FLASHABLE; kernel/module/DTB comparison pending",
+  "baseline_linux_config_sha256": "7a64bacb32d0312c0d6adb630a368b0cd696463badcc0b73e90153683ad45d65",
+  "kernelrelease": "5.17.0-opendingux",
+  "baseline_products": [
+    {
+      "name": "build/linux-test/uzImage.bin",
+      "sha256": "090ace8661f390f9878170bb963c20f460ab68eeb95d7cbad8d4e0896c72753b",
+      "bytes": 11
+    }
+  ]
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "aa46f16b440022aff0277d0baa69130efcf7fe1c46ab299217bc5d678de1d9a0",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "reconstructed_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "moving-branch",
+    "immutable_supported": false
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"moving-branch\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_compare_kernel_fields (test_kernel_release_config.ReleaseConfigTests.test_compare_kernel_fields) ... ok
+test_config_and_pin (test_kernel_release_config.ReleaseConfigTests.test_config_and_pin) ... ok
+test_release_recipe_and_fail_closed (test_kernel_release_config.ReleaseConfigTests.test_release_recipe_and_fail_closed) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "bdfddecdea3798c0f824f754307260b4e6e4eda2a9a43fe3c0ce3ee7bf67d025",
+  "kernel_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "all_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_verified_archive_and_ambiguity (test_kernel_release_config.ReleaseConfigTests.test_verified_archive_and_ambiguity) ... ok
+test_workflow_preserves_release_gates (test_kernel_release_config.ReleaseConfigTests.test_workflow_preserves_release_gates) ... ok
+test_cli_empty_catalog (test_lean_core.LeanCoreTests.test_cli_empty_catalog) ... ok
+test_combined_catalog (test_lean_core.LeanCoreTests.test_combined_catalog) ... CATALOG games=2 tracks=5 playlists=1
+CATALOG games=2 tracks=4 playlists=1
+ok
+test_no_clock_reads_for_empty_attention (test_lean_core.LeanCoreTests.test_no_clock_reads_for_empty_attention) ... ok
+test_watchdog_no_duplicate_heartbeat (test_lean_core.LeanCoreTests.test_watchdog_no_duplicate_heartbeat) ... ok
+test_baked_geometry_matches_original (test_lean_render.LeanRenderTests.test_baked_geometry_matches_original) ... Atlas verified byte-for-byte: 5 shapes
+ok
+test_hex_lookup_all_bytes_and_mixed_case (test_lean_render.LeanRenderTests.test_hex_lookup_all_bytes_and_mixed_case) ... ok
+test_native_home_and_both_grid_sizes_use_baked_shapes (test_lean_render.LeanRenderTests.test_native_home_and_both_grid_sizes_use_baked_shapes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17570.96 86456.56
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY x
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_prior_shell_migration (test_lean_render.LeanRenderTests.test_prior_shell_migration) ... ok
+test_album_track_order_and_favourite_ui (test_library.LibraryTests.test_album_track_order_and_favourite_ui) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17571.03 86456.86
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 KEY a
+SDL1 TRANSITION music -> album
+SDL1 KEY x
+SDL1 KEY a
+SDL1 TRANSITION album -> player
+SDL1 KEY b
+SDL1 TRANSITION player -> album
+SDL1 KEY b
+SDL1 TRANSITION album -> music
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_albumartist_grouping_and_track_sort (test_library.LibraryTests.test_albumartist_grouping_and_track_sort) ... ok
+test_grid_edges_scroll_and_density (test_library.LibraryTests.test_grid_edges_scroll_and_density) ... ok
+test_grid_scroll_launch_exact_rom (test_library.LibraryTests.test_grid_scroll_launch_exact_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17571.17 86457.39
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 12.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_playlists_favourites_and_unknown_album (test_library.LibraryTests.test_playlists_favourites_and_unknown_album) ... ok
+test_worker_metadata_and_game_icon (test_library.LibraryTests.test_worker_metadata_and_game_icon) ... WORKER READY
+WORKER QUIT
+ok
+test_album_track_order_and_favourite_ui (test_library.LibraryTests.test_album_track_order_and_favourite_ui) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17571.31 86457.95
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 KEY a
+SDL1 TRANSITION music -> album
+SDL1 KEY x
+SDL1 KEY a
+SDL1 TRANSITION album -> player
+SDL1 KEY b
+SDL1 TRANSITION player -> album
+SDL1 KEY b
+SDL1 TRANSITION album -> music
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_albumartist_grouping_and_track_sort (test_library.LibraryTests.test_albumartist_grouping_and_track_sort) ... ok
+test_grid_edges_scroll_and_density (test_library.LibraryTests.test_grid_edges_scroll_and_density) ... ok
+test_grid_scroll_launch_exact_rom (test_library.LibraryTests.test_grid_scroll_launch_exact_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17571.44 86458.49
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 12.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_playlists_favourites_and_unknown_album (test_library.LibraryTests.test_playlists_favourites_and_unknown_album) ... ok
+test_worker_metadata_and_game_icon (test_library.LibraryTests.test_worker_metadata_and_game_icon) ... WORKER READY
+WORKER QUIT
+ok
+test_m4b_chapter_timer_boundary (test_listening_polish.ListeningPolishTests.test_m4b_chapter_timer_boundary) ... WORKER READY
+WORKER TRACK Audiobooks/Book.m4b
+WORKER COVER Audiobooks/Book.m4b 9477A8 bytes=0
+WORKER CHAPTER_TIMER_PAUSED
+ok
+test_m4b_pitch_preserved_across_seek (test_listening_polish.ListeningPolishTests.test_m4b_pitch_preserved_across_seek) ... ok
+test_mp3_chapter_timer_stops_at_next_chapter (test_listening_polish.ListeningPolishTests.test_mp3_chapter_timer_stops_at_next_chapter) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER CHAPTER_TIMER_PAUSED
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+ok
+test_player_speed_timer_ui (test_listening_polish.ListeningPolishTests.test_player_speed_timer_ui) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17571.67 86459.41
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY y
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_restore_speed_paused (test_listening_polish.ListeningPolishTests.test_restore_speed_paused) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+ok
+test_speed_book_only_and_saved (test_listening_polish.ListeningPolishTests.test_speed_book_only_and_saved) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+ok
+test_timer_cancel_on_switch_and_wall_timer (test_listening_polish.ListeningPolishTests.test_timer_cancel_on_switch_and_wall_timer) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+ok
+test_validator (test_m11_integration.ClockTests.test_validator) ... ok
+test_process_socket_and_durable_restart (test_m11_integration.IPCProcessTests.test_process_socket_and_durable_restart) ... ok
+test_clock_rollback_and_explicit_confirmation (test_m11_integration.M11Tests.test_clock_rollback_and_explicit_confirmation) ... ok
+test_closed_ui_call_reminders_expiry (test_m11_integration.M11Tests.test_closed_ui_call_reminders_expiry) ... ok
+test_cold_boot_invalid_and_offline_suppresses_cries (test_m11_integration.M11Tests.test_cold_boot_invalid_and_offline_suppresses_cries) ... ok
+test_live_audio_policy_in_three_contexts (test_m11_integration.M11Tests.test_live_audio_policy_in_three_contexts) ... ok
+test_rejected_action_and_idempotency (test_m11_integration.M11Tests.test_rejected_action_and_idempotency) ... ok
+test_save_failure_keeps_old_and_backup (test_m11_integration.M11Tests.test_save_failure_keeps_old_and_backup) ... ok
+test_ui_preview_commands_and_hidden_egg (test_m11_integration.M11Tests.test_ui_preview_commands_and_hidden_egg) ... ok
+test_obsolete_game_pet_handoff_cannot_open_or_write_checkpoint (test_m11_integration.NativePetHandoffTests.test_obsolete_game_pet_handoff_cannot_open_or_write_checkpoint) ... ok
+test_corrupt_and_extended_atoms (test_m4b.M4BTests.test_corrupt_and_extended_atoms) ... ok
+test_library_separate_m4b_books (test_m4b.M4BTests.test_library_separate_m4b_books) ... ok
+test_queue_stream_seek_pause_eof (test_m4b.M4BTests.test_queue_stream_seek_pause_eof) ... ok
+test_real_aac_metadata_chapters_and_decode (test_m4b.M4BTests.test_real_aac_metadata_chapters_and_decode) ... ok
+test_real_host_aac_and_alac_pcm_and_failure (test_m4b_build.M4BBuildTests.test_real_host_aac_and_alac_pcm_and_failure) ... ok
+test_required_for_rootfs (test_m4b_build.M4BBuildTests.test_required_for_rootfs) ... ok
+test_upstream_compatibility_flag_and_failure_log (test_m4b_build.M4BBuildTests.test_upstream_compatibility_flag_and_failure_log) ... ok
+test_missing_or_unindexed_song (test_music_session.MusicSessionTests.test_missing_or_unindexed_song) ... WORKER READY
+ok
+test_periodic_checkpoint (test_music_session.MusicSessionTests.test_periodic_checkpoint) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_restore_paused (test_music_session.MusicSessionTests.test_restore_paused) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER QUIT
+ok
+test_timer_pauses_and_checkpoints (test_music_session.MusicSessionTests.test_timer_pauses_and_checkpoints) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+ok
+test_battery_atomic (test_native_resume.NativeResumeTests.test_battery_atomic) ... ok
+test_crc_mismatch (test_native_resume.NativeResumeTests.test_crc_mismatch) ... ok
+test_failed_native_save_restores_live_game (test_native_resume.NativeResumeTests.test_failed_native_save_restores_live_game) ... NATIVE_SAVE_FAILED Adapter rejected save
+ok
+test_native_cpp_wake_then_save (test_native_resume.NativeResumeTests.test_native_cpp_wake_then_save) ... ok
+test_native_roundtrip_c (test_native_resume.NativeResumeTests.test_native_roundtrip_c) ... ok
+test_screen_lease_ownership (test_native_resume.NativeResumeTests.test_screen_lease_ownership) ... ok
+test_idle_home_and_quick_without_usb_probe (test_pearl_polish.PearlPolishTests.test_idle_home_and_quick_without_usb_probe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17580.32 86492.56
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_previous_shell_migration_and_version (test_pearl_polish.PearlPolishTests.test_previous_shell_migration_and_version) ... ok
+test_exclusive_lock (test_pet_bridge.PetBridgeTests.test_exclusive_lock) ... ok
+test_missing_optin_and_symlink (test_pet_bridge.PetBridgeTests.test_missing_optin_and_symlink) ... ok
+test_native_adapter_cwd_env_and_error (test_pet_bridge.PetBridgeTests.test_native_adapter_cwd_env_and_error) ... ok
+test_r2_launches_installed_pet_and_quits_audio (test_pet_bridge.PetBridgeTests.test_r2_launches_installed_pet_and_quits_audio) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17581.20 86495.71
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_shell_exclusive_pet_handoff (test_pet_bridge.PetBridgeTests.test_shell_exclusive_pet_handoff) ... ok
+test_ui_missing_does_not_touch_legacy (test_pet_bridge.PetBridgeTests.test_ui_missing_does_not_touch_legacy) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17583.32 86506.15
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 KEY b
+SDL1 TRANSITION pokemon -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_editor_confirmation_and_day_clamp (test_pet_watch.ManualClockTests.test_editor_confirmation_and_day_clamp) ... ok
+test_manual_ignores_broken_wall_but_detects_mono_rollback (test_pet_watch.ManualClockTests.test_manual_ignores_broken_wall_but_detects_mono_rollback) ... ok
+test_clock_failure_wakes_display (test_pet_watch.WatchShellTests.test_clock_failure_wakes_display) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17583.39 86506.42
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17583400
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Pet or clock needs checking
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_service_prevents_lock (test_pet_watch.WatchShellTests.test_stale_service_prevents_lock) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17583.50 86506.86
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_r2_wakes_to_pet (test_pet_watch.WatchShellTests.test_watch_r2_wakes_to_pet) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17583.62 86507.33
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17583630
+SDL1 POCKET_LOCKED
+SDL1 KEY r2
+SDL1 POCKET_WAKE Pokemon care
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_1970_clock_closed_ui_live_cry_and_restart (test_pet_watch.WatchSimulationTests.test_1970_clock_closed_ui_live_cry_and_restart) ... ok
+test_one_shot_clock_file_rebase (test_pet_watch.WatchSimulationTests.test_one_shot_clock_file_rebase) ... ok
+test_already_dark_refuses (test_power.PowerTests.test_already_dark_refuses) ... ok
+test_bad_request_and_future_timestamp (test_power.PowerTests.test_bad_request_and_future_timestamp) ... ok
+test_crash_lease_expires (test_power.PowerTests.test_crash_lease_expires) ... ok
+test_external_brightness_wakes (test_power.PowerTests.test_external_brightness_wakes) ... ok
+test_heartbeat (test_power.PowerTests.test_heartbeat) ... ok
+test_lock_wake (test_power.PowerTests.test_lock_wake) ... ok
+test_missing_brightness (test_power.PowerTests.test_missing_brightness) ... ok
+test_renew (test_power.PowerTests.test_renew) ... ok
+test_restore_snapshot_after_interruption (test_power.PowerTests.test_restore_snapshot_after_interruption) ... ok
+test_lost_lease_wakes_without_renewal (test_quiet_standby.QuietStandbyTests.test_lost_lease_wakes_without_renewal) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17583.94 86508.63
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17583950
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Screen lease lost
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_malformed_ack_wakes (test_quiet_standby.QuietStandbyTests.test_malformed_ack_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.03 86508.97
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17584040
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Screen lease lost
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_migration_raw_and_patched (test_quiet_standby.QuietStandbyTests.test_migration_raw_and_patched) ... ok
+test_regular_pocket_cadence_unchanged (test_quiet_standby.QuietStandbyTests.test_regular_pocket_cadence_unchanged) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.12 86509.31
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 17584130
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_audio_heartbeat_wakes (test_quiet_standby.QuietStandbyTests.test_stale_audio_heartbeat_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.20 86509.65
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17584210
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Pet or clock needs checking
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_power_heartbeat_wakes (test_quiet_standby.QuietStandbyTests.test_stale_power_heartbeat_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.29 86509.99
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17584300
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Power service stopped
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_hold_start_switches_to_fast_checks (test_quiet_standby.QuietStandbyTests.test_watch_hold_start_switches_to_fast_checks) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.37 86510.31
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17584380
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_stable_cadence_and_r2 (test_quiet_standby.QuietStandbyTests.test_watch_stable_cadence_and_r2) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17584.45 86510.63
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17584460
+SDL1 POCKET_LOCKED
+SDL1 KEY r2
+SDL1 POCKET_WAKE Pokemon care
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_command_handle_reused_and_appends_observed (test_quiet_worker.QuietWorkerTests.test_command_handle_reused_and_appends_observed) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER QUIT
+ok
+test_hidden_m4b_keeps_fast_cadence (test_quiet_worker.QuietWorkerTests.test_hidden_m4b_keeps_fast_cadence) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER QUIT
+ok
+test_hidden_mp3_and_visible_control_cadence (test_quiet_worker.QuietWorkerTests.test_hidden_mp3_and_visible_control_cadence) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+WORKER QUIT
+ok
+test_idle_and_consumed_attention_skip_clock_but_live_cry_checks (test_quiet_worker.QuietWorkerTests.test_idle_and_consumed_attention_skip_clock_but_live_cry_checks) ... ok
+test_missing_command_file_retries (test_quiet_worker.QuietWorkerTests.test_missing_command_file_retries) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER QUIT
+ok
+test_foreground_only_cadence (test_rc15.NativeClipTests.test_foreground_only_cadence) ... ok
+test_select_event_mapping (test_rc15.NativeClipTests.test_select_event_mapping) ... ok
+test_signed_viewport (test_rc15.NativeClipTests.test_signed_viewport) ... ok
+test_lighting_and_clock_confirmation (test_rc15.RC15Tests.test_lighting_and_clock_confirmation) ... ok
+test_six_biomes_scroll_and_no_save_mutation (test_rc15.RC15Tests.test_six_biomes_scroll_and_no_save_mutation) ... ok
+test_broker_pilot_dispatch (test_resume.ResumeTests.test_broker_pilot_dispatch) ... GAME_RESULT Save verified; boot resume armed (manual poweroff only)
+ok
+test_corrupt_state_refuses_boot (test_resume.ResumeTests.test_corrupt_state_refuses_boot) ... BOOT_RESUME_SKIPPED State integrity failed
+ok
+test_end_to_end_save_boot_load (test_resume.ResumeTests.test_end_to_end_save_boot_load) ... BOOT_RESUME roms/GBA/Fixture.gba
+ok
+test_failed_save_preserves_prior (test_resume.ResumeTests.test_failed_save_preserves_prior) ... ok
+test_manual_saves_never_touched (test_resume.ResumeTests.test_manual_saves_never_touched) ... ok
+test_pilot_opt_in_and_missing_adapter (test_resume.ResumeTests.test_pilot_opt_in_and_missing_adapter) ... ok
+test_previous_generation_retained (test_resume.ResumeTests.test_previous_generation_retained) ... ok
+test_refuse_state_symlink_and_traversal (test_resume.ResumeTests.test_refuse_state_symlink_and_traversal) ... ok
+test_rom_and_adapter_changes_refused (test_resume.ResumeTests.test_rom_and_adapter_changes_refused) ... ok
+test_skip_and_bad_intent_one_shot (test_resume.ResumeTests.test_skip_and_bad_intent_one_shot) ... BOOT_RESUME_SKIPPED Invalid protocol JSON
+ok
+test_standby_timeout (test_resume.ResumeTests.test_standby_timeout) ... ok
+test_wake_then_save (test_resume.ResumeTests.test_wake_then_save) ... ok
+test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) ... ok
+test_native_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_native_final_ack) ... ok
+test_reference_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_reference_final_ack) ... ok
+test_unexpected_exit_during_run_still_rejected (test_resume_ack_race.ResumeAckRaceTests.test_unexpected_exit_during_run_still_rejected) ... ok
+test_bad_request_and_exclusive_audio (test_rpg.RPGTests.test_bad_request_and_exclusive_audio) ... GAME_RESULT RPG requires exclusive audio for now
+GAME_RESULT Game missing or invalid path
+ok
+test_failed_exit_is_not_save (test_rpg.RPGTests.test_failed_exit_is_not_save) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmpcvyghtw7/Y2slay/test-player', '--project-path', '/tmp/tmpcvyghtw7/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG exit 7; check log
+ok
+test_index_projects_not_resources (test_rpg.RPGTests.test_index_projects_not_resources) ... ok
+test_missing_engine_preserves_history_and_rejects_symlink (test_rpg.RPGTests.test_missing_engine_preserves_history_and_rejects_symlink) ... GAME_RESULT EasyRPG engine not installed
+GAME_RESULT EasyRPG engine not installed
+ok
+test_native_launch_and_history (test_rpg.RPGTests.test_native_launch_and_history) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmpxq0pug01/Y2slay/test-player', '--project-path', '/tmp/tmpxq0pug01/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG returned; save status unknown
+ok
+test_rpg_and_rom_names_do_not_collide (test_rpg.RPGTests.test_rpg_and_rom_names_do_not_collide) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmpvqsonp7l/Y2slay/test-player', '--project-path', '/tmp/tmpvqsonp7l/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG returned; save status unknown
+ok
+test_rpg_artwork_filename_with_dot (test_rpg.RPGTests.test_rpg_artwork_filename_with_dot) ... WORKER READY
+WORKER QUIT
+ok
+test_rpg_grid_iris_and_last_played (test_rpg.RPGTests.test_rpg_grid_iris_and_last_played) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.42 86585.34
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/RPG/Yume Nikki 0.10
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.47 86585.53
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/RPG/Yume Nikki 0.10
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_bad_marker_and_link (test_rtc_alarm.AlarmTests.test_bad_marker_and_link) ... ok
+test_cleanup_failure_blocks_pass (test_rtc_alarm.AlarmTests.test_cleanup_failure_blocks_pass) ... ok
+test_early_irq (test_rtc_alarm.AlarmTests.test_early_irq) ... ok
+test_existing_alarm_not_changed (test_rtc_alarm.AlarmTests.test_existing_alarm_not_changed) ... ok
+test_external_alarm_not_cleared (test_rtc_alarm.AlarmTests.test_external_alarm_not_cleared) ... ok
+test_integration_is_opt_in (test_rtc_alarm.AlarmTests.test_integration_is_opt_in) ... ok
+test_interrupted_after_arm (test_rtc_alarm.AlarmTests.test_interrupted_after_arm) ... ok
+test_marker_consumed_and_blockers (test_rtc_alarm.AlarmTests.test_marker_consumed_and_blockers) ... ok
+test_preflight (test_rtc_alarm.AlarmTests.test_preflight) ... ok
+test_stale_event_blocks_arm (test_rtc_alarm.AlarmTests.test_stale_event_blocks_arm) ... ok
+test_success_and_cleanup (test_rtc_alarm.AlarmTests.test_success_and_cleanup) ... ok
+test_timeout_and_non_alarm_event (test_rtc_alarm.AlarmTests.test_timeout_and_non_alarm_event) ... ok
+test_inspect_requires_same_boot_and_empty_alarm (test_rtc_alarm.HostEvidenceTests.test_inspect_requires_same_boot_and_empty_alarm) ... ok
+test_prepare_requires_retention (test_rtc_alarm.HostEvidenceTests.test_prepare_requires_retention) ... ok
+test_boot_guard_and_no_suspend_or_pet_trust_changes (test_rtc_foundation.RTCSetupTests.test_boot_guard_and_no_suspend_or_pet_trust_changes) ... ok
+test_initialize_readback_and_wall_restore (test_rtc_foundation.RTCSetupTests.test_initialize_readback_and_wall_restore) ... ok
+test_malformed_requests (test_rtc_foundation.RTCSetupTests.test_malformed_requests) ... ok
+test_parse_and_consume_once (test_rtc_foundation.RTCSetupTests.test_parse_and_consume_once) ... ok
+test_preflight_refuses_unverified_board_alarm_and_plausible_clock (test_rtc_foundation.RTCSetupTests.test_preflight_refuses_unverified_board_alarm_and_plausible_clock) ... ok
+test_reject_symlink_directory_and_trusted_pet (test_rtc_foundation.RTCSetupTests.test_reject_symlink_directory_and_trusted_pet) ... ok
+test_snapshot_missing_sensors_and_real_fields (test_rtc_foundation.RTCSetupTests.test_snapshot_missing_sensors_and_real_fields) ... ok
+test_symlink_hardlink_fifo_rejected (test_rtc_foundation.RTCSetupTests.test_symlink_hardlink_fifo_rejected) ... ok
+test_capture_uncertainty_and_no_reboot_interval (test_rtc_foundation.RetentionTests.test_capture_uncertainty_and_no_reboot_interval) ... ok
+test_prepared_marker_roundtrip (test_rtc_foundation.RetentionTests.test_prepared_marker_roundtrip) ... ok
+test_retention_requires_distinct_boot_and_elapsed_time (test_rtc_foundation.RetentionTests.test_retention_requires_distinct_boot_and_elapsed_time) ... ok
+test_media_press_feedback_settles_without_extra_idle_frames (test_satin_feedback.SatinFeedbackTests.test_media_press_feedback_settles_without_extra_idle_frames) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.55 86585.86
+SDL1 KEY start
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_motion_off_has_no_partial_alpha (test_satin_feedback.SatinFeedbackTests.test_motion_off_has_no_partial_alpha) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 HOME_RETURN_DIRECT
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.62 86586.12
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_new_cover_fades_and_finishes_opaque (test_satin_feedback.SatinFeedbackTests.test_new_cover_fades_and_finishes_opaque) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.69 86586.40
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_previous_launcher_migrates (test_satin_feedback.SatinFeedbackTests.test_previous_launcher_migrates) ... ok
+test_return_reveal_allows_first_accept_and_settles (test_satin_feedback.SatinFeedbackTests.test_return_reveal_allows_first_accept_and_settles) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 HOME_RETURN_DIRECT
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.77 86586.75
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_chirps_have_clean_edges_and_no_overlap (test_satin_feedback.SatinSoundTests.test_chirps_have_clean_edges_and_no_overlap) ... WORKER READY
+ok
+test_pocket_cases (test_shell.ShellTests.test_pocket_cases) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.87 86587.14
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 17604880
+SDL1 POCKET_LOCKED
+SDL1 KEY right
+SDL1 KEY start
+SDL1 KEY r
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 KEY start
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17604.99 86587.61
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 17605000
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 KEY home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.07 86587.92
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_fast_navigation_during_reveal_targets_correct_rom (test_silk_motion.SilkMotionTests.test_fast_navigation_during_reveal_targets_correct_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.14 86588.22
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 04.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_idle_after_selection_settles (test_silk_motion.SilkMotionTests.test_idle_after_selection_settles) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.21 86588.51
+SDL1 KEY right
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_migration (test_silk_motion.SilkMotionTests.test_migration) ... ok
+test_motion_disabled_no_animated_frame_delay (test_silk_motion.SilkMotionTests.test_motion_disabled_no_animated_frame_delay) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.31 86588.88
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 KEY b
+SDL1 TRANSITION music -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_tween_elapsed_retarget_and_off (test_silk_motion.SilkMotionTests.test_tween_elapsed_retarget_and_off) ... ok
+test_dependency_audit (test_target_build.TargetBuildTests.test_dependency_audit) ... ABI PASS test: 2 target libraries/loader
+ok
+test_missing_dependency_rejected (test_target_build.TargetBuildTests.test_missing_dependency_rejected) ... ok
+test_symlink_loop_rejected (test_target_build.TargetBuildTests.test_symlink_loop_rejected) ... ok
+test_target_absolute_symlink (test_target_build.TargetBuildTests.test_target_absolute_symlink) ... ok
+test_wrong_architecture_rejected (test_target_build.TargetBuildTests.test_wrong_architecture_rejected) ... ok
+test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe) ... ok
+test_cpu_help_exit_one_is_not_runtime_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_one_is_not_runtime_failure) ... ok
+test_cpu_help_exit_zero_also_works (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_zero_also_works) ... ok
+test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds) ... ok
+test_generic_only_qemu_rejected_before_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_generic_only_qemu_rejected_before_probe) ... ok
+test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu) ... ok
+test_stock_control_never_masks_baseline_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_stock_control_never_masks_baseline_failure) ... ok
+test_unexpected_cpu_help_error_blocks_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_unexpected_cpu_help_error_blocks_probe) ... ok
+test_workflow_uses_new_runner_and_same_cpu_for_m4b (test_target_smoke_runner.TargetSmokeRunnerTests.test_workflow_uses_new_runner_and_same_cpu_for_m4b) ... ok
+test_patch_preserves_stock_usb (test_usb_audit.USBInventoryTests.test_patch_preserves_stock_usb) ... ok
+test_usb_inventory_and_generic_init_reference (test_usb_audit.USBInventoryTests.test_usb_inventory_and_generic_init_reference) ... ok
+test_cancel_and_block_global_shortcuts (test_usb_transfer_ui.USBTransferTests.test_cancel_and_block_global_shortcuts) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.60 86590.00
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION home -> usb
+SDL1 TRANSITION usb -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_configfs_mtp_binding (test_usb_transfer_ui.USBTransferTests.test_configfs_mtp_binding) ... ok
+test_quick_access_and_refresh_confirmation (test_usb_transfer_ui.USBTransferTests.test_quick_access_and_refresh_confirmation) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17605.70 86590.41
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION home -> usb
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 44
+ok
+test_refresh_rebuilds_session_without_game_or_recovery (test_usb_transfer_ui.USBTransferTests.test_refresh_rebuilds_session_without_game_or_recovery) ... ok
+test_settings_access (test_usb_transfer_ui.USBTransferTests.test_settings_access) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17607.83 86600.92
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 TRANSITION settings -> usb
+SDL1 TRANSITION usb -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_status_distinguishes_unknown_non_mtp_and_mtp (test_usb_transfer_ui.USBTransferTests.test_status_distinguishes_unknown_non_mtp_and_mtp) ... ok
+
+----------------------------------------------------------------------
+Ran 291 tests in 52.692s
+
+OK
+  test -> libfoo.so
+Patched exact upstream files; kernel and hardware binaries unchanged.

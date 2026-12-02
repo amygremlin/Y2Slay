@@ -1,0 +1,73 @@
+test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) ... 
+  test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) (native=True, variant='rejected') ... FAIL
+  test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) (native=False, variant='rejected') ... FAIL
+test_native_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_native_final_ack) ... ERROR
+test_reference_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_reference_final_ack) ... ERROR
+test_unexpected_exit_during_run_still_rejected (test_resume_ack_race.ResumeAckRaceTests.test_unexpected_exit_during_run_still_rejected) ... ok
+
+======================================================================
+ERROR: test_native_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_native_final_ack)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 47, in test_native_final_ack
+    self.exercise(True, 'valid')
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 40, in exercise
+    self.assertTrue(c.command(op)['ok'])
+                    ~~~~~~~~~^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/overlay/usr/share/y2slay/quickresume.py", line 185, in command
+    if self.process.poll() is not None: raise ResumeError('Adapter exited before '+op+' acknowledgement')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+quickresume.ResumeError: Adapter exited before quit acknowledgement
+
+======================================================================
+ERROR: test_reference_final_ack (test_resume_ack_race.ResumeAckRaceTests.test_reference_final_ack)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 50, in test_reference_final_ack
+    self.exercise(False, 'valid')
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 40, in exercise
+    self.assertTrue(c.command(op)['ok'])
+                    ~~~~~~~~~^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/overlay/usr/share/y2slay/quickresume.py", line 185, in command
+    if self.process.poll() is not None: raise ResumeError('Adapter exited before '+op+' acknowledgement')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+quickresume.ResumeError: Adapter exited before quit acknowledgement
+
+======================================================================
+FAIL: test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) (native=True, variant='rejected')
+----------------------------------------------------------------------
+quickresume.ResumeError: Adapter exited before quit acknowledgement
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 56, in test_exit_alone_or_invalid_ack_never_succeeds
+    self.exercise(native, variant)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 42, in exercise
+    with self.assertRaisesRegex(qr.ResumeError, 'Adapter rejected' if variant == 'rejected' else 'Adapter exited before'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Adapter rejected" does not match "Adapter exited before quit acknowledgement"
+
+======================================================================
+FAIL: test_exit_alone_or_invalid_ack_never_succeeds (test_resume_ack_race.ResumeAckRaceTests.test_exit_alone_or_invalid_ack_never_succeeds) (native=False, variant='rejected')
+----------------------------------------------------------------------
+quickresume.ResumeError: Adapter exited before quit acknowledgement
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 56, in test_exit_alone_or_invalid_ack_never_succeeds
+    self.exercise(native, variant)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/y2old/Y2slay-Core-v0.11.4/tests/test_resume_ack_race.py", line 42, in exercise
+    with self.assertRaisesRegex(qr.ResumeError, 'Adapter rejected' if variant == 'rejected' else 'Adapter exited before'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Adapter rejected" does not match "Adapter exited before quit acknowledgement"
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.052s
+
+FAILED (failures=2, errors=2)

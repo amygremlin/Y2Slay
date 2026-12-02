@@ -1,0 +1,271 @@
+test_cli_empty_catalog (test_lean_core.LeanCoreTests.test_cli_empty_catalog) ... ok
+test_combined_catalog (test_lean_core.LeanCoreTests.test_combined_catalog) ... CATALOG games=2 tracks=5 playlists=1
+CATALOG games=2 tracks=4 playlists=1
+ok
+test_watchdog_no_duplicate_heartbeat (test_lean_core.LeanCoreTests.test_watchdog_no_duplicate_heartbeat) ... ok
+test_already_dark_refuses (test_power.PowerTests.test_already_dark_refuses) ... ok
+test_bad_request_and_future_timestamp (test_power.PowerTests.test_bad_request_and_future_timestamp) ... ok
+test_crash_lease_expires (test_power.PowerTests.test_crash_lease_expires) ... ok
+test_external_brightness_wakes (test_power.PowerTests.test_external_brightness_wakes) ... ok
+test_heartbeat (test_power.PowerTests.test_heartbeat) ... ok
+test_lock_wake (test_power.PowerTests.test_lock_wake) ... ok
+test_missing_brightness (test_power.PowerTests.test_missing_brightness) ... ok
+test_renew (test_power.PowerTests.test_renew) ... ok
+test_restore_snapshot_after_interruption (test_power.PowerTests.test_restore_snapshot_after_interruption) ... ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.112s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+test_cli_empty_catalog (test_lean_core.LeanCoreTests.test_cli_empty_catalog) ... ok
+test_combined_catalog (test_lean_core.LeanCoreTests.test_combined_catalog) ... CATALOG games=2 tracks=5 playlists=1
+CATALOG games=2 tracks=4 playlists=1
+ok
+test_no_clock_reads_for_empty_attention (test_lean_core.LeanCoreTests.test_no_clock_reads_for_empty_attention) ... ok
+test_watchdog_no_duplicate_heartbeat (test_lean_core.LeanCoreTests.test_watchdog_no_duplicate_heartbeat) ... ok
+test_live_audio_policy_in_three_contexts (test_m11_integration.M11Tests.test_live_audio_policy_in_three_contexts) ... ok
+test_editor_confirmation_and_day_clamp (test_pet_watch.ManualClockTests.test_editor_confirmation_and_day_clamp) ... ok
+test_manual_ignores_broken_wall_but_detects_mono_rollback (test_pet_watch.ManualClockTests.test_manual_ignores_broken_wall_but_detects_mono_rollback) ... ok
+test_clock_failure_wakes_display (test_pet_watch.WatchShellTests.test_clock_failure_wakes_display) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24782.17 120748.55
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 24782220
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Pet or clock needs checking
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_service_prevents_lock (test_pet_watch.WatchShellTests.test_stale_service_prevents_lock) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24782.83 120751.15
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_r2_wakes_to_pet (test_pet_watch.WatchShellTests.test_watch_r2_wakes_to_pet) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24783.16 120752.47
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 24783190
+SDL1 POCKET_LOCKED
+SDL1 KEY r2
+SDL1 POCKET_WAKE Pokemon care
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_1970_clock_closed_ui_live_cry_and_restart (test_pet_watch.WatchSimulationTests.test_1970_clock_closed_ui_live_cry_and_restart) ... ok
+test_one_shot_clock_file_rebase (test_pet_watch.WatchSimulationTests.test_one_shot_clock_file_rebase) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.320s
+
+OK
+test_duplicate_save_basename_refused (test_games.GameTests.test_duplicate_save_basename_refused) ... GAME_RESULT Duplicate ROM name: rename one first
+ok
+test_game_library_and_last_tile_requests (test_games.GameTests.test_game_library_and_last_tile_requests) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24804.69 120855.96
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Adventure's Quest (USA).gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24804.98 120857.08
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Adventure's Quest (USA).gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_launch_as_argv_preserves_spaces_and_quotes (test_games.GameTests.test_launch_as_argv_preserves_spaces_and_quotes) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpn0z1_kum/regba.opk', "/tmp/tmpn0z1_kum/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA returned; save status unknown
+ok
+test_missing_emulator_preserves_history (test_games.GameTests.test_missing_emulator_preserves_history) ... GAME_RESULT ReGBA not installed
+ok
+test_nonzero_emulator_exit_not_a_save_ack (test_games.GameTests.test_nonzero_emulator_exit_not_a_save_ack) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpfm3mvr4y/regba.opk', "/tmp/tmpfm3mvr4y/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA exit 136; check log
+ok
+test_reject_symlink_and_non_gba (test_games.GameTests.test_reject_symlink_and_non_gba) ... GAME_RESULT Game missing or invalid path
+ok
+test_reject_traversal_and_multiple_lines (test_games.GameTests.test_reject_traversal_and_multiple_lines) ... GAME_RESULT Game missing or invalid path
+GAME_RESULT Invalid game request
+GAME_RESULT Invalid game request
+ok
+test_save_files_untouched (test_games.GameTests.test_save_files_untouched) ... GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpjt1ksx21/regba.opk', "/tmp/tmpjt1ksx21/Y2slay/roms/GBA/Adventure's Quest (USA).gba"]
+GAME_RESULT ReGBA returned; save status unknown
+ok
+test_first_grid_failure_downgrades_only_seed (test_gameboy.GameBoyTests.test_first_grid_failure_downgrades_only_seed) ... LCD_PROFILE grid candidate
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmphhw9uikw/Y2slay/gb.opk', '/tmp/tmphhw9uikw/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS exit 1; safe LCD set, retry manually
+ok
+test_gb_gbc_launch (test_gameboy.GameBoyTests.test_gb_gbc_launch) ... LCD_PROFILE safe palette + persistence
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmptvaiay6z/Y2slay/gb.opk', '/tmp/tmptvaiay6z/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmptvaiay6z/Y2slay/gb.opk', '/tmp/tmptvaiay6z/Y2slay/roms/GBC/Color.GBC']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+ok
+test_grid_seed_and_safe_marker (test_gameboy.GameBoyTests.test_grid_seed_and_safe_marker) ... LCD_PROFILE grid candidate
+LCD_PROFILE safe recovery
+ok
+test_only_three_systems (test_gameboy.GameBoyTests.test_only_three_systems) ... ok
+test_seed_safe_palette_and_ghosting (test_gameboy.GameBoyTests.test_seed_safe_palette_and_ghosting) ... LCD_PROFILE safe palette + persistence
+ok
+test_shared_save_namespace (test_gameboy.GameBoyTests.test_shared_save_namespace) ... GAME_RESULT Duplicate ROM name: rename one first
+LCD_PROFILE safe palette + persistence
+GAME_RESULT Last game selected; manual save required
+GAME_LAUNCH ['/bin/true', '-m', 'default.gcw0.desktop', '/tmp/tmpxd1w91i5/Y2slay/gb.opk', '/tmp/tmpxd1w91i5/Y2slay/roms/GB/Adventure.gb']
+GAME_RESULT Gambatte-DMS returned; save status unknown
+ok
+test_symlink_config_not_overwritten (test_gameboy.GameBoyTests.test_symlink_config_not_overwritten) ... ok
+test_tabs_launch_correct_rom (test_gameboy.GameBoyTests.test_tabs_launch_correct_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24805.64 120859.59
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GB/Adventure.gb
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24805.90 120860.64
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBC/Color.GBC
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24806.26 120862.06
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Advance.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_bad_request_and_exclusive_audio (test_rpg.RPGTests.test_bad_request_and_exclusive_audio) ... GAME_RESULT RPG requires exclusive audio for now
+GAME_RESULT Game missing or invalid path
+ok
+test_failed_exit_is_not_save (test_rpg.RPGTests.test_failed_exit_is_not_save) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmphjp08kkb/Y2slay/test-player', '--project-path', '/tmp/tmphjp08kkb/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG exit 7; check log
+ok
+test_index_projects_not_resources (test_rpg.RPGTests.test_index_projects_not_resources) ... ok
+test_missing_engine_preserves_history_and_rejects_symlink (test_rpg.RPGTests.test_missing_engine_preserves_history_and_rejects_symlink) ... GAME_RESULT EasyRPG engine not installed
+GAME_RESULT EasyRPG engine not installed
+ok
+test_native_launch_and_history (test_rpg.RPGTests.test_native_launch_and_history) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmp8sq2hv3v/Y2slay/test-player', '--project-path', '/tmp/tmp8sq2hv3v/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG returned; save status unknown
+ok
+test_rpg_and_rom_names_do_not_collide (test_rpg.RPGTests.test_rpg_and_rom_names_do_not_collide) ... GAME_RESULT EasyRPG launched; use in-game saves
+RPG_LAUNCH ['/tmp/tmp4auastdp/Y2slay/test-player', '--project-path', '/tmp/tmp4auastdp/Y2slay/roms/RPG/Yume Nikki 0.10']
+GAME_RESULT EasyRPG returned; save status unknown
+ok
+test_rpg_artwork_filename_with_dot (test_rpg.RPGTests.test_rpg_artwork_filename_with_dot) ... WORKER READY
+WORKER QUIT
+ok
+test_rpg_grid_iris_and_last_played (test_rpg.RPGTests.test_rpg_grid_iris_and_last_played) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24806.63 120863.52
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY y
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/RPG/Yume Nikki 0.10
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24806.86 120864.43
+SDL1 KEY right
+SDL1 KEY right
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/RPG/Yume Nikki 0.10
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_idle_cadence_checkpoint_and_defer_index (test_efficiency.EfficiencyTests.test_idle_cadence_checkpoint_and_defer_index) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_r2_ignored_in_library_and_player_then_home_opens (test_efficiency.EfficiencyTests.test_r2_ignored_in_library_and_player_then_home_opens) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=24807.10 120865.41
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_seed_once_and_repair (test_efficiency.EfficiencyTests.test_seed_once_and_repair) ... ok
+test_missing_or_unindexed_song (test_music_session.MusicSessionTests.test_missing_or_unindexed_song) ... WORKER READY
+ok
+test_periodic_checkpoint (test_music_session.MusicSessionTests.test_periodic_checkpoint) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_restore_paused (test_music_session.MusicSessionTests.test_restore_paused) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER QUIT
+ok
+test_timer_pauses_and_checkpoints (test_music_session.MusicSessionTests.test_timer_pauses_and_checkpoints) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 3.467s
+
+OK
+Focused regression exit=0

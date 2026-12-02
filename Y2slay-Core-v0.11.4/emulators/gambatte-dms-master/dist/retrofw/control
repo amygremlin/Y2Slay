@@ -1,0 +1,10 @@
+Package: Gambatte-DMS
+Version: 
+Description: port of Gambatte
+Section: emus
+Priority: optional
+Maintainer: hi-ban
+Architecture: mipsel
+Homepage: 
+Depends:
+Source: 

@@ -1,0 +1,60 @@
+test_art_geometry_and_no_fake_runtime_progress (test_kernel_milestone.KernelMilestoneTests.test_art_geometry_and_no_fake_runtime_progress) ... ok
+test_config_parsing (test_kernel_milestone.KernelMilestoneTests.test_config_parsing) ... ok
+test_logo_only_diff (test_kernel_milestone.KernelMilestoneTests.test_logo_only_diff) ... ok
+test_normal_image_never_uses_candidate (test_kernel_milestone.KernelMilestoneTests.test_normal_image_never_uses_candidate) ... ok
+test_pinned_source_inventory_and_dirty_refusal (test_kernel_milestone.KernelMilestoneTests.test_pinned_source_inventory_and_dirty_refusal) ... ok
+test_wrong_commit_config_and_binary_rejected (test_kernel_milestone.KernelMilestoneTests.test_wrong_commit_config_and_binary_rejected) ... ok
+test_analyzer_reports_splash_without_guessing (test_boot_continuity.BootTests.test_analyzer_reports_splash_without_guessing) ... ok
+test_audit_rejects_corrupted_kernel (test_boot_continuity.BootTests.test_audit_rejects_corrupted_kernel) ... ok
+test_boot_attempts_are_bounded_and_debug_keeps_console (test_boot_continuity.BootTests.test_boot_attempts_are_bounded_and_debug_keeps_console) ... ok
+test_build_keeps_gates_and_reads_back_helper (test_boot_continuity.BootTests.test_build_keeps_gates_and_reads_back_helper) ... ok
+test_handoff_conditions (test_boot_continuity.BootTests.test_handoff_conditions) ... ok
+test_helper_reports_real_status (test_boot_continuity.BootTests.test_helper_reports_real_status) ... ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_grow_and_shrink_preserves_kernel_and_mirrors (test_image_packaging.ImageTests.test_grow_and_shrink_preserves_kernel_and_mirrors) ... ok
+test_pet_reject_traversal_and_duplicates (test_image_packaging.ImageTests.test_pet_reject_traversal_and_duplicates) ... ok
+test_reject_bad_mirror (test_image_packaging.ImageTests.test_reject_bad_mirror) ... ok
+test_reject_wrong_partition (test_image_packaging.ImageTests.test_reject_wrong_partition) ... ok
+test_release_requires_fs_checks_and_full_image (test_image_packaging.ImageTests.test_release_requires_fs_checks_and_full_image) ... ok
+test_dependency_audit (test_target_build.TargetBuildTests.test_dependency_audit) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "candidate_config_paths": [
+    "board/opendingux/configs/gcw0_defconfig"
+  ],
+  "kernel_references": [
+    {
+      "path": "board/opendingux/configs/gcw0_defconfig",
+      "line": 1,
+      "text": "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION=\"example\""
+    }
+  ],
+  "status": "review-required",
+  "note": "References are evidence, not an automatically verified Linux commit/config. No kernel installation."
+}
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+ABI PASS test: 2 target libraries/loader
+ok
+test_missing_dependency_rejected (test_target_build.TargetBuildTests.test_missing_dependency_rejected) ... ok
+test_symlink_loop_rejected (test_target_build.TargetBuildTests.test_symlink_loop_rejected) ... ok
+test_target_absolute_symlink (test_target_build.TargetBuildTests.test_target_absolute_symlink) ... ok
+test_wrong_architecture_rejected (test_target_build.TargetBuildTests.test_wrong_architecture_rejected) ... ok
+test_patch_preserves_stock_usb (test_usb_audit.USBInventoryTests.test_patch_preserves_stock_usb) ... ok
+test_usb_inventory_and_generic_init_reference (test_usb_audit.USBInventoryTests.test_usb_inventory_and_generic_init_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.227s
+
+OK
+  test -> libfoo.so
+Patched exact upstream files; kernel and hardware binaries unchanged.

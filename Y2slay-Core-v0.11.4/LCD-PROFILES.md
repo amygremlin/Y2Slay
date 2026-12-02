@@ -1,0 +1,12 @@
+# Game Boy LCD profiles (experimental)
+
+GB and GBC use Gambatte-DMS release 20231203, not OpenGL. Upstream source:
+https://github.com/bardeci/gambatte-dms/tree/20231203
+Release: https://github.com/bardeci/gambatte-dms/releases/tag/20231203
+The upstream project is GPL-2.0; review distribution obligations before sharing binaries.
+
+For a new Gambatte configuration only, Y2slay seeds the built-in Default green DMG palette, Default GBC color correction, and interframe blending (Ghosting ALL). On a system exposing the OpenDingux IPU node it tries Aspect DMG-2x, which draws dot-matrix effects before scaling. Otherwise it uses Aspect 1.66x Fast on the 320x240 surface, without a separate grid. No new GLSL or GPU shaders. Existing default and per-game emulator settings take precedence. Dual-mode ROMs use Gambatte's default preference for color; choose System > Priority DMG in the emulator if desired. No BIOS provided or needed for normal boot.
+
+The LCD profiles are approximations, not measured calibrations. The low-resolution RG280V cannot faithfully resolve all subpixels. A visible, evenly spaced grid is not guaranteed after downscaling. If the IPU mode is invisible/slow, select Aspect 1.66x Fast (or Smooth) in the emulator's Settings > Scaler. To recover from an invisible new grid default, exit the emulator and put an empty GB-LCD-SAFE.txt in Y2slay via MTP, then launch the game again. This replaces only the unchanged Y2slay-generated grid default; custom/per-game settings are left alone. Nonzero runner exit after first grid seeding also sets the safe default, without retrying automatically.
+
+For a clean look: in Gambatte Settings choose No palette for grayscale GB, No filter for GBC, Ghosting OFF, and Aspect 1.66x Fast, then Save as default or per-game. For the LCD look: Default Mono Palette, Default Color Filter, Ghosting ALL, Aspect DMG-2x if offered and visible. These exact choices are in the pinned upstream source (gambatte_sdl/menu.cpp, libmenu.cpp, src/sdlblitter.cpp). GBA still uses ReGBA; this update adds no new GBA filter. Its bundled manual documents Color Correction and Interframe Blending; both can be enabled in ReGBA settings for a GBA LCD-like appearance. Prefer Aspect scaling over Full, or None for 240x160 native output. Automatic save/load remains OFF in the seeded config: upstream has slot-0 autosave support but no verified system shutdown acknowledgment. Existing user settings untouched.

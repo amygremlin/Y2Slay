@@ -1,0 +1,11 @@
+# v0.11.4j — MIPS probe investigation
+
+GitHub v0.11.4i report: Gambatte, ReGBA and ABI passed. The target smoke executable compiled and its recursive stock-library ABI audit passed (16 libraries/loader). QEMU terminated with target SIGILL before a success message. The log does not identify the instruction or whether execution had reached main. This is not yet proof of a CPU-model mismatch or of a device runtime failure.
+
+This build-only revision explicitly selects QEMU's 74Kf generic MIPS32r2 model instead of the QEMU 6.2 default 24Kf. It is a hypothesis, not exact JZ4770 hardware emulation. The optional FFmpeg check uses the same model. A separate minimal dynamically linked libc probe runs first, and the full probe prints flushed stage markers. Both are audited and must pass with eager binding. A failed run repeats with instruction/syscall tracing under a timeout, retaining the last 160 lines and the original nonzero exit status; a successful diagnostic rerun cannot pass the gate. QEMU version, supported CPU list and ELF attributes are recorded. No target code, emulator flags, launcher, saves, pet package, USB behavior, or boot policy changed.
+
+Eight focused host tests passed (five existing ABI and three new mocked orchestration tests). Bash syntax and YAML parse passed. No target SDK/QEMU runtime locally available; the actual fix must be tested on GitHub. The full suite has not been rerun in this revision; v0.11.4i build reached the native compilation steps. No rootfs should be installed before the successful target report and checksum review.
+
+Upload `Y2slay-Core-v0.11.4j.zip` to the existing GitHub repository and replace `.github/workflows/core.yml` with `Y2slay-core-build-v0.11.4j.yml`. Retain `Y2slay-Pet-RC1.5-install.zip`. Commit/push and run **Y2slay Core v0.11.4j target build**. Send the resulting build-report ZIP, even on failure. The inner archive folder stays `Y2slay-Core-v0.11.4`.
+
+The USB inventory also confirms the stock USB script defaults to MTP when no mode is saved, uses FunctionFS and uMTPrd and persists the mode in `/usr/local/etc/usb.conf`. The inventory is offline evidence, not a successful transfer. USB switching and SSH listener changes are intentionally deferred while debugging the native gate.

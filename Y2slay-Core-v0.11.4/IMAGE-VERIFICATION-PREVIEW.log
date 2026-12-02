@@ -1,0 +1,15 @@
+Verified 6141 files in 129 directories
+{
+  "image": "Y2slay-RG280V-v0.12.0-preview.img.gz",
+  "image_sha256": "5c151af00a63db3630a366506b98cc0f8888d4c3edd5c2e88bd873657cffeddc",
+  "rootfs_sha256": "9fbebd538e363a0342af36ba5945c526ff0eaec02883cb6ce58cd59bf502ab11",
+  "raw_bytes": 3355443200,
+  "boot_chain": "pinned inventory matched",
+  "pet": "RC1.5 staged file contents and ownership verified",
+  "filesystem_checks": {
+    "e2fsck": "unavailable (preview only)",
+    "fsck.fat": "unavailable (preview only)"
+  },
+  "status": "preview verified (not release)",
+  "physical_boot": "not tested"
+}

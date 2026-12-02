@@ -1,0 +1,22 @@
+test_grow_and_shrink_preserves_kernel_and_mirrors (test_image_packaging.ImageTests.test_grow_and_shrink_preserves_kernel_and_mirrors) ... ok
+test_pet_reject_traversal_and_duplicates (test_image_packaging.ImageTests.test_pet_reject_traversal_and_duplicates) ... ok
+test_reject_bad_mirror (test_image_packaging.ImageTests.test_reject_bad_mirror) ... ok
+test_reject_wrong_partition (test_image_packaging.ImageTests.test_reject_wrong_partition) ... ok
+test_release_requires_fs_checks_and_full_image (test_image_packaging.ImageTests.test_release_requires_fs_checks_and_full_image) ... ok
+test_real_host_aac_and_alac_pcm_and_failure (test_m4b_build.M4BBuildTests.test_real_host_aac_and_alac_pcm_and_failure) ... ok
+test_required_for_rootfs (test_m4b_build.M4BBuildTests.test_required_for_rootfs) ... ok
+test_upstream_compatibility_flag_and_failure_log (test_m4b_build.M4BBuildTests.test_upstream_compatibility_flag_and_failure_log) ... ok
+test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe) ... ok
+test_cpu_help_exit_one_is_not_runtime_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_one_is_not_runtime_failure) ... ok
+test_cpu_help_exit_zero_also_works (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_zero_also_works) ... ok
+test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds) ... ok
+test_generic_only_qemu_rejected_before_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_generic_only_qemu_rejected_before_probe) ... ok
+test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu) ... ok
+test_stock_control_never_masks_baseline_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_stock_control_never_masks_baseline_failure) ... ok
+test_unexpected_cpu_help_error_blocks_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_unexpected_cpu_help_error_blocks_probe) ... ok
+test_workflow_uses_new_runner_and_same_cpu_for_m4b (test_target_smoke_runner.TargetSmokeRunnerTests.test_workflow_uses_new_runner_and_same_cpu_for_m4b) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 5.299s
+
+OK

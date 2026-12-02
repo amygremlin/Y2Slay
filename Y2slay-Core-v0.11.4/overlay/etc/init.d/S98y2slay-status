@@ -1,0 +1,23 @@
+#!/bin/sh
+PID=/var/run/y2slay-status.pid
+case "$1" in
+ start)
+    # Explicit one-shot RTC initialization only; no extra process during normal boot.
+    if [ -f /media/data/local/home/Y2slay/SET-RTC-ONCE.txt ] && [ ! -L /media/data/local/home/Y2slay/SET-RTC-ONCE.txt ] && [ ! -e /media/data/local/home/.y2slay-recovery ] && [ ! -e /media/data/local/home/Y2slay/RECOVERY.txt ]; then
+        /usr/bin/python3 -I /usr/share/y2slay/rtc_setup.py || true
+    fi
+    # Supervised awake alarm only, not on normal startup.
+    if [ -f /media/data/local/home/Y2slay/TEST-RTC-ALARM-ONCE.txt ] && [ ! -L /media/data/local/home/Y2slay/TEST-RTC-ALARM-ONCE.txt ] && [ ! -e /var/run/y2slay-rtc-setup.json ]; then
+        /usr/bin/python3 -I /usr/share/y2slay/rtc_alarm.py || true
+    fi
+    mkdir -p /run/y2slay
+    chown od:users /run/y2slay
+    chmod 0755 /run/y2slay
+    /sbin/start-stop-daemon -S -b -m -p "$PID" -c od:users -x /usr/sbin/y2slay-status
+    ;;
+ stop)
+    /sbin/start-stop-daemon -K -q -p "$PID" || true
+    rm -f "$PID"
+    ;;
+ *) exit 0;;
+esac

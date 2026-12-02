@@ -1,0 +1,15 @@
+test_dependency_audit (test_target_build.TargetBuildTests.test_dependency_audit) ... ABI PASS test: 2 target libraries/loader
+ok
+test_missing_dependency_rejected (test_target_build.TargetBuildTests.test_missing_dependency_rejected) ... ok
+test_symlink_loop_rejected (test_target_build.TargetBuildTests.test_symlink_loop_rejected) ... ok
+test_target_absolute_symlink (test_target_build.TargetBuildTests.test_target_absolute_symlink) ... ok
+test_wrong_architecture_rejected (test_target_build.TargetBuildTests.test_wrong_architecture_rejected) ... ok
+test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe) ... ok
+test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds) ... ok
+test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.064s
+
+OK
+  test -> libfoo.so

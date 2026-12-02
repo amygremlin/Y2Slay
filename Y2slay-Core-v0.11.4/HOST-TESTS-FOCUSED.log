@@ -1,0 +1,169 @@
+test_brightness_never_zero_and_missing_device_safe (test_collection_polish.CollectionPolishTests.test_brightness_never_zero_and_missing_device_safe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20903.51 102182.09
+SDL1 KEY up
+SDL1 KEY left
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20903.68 102182.77
+SDL1 KEY up
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_failed_save_keeps_old_preferences (test_collection_polish.CollectionPolishTests.test_failed_save_keeps_old_preferences) ... ok
+test_favourite_and_move_via_ui_launch_original_rom (test_collection_polish.CollectionPolishTests.test_favourite_and_move_via_ui_launch_original_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20903.93 102183.75
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_order_title_favourites_roundtrip_and_stable_art (test_collection_polish.CollectionPolishTests.test_order_title_favourites_roundtrip_and_stable_art) ... ok
+test_quick_settings_media_and_timer_no_toggle (test_collection_polish.CollectionPolishTests.test_quick_settings_media_and_timer_no_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20904.21 102184.89
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_rename_ui_and_original_launch (test_collection_polish.CollectionPolishTests.test_rename_ui_and_original_launch) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20904.44 102185.81
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY left
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_pocket_cases (test_shell.ShellTests.test_pocket_cases) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20904.80 102187.17
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 20904870
+SDL1 POCKET_LOCKED
+SDL1 KEY right
+SDL1 KEY start
+SDL1 KEY r
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20905.23 102188.86
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 20905260
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20905.44 102189.67
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_m4b_chapter_timer_boundary (test_listening_polish.ListeningPolishTests.test_m4b_chapter_timer_boundary) ... WORKER READY
+WORKER TRACK Audiobooks/Book.m4b
+WORKER COVER Audiobooks/Book.m4b 9477A8 bytes=0
+WORKER CHAPTER_TIMER_PAUSED
+ok
+test_m4b_pitch_preserved_across_seek (test_listening_polish.ListeningPolishTests.test_m4b_pitch_preserved_across_seek) ... ok
+test_mp3_chapter_timer_stops_at_next_chapter (test_listening_polish.ListeningPolishTests.test_mp3_chapter_timer_stops_at_next_chapter) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER CHAPTER_TIMER_PAUSED
+WORKER TRACK Audiobooks/Book A/02.mp3
+WORKER COVER Audiobooks/Book A/02.mp3 9477A8 bytes=0
+ok
+test_player_speed_timer_ui (test_listening_polish.ListeningPolishTests.test_player_speed_timer_ui) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=20905.80 102190.97
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY y
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_restore_speed_paused (test_listening_polish.ListeningPolishTests.test_restore_speed_paused) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+ok
+test_speed_book_only_and_saved (test_listening_polish.ListeningPolishTests.test_speed_book_only_and_saved) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+ok
+test_timer_cancel_on_switch_and_wall_timer (test_listening_polish.ListeningPolishTests.test_timer_cancel_on_switch_and_wall_timer) ... WORKER READY
+WORKER TRACK Audiobooks/Book A/01.mp3
+WORKER COVER Audiobooks/Book A/01.mp3 9477A8 bytes=0
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+WORKER SLEEP_TIMER_PAUSED
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.641s
+
+OK

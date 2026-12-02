@@ -1,0 +1,49 @@
+test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe) ... FAIL
+test_cpu_help_exit_one_is_not_runtime_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_one_is_not_runtime_failure) ... FAIL
+test_cpu_help_exit_zero_also_works (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_zero_also_works) ... ok
+test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds) ... FAIL
+test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu) ... FAIL
+test_unexpected_cpu_help_error_blocks_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_unexpected_cpu_help_error_blocks_probe) ... ok
+
+======================================================================
+FAIL: test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2k.1NEXTI/Y2slay-Core-v0.11.4/tests/test_target_smoke_runner.py", line 65, in test_baseline_failure_blocks_full_probe
+    self.assertEqual(p.returncode,132)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 132
+
+======================================================================
+FAIL: test_cpu_help_exit_one_is_not_runtime_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_one_is_not_runtime_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2k.1NEXTI/Y2slay-Core-v0.11.4/tests/test_target_smoke_runner.py", line 47, in test_cpu_help_exit_one_is_not_runtime_failure
+    self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : MIPS '24Kf'
+MIPS '74Kf'
+
+
+======================================================================
+FAIL: test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2k.1NEXTI/Y2slay-Core-v0.11.4/tests/test_target_smoke_runner.py", line 71, in test_full_failure_remains_failure_even_if_trace_succeeds
+    self.assertEqual(p.returncode,132)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 132
+
+======================================================================
+FAIL: test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2k.1NEXTI/Y2slay-Core-v0.11.4/tests/test_target_smoke_runner.py", line 38, in test_pass_requires_both_probes_with_explicit_cpu
+    self.assertEqual(p.returncode,0,p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.081s
+
+FAILED (failures=4)

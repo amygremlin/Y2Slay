@@ -1,0 +1,142 @@
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=993.62 4801.45
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+FAIL
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+test_comfort_exit_restore_and_actual_dim (test_comfort.ComfortTests.test_comfort_exit_restore_and_actual_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=993.79 4802.15
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=993.92 4802.65
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_comfort_restores_on_toggle (test_comfort.ComfortTests.test_comfort_restores_on_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=994.07 4803.26
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_missing_brightness_and_preexisting_dim (test_comfort.ComfortTests.test_missing_brightness_and_preexisting_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=994.22 4803.87
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=994.35 4804.37
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_sounds_toggle_persists (test_comfort.ComfortTests.test_sounds_toggle_persists) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=994.50 4804.98
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY b
+SDL1 TRANSITION settings -> home
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=994.63 4805.50
+SDL1 KEY right
+SDL1 KEY left
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_synth_cached_and_independent (test_comfort.SoundWorkerTests.test_synth_cached_and_independent) ... WORKER READY
+ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_start_and_no_shell_reseed (test_benchmark.BenchmarkTests.test_no_normal_start_and_no_shell_reseed) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+test_patch_preserves_stock_usb (test_usb_audit.USBInventoryTests.test_patch_preserves_stock_usb) ... ok
+test_usb_inventory_and_generic_init_reference (test_usb_audit.USBInventoryTests.test_usb_inventory_and_generic_init_reference) ... ok
+
+======================================================================
+FAIL: test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/y2dev/Y2slay-Core-v0.11.4/tests/test_developer_link.py", line 71, in test_ui_explicit_start_and_close
+    t.lua('local scenario="unavailable";local events='+events+'\n'+h)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/y2dev/Y2slay-Core-v0.11.4/tests/test_library.py", line 22, in lua
+    p=self.d/'test.lua';p.write_text(src);run_lua(p)
+                                          ~~~~~~~^^^
+  File "/tmp/y2dev/Y2slay-Core-v0.11.4/tests/test_shell.py", line 43, in run_lua
+    if result: raise AssertionError(l.lua_tolstring(state,-1,None))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'/tmp/tmp9a1k11u0/test.lua:30: assertion failed!'
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.327s
+
+FAILED (failures=1)
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.

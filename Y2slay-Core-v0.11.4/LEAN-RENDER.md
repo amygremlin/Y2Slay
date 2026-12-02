@@ -1,0 +1,13 @@
+# v0.12.4 — Lean Render
+
+Move expensive, immutable anti-aliasing work off the RG280V and into a reproducible host asset bake. No visual redesign, sleep/power policy change, kernel change, or extra service.
+
+- Shared 48px and 62px tile frames plus 54px, 68px and 70px selection brackets are baked from the original Lua geometry. The existing geometric fallback remains for other dimensions. The five known shapes eliminate 146,848 subpixel sample iterations if all five are used in a launcher lifetime. This is a source-derived operation count, not a measured speedup.
+- The embedded artwork decoder uses a bounded lookup table instead of a Lua function callback and numeric conversion for every byte. A wallpaper is 352x272 RGB (287,232 bytes). Case variants and zero bytes are tested. Surface allocation and display-format handling remain as before.
+- Generator: `python3 scripts/bake-launcher-atlas.py` after geometry edits; `--check` verifies deterministic output against the original source. Included in regression tests. The regenerated atlas adds about 150 KB of hex text to the launcher source before compression.
+- Raw and rootfs-patched prior launcher hashes are recognized by the session migrator; the launcher code version becomes 0.12.4. The immutable built-in launcher remains the seed. User custom launch scripts are not force-replaced. Back up any manually modified generated Lua modules before upgrading.
+- Five actual mock-SDL rendered screens (Home, music, album, player, clock) compare pixel-for-pixel with the previous release's stored previews. The mock cannot establish actual LCD quality or speed. 63 focused tests passed. Full local suite did not finish within the execution limit; see partial log. Kernel baseline is still pending actual CI evidence. The workflow preserves the native/M4B gates and uses the known-good stock kernel for the normal image. EasyRPG is not newly fixed.
+- No change to audio engine, emulator code, Pokémon simulation, USB backend, save policies or recovery. No new performance claims until hardware measurements. Follow BENCHMARK.md for measured first-flip, boot and power comparisons.
+
+## Build
+Replace the source ZIP and `.github/workflows/core.yml` in your repository. Retain the existing experimental base ZIP and RC1.5 install ZIP. Use the kernel-audit-only/baseline options from v0.12.3 when seeking kernel evidence; use normal workflow defaults to produce the new full image. Do not flash without reviewing the reports; backing up media and saves is required for full-image flashing. Existing compatible installations can use the rootfs pair instead of erasing the card. This source release contains no newly compiled disk image.

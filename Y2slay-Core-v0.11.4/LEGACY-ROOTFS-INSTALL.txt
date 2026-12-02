@@ -1,0 +1,74 @@
+LATEST v0.12.5: normal CI also creates a complete flashable image; see STANDALONE-IMAGE.md and QUIET-WORKER.md. The instructions below apply to a compatible ROOTFS-PAIR update only. Do not flash a complete image over existing saves/media without backup.
+
+Y2slay Core 0.11.4 — EXPERIMENTAL SYSTEM-PARTITION UPDATE
+For the RG280V only, and the Y2slay v0.2 image based on OpenDingux 2022-09-22.
+Do not install on other firmware or other handhelds. This is not a flashable image.
+
+Before installing: send the GitHub artifact back for inspection. The kernel and
+bootloader are unchanged. Copy important media, settings and saves to your Mac
+via OpenMTP while the current OS still works. Shut the handheld down normally.
+Remove TF1 and insert it into the Mac. Do NOT initialize the Linux partition.
+
+Locate the small FAT boot partition that contains these three files:
+  uzImage.bin, mininit-syspart, rootfs.squashfs
+If you cannot see that exact partition, stop; never format a drive to make it appear.
+Back up the original rootfs.squashfs and rootfs.squashfs.sha1 to a folder on your Mac.
+The original rootfs SHA-256 must be:
+  4ace023b9ea566e025e926e5a1106bcb60d38f8c1251acea84e9d5d16eee2173
+Original SHA-1: 06310b8568b36fff13784add393f18021b613269
+If any original digest differs, do not install blindly. If you already installed Core 0.7, 0.8, 0.9, 0.9.1 or 0.9.2, keep a backup of that pair too and send its checksums for review, or use the verified original v0.2 backup pair before replacing it. Confirm the new artifact's digest
+against SHA256SUMS (shasum -a 256 rootfs.squashfs) and the bare SHA-1 file.
+
+Copy ONLY the new rootfs.squashfs and rootfs.squashfs.sha1 into that FAT partition,
+replacing the two old files. They are a matched pair. Do not replace other files.
+Wait for copying to complete, eject the card properly, and boot the handheld.
+No Etcher, repartitioning, or second SD card. The ext4 data partition is untouched.
+
+Expected: Y2slay loading screen during Linux startup, direct launch of the Y2slay library shell,
+Select is ignored in the launcher; Home returns to Home in ordinary menus. RECOVERY.txt enables deliberate stock recovery. Normal shutdown shows a new screen. The very first
+bootloader/kernel logo may remain. Artwork rendering and boot timing require testing.
+The first session seeds Y2slay/launch.sh if missing. Future shell updates replace
+that file (not the old diagnostic script). Music and roms stay in their existing folders.
+See PEARL-RECOVERY.md. From Settings press X for branded recovery. To force
+branded recovery on future boots, create SAFE-MODE.txt in Y2slay via MTP.
+RECOVERY.txt still forces the original emergency stock menu.
+If boot fails, power off normally if possible and restore BOTH original files from
+Mac backup onto the FAT partition. If the whole SD fails, use your original image.
+
+Reports to send: Y2slay-boot-report.txt and Y2slay-diagnostic.txt in Home via MTP.
+The latter records FIRST_FLIP uptime. Keep the original files until Core is stable.
+
+Pocket test (after the normal boot and recovery checks): Start music, press X on
+Home/Now Playing or choose Settings > Pocket mode, then A. Confirm screen darkens
+and audio continues. Press normal navigation buttons (should have no effect),
+then hold START for 1.2 seconds. SELECT/HOME are ignored while locked; hold START for 1.2 seconds to unlock (R2 for valid Home-origin Watch care).
+If the screen remains dark, wait at least 10 seconds after exiting to allow the
+lease to expire. If necessary use stock recovery and restore the previous rootfs
+pair; do not remove the SD while the device is running. No actual suspend or
+automatic shutdown is performed. Send the diagnostic and boot report.
+
+Game test (after normal boot, pocket and recovery tests): use OpenMTP to copy a
+known-good uncompressed .gba game into Y2slay/roms/GBA. In Games select it and
+press A. The shell and music worker exit before ReGBA starts. Test normal game
+controls, save in-game, use ReGBA's menu to exit cleanly (bundled manual lists
+Start+Select as the default GCW0 menu combination; mapping may differ). Verify
+Y2slay returns and Last Played opens the selected game. Verify the in-game save
+loads normally. Do not test poweroff or assume automatic state saving. Report
+Y2slay-diagnostic.txt and Y2slay/game-result.txt. Keep stock recovery available.
+
+GB/GBC test: Copy .gb to Y2slay/roms/GB and .gbc to Y2slay/roms/GBC.
+Use Games, Y to select a system, D-pad to navigate the grid, A to open a game. Test visible output,
+colors, menu, audio, in-game save and normal exit. See LCD-PROFILES.md for settings
+and recovery if the grid mode is not visible. Do not test automatic poweroff.
+
+Library test: copy icons and a tagged MP3 collection through OpenMTP. Use Y to
+change categories, X to change grid density and D-pad to scroll. A opens the
+selected album or launches the selected game. In an album, X toggles the favourite
+for the selected song. Confirm artwork, audio, scrolling and emergency exit.
+
+Native resume pilot (after build and target validation): see README.md and NATIVE-RESUME.md.
+Use disposable saves and ENABLE-RESUME-PILOT.txt to opt in. Select+X pauses/wakes;
+after timeout and verified save the launcher returns. Shut down manually, then test boot resume.
+Remove the marker to disable. Never assume physical Power handling or automatic shutdown is supported.
+
+RPG projects: see EASYRPG.md. Optional engine audit failure leaves Game Boy support intact.

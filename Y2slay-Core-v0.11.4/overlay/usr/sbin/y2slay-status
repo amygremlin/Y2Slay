@@ -1,0 +1,35 @@
+#!/bin/sh
+# User-level read-only telemetry; one authoritative service independent of UI.
+# No screen control, root commands, power events or pet state changes yet.
+D=/run/y2slay
+umask 022
+while :; do
+    read -r uptime ignored < /proc/uptime
+    now=$(date +%s 2>/dev/null)
+    case "$now" in ''|*[!0-9]*) now=0;; esac
+    valid=0; [ "$now" -ge 1704067200 ] && valid=1
+    battery=unknown; charging=unknown; voltage=unknown
+    for d in /sys/class/power_supply/*; do
+        [ -r "$d/type" ] || continue
+        IFS= read -r kind < "$d/type" || continue
+        [ "$kind" = Battery ] || continue
+        if [ -r "$d/capacity" ]; then
+            v=; IFS= read -r v < "$d/capacity"; case "$v" in ''|*[!0-9]*) :;; *) [ "$v" -le 100 ] && battery=$v;; esac
+        fi
+        if [ -r "$d/voltage_now" ]; then
+            IFS= read -r v < "$d/voltage_now" || v=; case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && voltage=$v;; esac
+        fi
+        if [ -r "$d/status" ]; then IFS= read -r charging < "$d/status" || charging=unknown; fi
+        break
+    done
+    # Some stock jz-battery reports expose only voltage, not type/capacity.
+    if [ "$voltage" = unknown ] && [ -r /sys/class/power_supply/jz-battery/voltage_now ]; then
+        IFS= read -r v < /sys/class/power_supply/jz-battery/voltage_now || v=
+        case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && voltage=$v;; esac
+    fi
+    brightness=unknown; if [ -r /sys/class/backlight/backlight/brightness ]; then IFS= read -r brightness < /sys/class/backlight/backlight/brightness || brightness=unknown; fi
+    {
+        printf 'schema=1\nuptime=%s\nclock_epoch=%s\nclock_plausible=%s\nbattery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\nbrightness=%s\n' "$uptime" "$now" "$valid" "$battery" "$charging" "$voltage" "$brightness"
+    } > "$D/status.tmp" && mv "$D/status.tmp" "$D/status"
+    sleep 15
+ done

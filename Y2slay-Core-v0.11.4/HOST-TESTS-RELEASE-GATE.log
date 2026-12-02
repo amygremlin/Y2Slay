@@ -1,0 +1,441 @@
+test_boot_inventory_and_root_readback (test_release_gate.ReleaseGateTests.test_boot_inventory_and_root_readback) ... ok
+test_bounded_unpack (test_release_gate.ReleaseGateTests.test_bounded_unpack) ... ok
+test_ci_verifies_before_publish (test_release_gate.ReleaseGateTests.test_ci_verifies_before_publish) ... ok
+test_corrupted_compressed_bytes (test_release_gate.ReleaseGateTests.test_corrupted_compressed_bytes) ... ok
+test_external_pet_hash (test_release_gate.ReleaseGateTests.test_external_pet_hash) ... ok
+test_manifest_mismatch (test_release_gate.ReleaseGateTests.test_manifest_mismatch) ... ok
+test_preview_gate (test_release_gate.ReleaseGateTests.test_preview_gate) ... ok
+test_valid_manifest (test_release_gate.ReleaseGateTests.test_valid_manifest) ... ok
+test_grow_and_shrink_preserves_kernel_and_mirrors (test_image_packaging.ImageTests.test_grow_and_shrink_preserves_kernel_and_mirrors) ... ok
+test_pet_reject_traversal_and_duplicates (test_image_packaging.ImageTests.test_pet_reject_traversal_and_duplicates) ... ok
+test_reject_bad_mirror (test_image_packaging.ImageTests.test_reject_bad_mirror) ... ok
+test_reject_wrong_partition (test_image_packaging.ImageTests.test_reject_wrong_partition) ... ok
+test_release_requires_fs_checks_and_full_image (test_image_packaging.ImageTests.test_release_requires_fs_checks_and_full_image) ... ok
+test_art_geometry_and_no_fake_runtime_progress (test_kernel_milestone.KernelMilestoneTests.test_art_geometry_and_no_fake_runtime_progress) ... ok
+test_config_parsing (test_kernel_milestone.KernelMilestoneTests.test_config_parsing) ... ok
+test_logo_only_diff (test_kernel_milestone.KernelMilestoneTests.test_logo_only_diff) ... ok
+test_normal_image_never_uses_candidate (test_kernel_milestone.KernelMilestoneTests.test_normal_image_never_uses_candidate) ... ok
+test_pinned_source_inventory_and_dirty_refusal (test_kernel_milestone.KernelMilestoneTests.test_pinned_source_inventory_and_dirty_refusal) ... ok
+test_wrong_commit_config_and_binary_rejected (test_kernel_milestone.KernelMilestoneTests.test_wrong_commit_config_and_binary_rejected) ... ok
+test_baseline_only_after_source_and_config_match (test_kernel_release_config.ReleaseConfigTests.test_baseline_only_after_source_and_config_match) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "candidate_config_paths": [
+    "board/opendingux/configs/gcw0_defconfig"
+  ],
+  "kernel_references": [
+    {
+      "path": "board/opendingux/configs/gcw0_defconfig",
+      "line": 1,
+      "text": "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION=\"example\""
+    }
+  ],
+  "status": "review-required",
+  "note": "References are evidence, not an automatically verified Linux commit/config. No kernel installation."
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline started; NOT FLASHABLE"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline compiled; NOT FLASHABLE; kernel/module/DTB comparison pending",
+  "baseline_linux_config_sha256": "7a64bacb32d0312c0d6adb630a368b0cd696463badcc0b73e90153683ad45d65",
+  "kernelrelease": "5.17.0-opendingux",
+  "baseline_products": [
+    {
+      "name": "build/linux-test/uzImage.bin",
+      "sha256": "090ace8661f390f9878170bb963c20f460ab68eeb95d7cbad8d4e0896c72753b",
+      "bytes": 11
+    }
+  ]
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "aa46f16b440022aff0277d0baa69130efcf7fe1c46ab299217bc5d678de1d9a0",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "reconstructed_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "moving-branch",
+    "immutable_supported": false
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"moving-branch\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_compare_kernel_fields (test_kernel_release_config.ReleaseConfigTests.test_compare_kernel_fields) ... ok
+test_config_and_pin (test_kernel_release_config.ReleaseConfigTests.test_config_and_pin) ... ok
+test_release_recipe_and_fail_closed (test_kernel_release_config.ReleaseConfigTests.test_release_recipe_and_fail_closed) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "bdfddecdea3798c0f824f754307260b4e6e4eda2a9a43fe3c0ce3ee7bf67d025",
+  "kernel_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "all_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_verified_archive_and_ambiguity (test_kernel_release_config.ReleaseConfigTests.test_verified_archive_and_ambiguity) ... ok
+test_workflow_preserves_release_gates (test_kernel_release_config.ReleaseConfigTests.test_workflow_preserves_release_gates) ... ok
+test_all_categories_and_back_stack (test_system_settings.SystemSettingsTests.test_all_categories_and_back_stack) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20917.77 102875.21
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY b
+SDL1 TRANSITION settings -> home
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> last
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_category_idle_does_not_redraw_forever (test_system_settings.SystemSettingsTests.test_category_idle_does_not_redraw_forever) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20917.87 102875.62
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_display_adjustment_uses_validated_backlight (test_system_settings.SystemSettingsTests.test_display_adjustment_uses_validated_backlight) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20917.95 102875.93
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY a
+SDL1 KEY left
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_flashable_workflow_retained (test_system_settings.SystemSettingsTests.test_flashable_workflow_retained) ... ok
+test_read_only_battery_and_storage (test_system_settings.SystemSettingsTests.test_read_only_battery_and_storage) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.06 102876.36
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_recovery_from_maintenance (test_system_settings.SystemSettingsTests.test_recovery_from_maintenance) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.14 102876.69
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY left
+SDL1 KEY a
+SDL1 KEY a
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 45
+ok
+test_sound_volume_and_timer (test_system_settings.SystemSettingsTests.test_sound_volume_and_timer) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.22 102876.99
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY right
+SDL1 KEY up
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_capacity_invalid_and_zero_free (test_capacity_battery.CapacityBatteryTests.test_capacity_invalid_and_zero_free) ... ok
+test_capacity_uses_unprivileged_available_blocks (test_capacity_battery.CapacityBatteryTests.test_capacity_uses_unprivileged_available_blocks) ... ok
+test_no_background_storage_probe (test_capacity_battery.CapacityBatteryTests.test_no_background_storage_probe) ... ok
+test_report_collector_preserves_unknowns_and_deduplicates (test_capacity_battery.CapacityBatteryTests.test_report_collector_preserves_unknowns_and_deduplicates) ... ok
+test_voltage_only_hardware_does_not_invent_capacity (test_capacity_battery.CapacityBatteryTests.test_voltage_only_hardware_does_not_invent_capacity) ... ok
+test_storage_success_and_failure (test_capacity_battery.StorageUI.test_storage_success_and_failure) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.30 102877.31
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.37 102877.61
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.45 102877.93
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.54 102878.26
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_home_x_still_pocket (test_recovery.RecoveryLauncherTests.test_home_x_still_pocket) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.62 102878.59
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY b
+SDL1 TRANSITION pocket -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_settings_x_enters_recovery_only (test_recovery.RecoveryLauncherTests.test_settings_x_enters_recovery_only) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=20918.69 102878.87
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY x
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 45
+ok
+test_art_has_exact_dimensions (test_recovery.RecoveryTests.test_art_has_exact_dimensions) ... ok
+test_export_is_allowlisted_and_bounded (test_recovery.RecoveryTests.test_export_is_allowlisted_and_bounded) ... ok
+test_failed_backup_does_not_change_launcher (test_recovery.RecoveryTests.test_failed_backup_does_not_change_launcher) ... ok
+test_failed_renderer_closes_on_exception (test_recovery.RecoveryTests.test_failed_renderer_closes_on_exception) ... ok
+test_key_repeat_cannot_confirm (test_recovery.RecoveryTests.test_key_repeat_cannot_confirm) ... ok
+test_menu_explicit_actions (test_recovery.RecoveryTests.test_menu_explicit_actions) ... ok
+test_packed_session_routes_after_cleanup (test_recovery.RecoveryTests.test_packed_session_routes_after_cleanup) ... ok
+test_repair_preserves_data_and_backups (test_recovery.RecoveryTests.test_repair_preserves_data_and_backups) ... ok
+test_repair_refuses_link_directory_and_fifo (test_recovery.RecoveryTests.test_repair_refuses_link_directory_and_fifo) ... ok
+test_usb_only_instructions (test_recovery.RecoveryTests.test_usb_only_instructions) ... ok
+test_wrapper_routes_fixed_codes (test_recovery.RecoveryTests.test_wrapper_routes_fixed_codes) ... ok
+test_foreground_only_cadence (test_rc15.NativeClipTests.test_foreground_only_cadence) ... ok
+test_select_event_mapping (test_rc15.NativeClipTests.test_select_event_mapping) ... ok
+test_signed_viewport (test_rc15.NativeClipTests.test_signed_viewport) ... ok
+test_lighting_and_clock_confirmation (test_rc15.RC15Tests.test_lighting_and_clock_confirmation) ... ok
+test_six_biomes_scroll_and_no_save_mutation (test_rc15.RC15Tests.test_six_biomes_scroll_and_no_save_mutation) ... ok
+test_corrupt_and_extended_atoms (test_m4b.M4BTests.test_corrupt_and_extended_atoms) ... ok
+test_library_separate_m4b_books (test_m4b.M4BTests.test_library_separate_m4b_books) ... ok
+test_queue_stream_seek_pause_eof (test_m4b.M4BTests.test_queue_stream_seek_pause_eof) ... ok
+test_real_aac_metadata_chapters_and_decode (test_m4b.M4BTests.test_real_aac_metadata_chapters_and_decode) ... ok
+test_real_host_aac_and_alac_pcm_and_failure (test_m4b_build.M4BBuildTests.test_real_host_aac_and_alac_pcm_and_failure) ... ok
+test_required_for_rootfs (test_m4b_build.M4BBuildTests.test_required_for_rootfs) ... ok
+test_upstream_compatibility_flag_and_failure_log (test_m4b_build.M4BBuildTests.test_upstream_compatibility_flag_and_failure_log) ... ok
+test_baseline_failure_blocks_full_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_baseline_failure_blocks_full_probe) ... ok
+test_cpu_help_exit_one_is_not_runtime_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_one_is_not_runtime_failure) ... ok
+test_cpu_help_exit_zero_also_works (test_target_smoke_runner.TargetSmokeRunnerTests.test_cpu_help_exit_zero_also_works) ... ok
+test_full_failure_remains_failure_even_if_trace_succeeds (test_target_smoke_runner.TargetSmokeRunnerTests.test_full_failure_remains_failure_even_if_trace_succeeds) ... ok
+test_generic_only_qemu_rejected_before_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_generic_only_qemu_rejected_before_probe) ... ok
+test_pass_requires_both_probes_with_explicit_cpu (test_target_smoke_runner.TargetSmokeRunnerTests.test_pass_requires_both_probes_with_explicit_cpu) ... ok
+test_stock_control_never_masks_baseline_failure (test_target_smoke_runner.TargetSmokeRunnerTests.test_stock_control_never_masks_baseline_failure) ... ok
+test_unexpected_cpu_help_error_blocks_probe (test_target_smoke_runner.TargetSmokeRunnerTests.test_unexpected_cpu_help_error_blocks_probe) ... ok
+test_workflow_uses_new_runner_and_same_cpu_for_m4b (test_target_smoke_runner.TargetSmokeRunnerTests.test_workflow_uses_new_runner_and_same_cpu_for_m4b) ... ok
+test_bad_marker_and_link (test_rtc_alarm.AlarmTests.test_bad_marker_and_link) ... ok
+test_cleanup_failure_blocks_pass (test_rtc_alarm.AlarmTests.test_cleanup_failure_blocks_pass) ... ok
+test_early_irq (test_rtc_alarm.AlarmTests.test_early_irq) ... ok
+test_existing_alarm_not_changed (test_rtc_alarm.AlarmTests.test_existing_alarm_not_changed) ... ok
+test_external_alarm_not_cleared (test_rtc_alarm.AlarmTests.test_external_alarm_not_cleared) ... ok
+test_integration_is_opt_in (test_rtc_alarm.AlarmTests.test_integration_is_opt_in) ... ok
+test_interrupted_after_arm (test_rtc_alarm.AlarmTests.test_interrupted_after_arm) ... ok
+test_marker_consumed_and_blockers (test_rtc_alarm.AlarmTests.test_marker_consumed_and_blockers) ... ok
+test_preflight (test_rtc_alarm.AlarmTests.test_preflight) ... ok
+test_stale_event_blocks_arm (test_rtc_alarm.AlarmTests.test_stale_event_blocks_arm) ... ok
+test_success_and_cleanup (test_rtc_alarm.AlarmTests.test_success_and_cleanup) ... ok
+test_timeout_and_non_alarm_event (test_rtc_alarm.AlarmTests.test_timeout_and_non_alarm_event) ... ok
+test_inspect_requires_same_boot_and_empty_alarm (test_rtc_alarm.HostEvidenceTests.test_inspect_requires_same_boot_and_empty_alarm) ... ok
+test_prepare_requires_retention (test_rtc_alarm.HostEvidenceTests.test_prepare_requires_retention) ... ok
+test_inconclusive_or_bad_counters (test_suspend_probe.EvidenceTests.test_inconclusive_or_bad_counters) ... ok
+test_mismatched_board_boot_or_clock (test_suspend_probe.EvidenceTests.test_mismatched_board_boot_or_clock) ... ok
+test_missing_stats_block (test_suspend_probe.EvidenceTests.test_missing_stats_block) ... ok
+test_readiness_is_never_authorization (test_suspend_probe.EvidenceTests.test_readiness_is_never_authorization) ... ok
+test_rejects_implausible_delta_and_overlapping_captures (test_suspend_probe.EvidenceTests.test_rejects_implausible_delta_and_overlapping_captures) ... ok
+test_same_boot_sleep_observed_not_wake_proof (test_suspend_probe.EvidenceTests.test_same_boot_sleep_observed_not_wake_proof) ... ok
+test_unknown_watchdog_blocks (test_suspend_probe.EvidenceTests.test_unknown_watchdog_blocks) ... ok
+test_watchdog_and_missing_interfaces_block (test_suspend_probe.EvidenceTests.test_watchdog_and_missing_interfaces_block) ... ok
+test_inventory_reads_only_fixed_fields (test_suspend_probe.ProbeTests.test_inventory_reads_only_fixed_fields) ... ok
+test_missing_clocks (test_suspend_probe.ProbeTests.test_missing_clocks) ... ok
+test_no_boot_or_power_integration (test_suspend_probe.ProbeTests.test_no_boot_or_power_integration) ... ok
+
+----------------------------------------------------------------------
+Ran 97 tests in 6.626s
+
+OK

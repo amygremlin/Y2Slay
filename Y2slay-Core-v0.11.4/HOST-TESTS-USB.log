@@ -1,0 +1,20 @@
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.094s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+test_patch_preserves_stock_usb (test_usb_audit.USBInventoryTests.test_patch_preserves_stock_usb) ... ok
+test_usb_inventory_and_generic_init_reference (test_usb_audit.USBInventoryTests.test_usb_inventory_and_generic_init_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.061s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.

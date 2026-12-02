@@ -1,0 +1,65 @@
+name: Y2slay 1.0 kernel baseline (not flashable)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel_provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Core source
+        run: unzip -q -o Y2slay-Core-v1.0.0-rc1-kernel-sourcefix.zip
+      - name: Inspect known-good kernel
+        run: |
+          mkdir -p "$RUNNER_TEMP/kernel-evidence"
+          python3 Y2slay-Core-v0.11.4/scripts/kernel-evidence.py --base Y2slay-RG280V-experimental.zip --out "$RUNNER_TEMP/kernel-evidence" --export-modules | tee "$RUNNER_TEMP/kernel-evidence/stock-kernel.log"
+        shell: bash
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenDingux/buildroot
+          ref: b7b803bdcb718ea6f63a268a7462dd011d1c977d
+          path: upstream-buildroot
+          persist-credentials: false
+      - name: Collect exact upstream kernel references
+        run: python3 Y2slay-Core-v0.11.4/scripts/kernel-evidence.py --buildroot upstream-buildroot --out "$RUNNER_TEMP/kernel-evidence" | tee "$RUNNER_TEMP/kernel-evidence/source-audit.log"
+        shell: bash
+      - name: Install release configuration tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential gcc-multilib g++-multilib binutils bc bison flex libssl-dev libncurses-dev libelf-dev cpio rsync file unzip wget python3 perl git gzip libzstd1 squashfs-tools
+        shell: bash
+      - name: Verify 32-bit host compiler and runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            probe=$(mktemp -d "$RUNNER_TEMP/y2slay-host32.XXXXXX")
+            trap 'rm -rf "$probe"' EXIT
+            gcc --version
+            g++ --version
+            dpkg-query -W gcc-multilib g++-multilib
+            printf '%s\n' '#include <stdio.h>' 'int main(void) { puts("32-bit C OK"); return 0; }' > "$probe/test.c"
+            printf '%s\n' '#include <iostream>' 'int main() { std::cout << "32-bit C++ OK\n"; return 0; }' > "$probe/test.cpp"
+            gcc -m32 "$probe/test.c" -o "$probe/test-c"
+            g++ -m32 "$probe/test.cpp" -o "$probe/test-cpp"
+            for binary in "$probe/test-c" "$probe/test-cpp"; do
+              file "$binary"
+              readelf -h "$binary" | grep -E 'Class:[[:space:]]+ELF32'
+              "$binary"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/host32-preflight.log"
+      - name: Recover SDK release configuration and compare exact upstream recipe
+        run: |
+          curl -fL --retry 3 https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/opendingux-gcw0-toolchain.2022-09-22.tar.xz -o "$RUNNER_TEMP/kernel-sdk.tar.xz"
+          python3 -u Y2slay-Core-v0.11.4/scripts/kernel-release-config.py --buildroot upstream-buildroot --sdk "$RUNNER_TEMP/kernel-sdk.tar.xz" --out "$RUNNER_TEMP/kernel-evidence" --work "$RUNNER_TEMP/kernel-baseline" --baseline --jobs 2 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/release-config.log"
+        shell: bash
+      - name: Export baseline kernel and compare stock board and modules
+        run: |
+          python3 -u Y2slay-Core-v0.11.4/scripts/export-kernel-baseline.py --work "$RUNNER_TEMP/kernel-baseline" --evidence "$RUNNER_TEMP/kernel-evidence" --out "$RUNNER_TEMP/kernel-evidence/baseline-NOT-FLASHABLE" 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/baseline-export.log"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Y2slay-1.0-kernel-baseline-NOT-FLASHABLE
+          path: ${{ runner.temp }}/kernel-evidence/
+          if-no-files-found: warn

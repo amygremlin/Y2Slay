@@ -1,24 +1,37 @@
-name: Y2slay Core v0.11.4h target build
+name: Y2slay 1.0.0-rc1 image build
 on:
   workflow_dispatch:
     inputs:
+      kernel_audit_only:
+        description: Collect kernel evidence only, without recompiling firmware
+        type: boolean
+        default: false
+      audit_kernel_source:
+        description: Collect pinned upstream kernel source and configuration evidence (separate job)
+        type: boolean
+        default: false
+      build_kernel_baseline:
+        description: Attempt an isolated upstream kernel baseline (no flashable kernel; can take substantial CI resources)
+        type: boolean
+        default: false
       package_rootfs:
-        description: Build replacement rootfs after all target checks pass
+        description: Build both flashable image and rootfs after all target checks pass
         type: boolean
         default: true
       build_m4b:
-        description: Build and test optional native AAC/ALAC decoder
+        description: Test native AAC/ALAC decoder (always required for rootfs packaging)
         type: boolean
         default: true
       check_easyrpg:
         description: Try the optional official EasyRPG GCW Zero candidate
         type: boolean
-        default: true
+        default: false
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    if: ${{ !inputs.kernel_audit_only }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
       run:
@@ -26,18 +39,25 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Core source
-        working-directory: .
-        run: unzip -q -o Y2slay-Core-v0.11.4h.zip
       - name: Prepare diagnostics
         run: mkdir -p "$RUNNER_TEMP/y2logs"
+      - name: Check standalone image inputs
+        if: inputs.package_rootfs
+        run: |
+          test -f ../Y2slay-RG280V-experimental.zip
+          unzip -p ../Y2slay-RG280V-experimental.zip 'Y2slay-RG280V-experimental/Y2slay-RG280V-v0.2.img.gz' | sha256sum | tee "$RUNNER_TEMP/y2logs/base-hash.txt"
+          grep -q '^e5d1b349604ea445adb3fa333c31c244a618d4bf3626279d5422b7fd46754585 ' "$RUNNER_TEMP/y2logs/base-hash.txt"
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y squashfs-tools curl lua5.4 liblua5.4-0 build-essential zlib1g-dev qemu-user binutils ffmpeg libmtp-dev pkg-config
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools curl lua5.4 liblua5.4-0 build-essential zlib1g-dev qemu-user binutils ffmpeg libmtp-dev pkg-config libext2fs-dev e2fsprogs dosfstools
+      - name: Verify exact RG280V boot chain
+        if: inputs.package_rootfs
+        run: python3 scripts/audit-boot-chain.py --base ../Y2slay-RG280V-experimental.zip | tee "$RUNNER_TEMP/y2logs/boot-chain.json"
       - name: Compile developer USB transport (host Linux)
         run: sh tools/build-y2dev.sh 2>&1 | tee "$RUNNER_TEMP/y2logs/y2dev-build.log"
       - name: Host regression tests
         run: |
           test -f ../Y2slay-Pet-RC1.5-install.zip
+          echo "e0130f3db38238ba20df1362f6be22d05a11533f921ce8f08525d15d663851d2  ../Y2slay-Pet-RC1.5-install.zip" | sha256sum -c -
           unzip -q ../Y2slay-Pet-RC1.5-install.zip -d "$RUNNER_TEMP/pet"
           export Y2PET_TEST_PACKAGE="$RUNNER_TEMP/pet/PokemonPet"
           python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/y2logs/host-tests.log"
@@ -49,6 +69,7 @@ jobs:
             curl -fL --retry 3 "$base/gcw0-update-2022-09-22.opk" -o "$RUNNER_TEMP/od.opk"
             curl -fL --retry 3 "$base/opendingux-gcw0-toolchain.2022-09-22.tar.xz" -o "$RUNNER_TEMP/sdk.tar.xz"
             sha256sum "$RUNNER_TEMP/od.opk" "$RUNNER_TEMP/sdk.tar.xz"
+            echo "25eb241e7088d93656d2aa42f57ba288849aa57415e0067428e8260283209c26  $RUNNER_TEMP/sdk.tar.xz" | sha256sum -c -
             mkdir "$RUNNER_TEMP/sdk"
             tar -xf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP/sdk"
             reloc=$(find "$RUNNER_TEMP/sdk" -name relocate-sdk.sh -type f -print -quit)
@@ -94,6 +115,14 @@ jobs:
         run: |
           printf 'Gambatte: %s\nReGBA: %s\nABI: %s\nMIPS probe: %s\n' "$GB" "$GBA" "$ABI" "$SMOKE" | tee "$RUNNER_TEMP/y2logs/result.txt" "$GITHUB_STEP_SUMMARY"
           test "$GB/$GBA/$ABI/$SMOKE" = success/success/success/success
+      - name: Inventory stock RTC userspace capability (read-only)
+        run: |
+          {
+            if timeout 15 qemu-mipsel -cpu XBurstR2 -L "$RUNNER_TEMP/stock" -E LD_LIBRARY_PATH=/usr/lib:/lib "$RUNNER_TEMP/stock/bin/busybox" --list > "$RUNNER_TEMP/rtc-applets.txt"; then
+              if grep -qx hwclock "$RUNNER_TEMP/rtc-applets.txt"; then echo 'BusyBox hwclock applet present'; else echo 'RTC setup unavailable: hwclock applet missing'; fi
+            else echo 'RTC applet inventory inconclusive'; fi
+            echo 'RTC hardware access and time retention require supervised device testing.'
+          } 2>&1 | tee "$RUNNER_TEMP/y2logs/rtc-capability.log"
       - name: Inspect optional EasyRPG candidate
         id: rpg
         continue-on-error: true
@@ -106,19 +135,28 @@ jobs:
             unsquashfs -d "$RUNNER_TEMP/rpg-unpacked" "$RUNNER_TEMP/easyrpg.opk"
             python3 scripts/check-easyrpg.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/rpg-unpacked" "$RUNNER_TEMP/rpg-candidate"
           } 2>&1 | tee "$RUNNER_TEMP/y2logs/easyrpg.log"
-      - name: Build and test optional M4B decoder
+      - name: Build and test required M4B decoder
         id: m4b
-        if: inputs.build_m4b
+        if: inputs.build_m4b || inputs.package_rootfs
         continue-on-error: true
         run: |
           set -o pipefail
           {
             bash scripts/build-m4b.sh "$SDK_DIR" "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b"
             python3 scripts/verify-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b/ffmpeg"
-            ffmpeg -v error -f lavfi -i sine=frequency=440:duration=2 -c:a aac -f mp4 "$RUNNER_TEMP/m4b-fixture.m4b"
-            timeout 30 qemu-mipsel -L "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b/ffmpeg" -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss 0.5 -i "$RUNNER_TEMP/m4b-fixture.m4b" -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1 > "$RUNNER_TEMP/m4b.raw"
-            test "$(wc -c < "$RUNNER_TEMP/m4b.raw")" -gt 150000
+            bash scripts/test-m4b-target.sh "$RUNNER_TEMP/stock" "$RUNNER_TEMP/m4b/ffmpeg" "$RUNNER_TEMP/m4b-fixtures"
           } 2>&1 | tee "$RUNNER_TEMP/y2logs/m4b.log"
+      - name: Preserve M4B configure diagnostics
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/m4b/config.log" ]; then cp "$RUNNER_TEMP/m4b/config.log" "$RUNNER_TEMP/y2logs/m4b-config.log"; fi
+      - name: Require M4B for installation artifacts
+        if: inputs.package_rootfs || inputs.build_m4b
+        env:
+          M4B: ${{ steps.m4b.outcome }}
+        run: |
+          printf 'M4B AAC/ALAC: %s\n' "$M4B" | tee -a "$RUNNER_TEMP/y2logs/result.txt" "$GITHUB_STEP_SUMMARY"
+          test "$M4B" = success
       - uses: actions/upload-artifact@v4
         if: always() && steps.m4b.outcome == 'success'
         with:
@@ -133,19 +171,101 @@ jobs:
         run: |
           rpg=()
           if [ "${{ steps.rpg.outcome }}" = success ]; then rpg=("$RUNNER_TEMP/rpg-candidate/easyrpg-player"); fi
-          if [ "${{ steps.m4b.outcome }}" = success ]; then export Y2SLAY_M4B_DECODER="$RUNNER_TEMP/m4b/ffmpeg"; fi
+          export Y2SLAY_M4B_DECODER="$RUNNER_TEMP/m4b/ffmpeg"
+          test -x "$Y2SLAY_M4B_DECODER"
           sudo --preserve-env=Y2SLAY_M4B_DECODER bash scripts/build-rootfs.sh "$RUNNER_TEMP/od.opk" "$RUNNER_TEMP/gambatte.opk" "$RUNNER_TEMP/pilot" "${rpg[@]}" 2>&1 | tee "$RUNNER_TEMP/y2logs/rootfs.log"
+      - name: Assemble and verify complete RG280V SD image
+        if: inputs.package_rootfs
+        run: |
+          mkdir -p image-dist
+          digest=$(cut -d ' ' -f1 dist/SHA256SUMS)
+          python3 -u scripts/build-image.py --base ../Y2slay-RG280V-experimental.zip --rootfs dist/rootfs.squashfs --sha1 dist/rootfs.squashfs.sha1 --sha256 "$digest" --pet ../Y2slay-Pet-RC1.5-install.zip --output image-dist/Y2slay-RG280V-v1.0.0-rc1.img.gz 2>&1 | tee "$RUNNER_TEMP/y2logs/image.log"
+      - name: Independently verify finished compressed SD image
+        if: inputs.package_rootfs
+        run: |
+          digest=$(cut -d ' ' -f1 dist/SHA256SUMS)
+          python3 -u scripts/verify-image.py --image image-dist/Y2slay-RG280V-v1.0.0-rc1.img.gz --pet ../Y2slay-Pet-RC1.5-install.zip --rootfs-sha256 "$digest" 2>&1 | tee "$RUNNER_TEMP/y2logs/image-verification.log"
+          cp "$RUNNER_TEMP/y2logs/image-verification.log" image-dist/VERIFICATION.txt
+          cp INSTALL.txt ACCEPTANCE.md image-dist/
+          cp RELEASE.json image-dist/RELEASE.json
       - uses: actions/upload-artifact@v4
         if: success() && inputs.package_rootfs
         with:
-          name: Y2slay-Core-v0.11.4h-rootfs
+          name: Y2slay-RG280V-v1.0.0-rc1-flashable
+          path: Y2slay-Core-v0.11.4/image-dist/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success() && inputs.package_rootfs
+        with:
+          name: Y2slay-Core-v1.0.0-rc1-rootfs
           path: Y2slay-Core-v0.11.4/dist/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Y2slay-v0.11.4h-build-report
+          name: Y2slay-v1.0.0-rc1-build-report
           path: ${{ runner.temp }}/y2logs/
           if-no-files-found: warn
           retention-days: 7
+  kernel_provenance:
+    if: inputs.audit_kernel_source || inputs.kernel_audit_only || inputs.build_kernel_baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect known-good kernel
+        run: |
+          mkdir -p "$RUNNER_TEMP/kernel-evidence"
+          python3 Y2slay-Core-v0.11.4/scripts/kernel-evidence.py --base Y2slay-RG280V-experimental.zip --out "$RUNNER_TEMP/kernel-evidence" --export-modules | tee "$RUNNER_TEMP/kernel-evidence/stock-kernel.log"
+        shell: bash
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenDingux/buildroot
+          ref: b7b803bdcb718ea6f63a268a7462dd011d1c977d
+          path: upstream-buildroot
+          persist-credentials: false
+      - name: Collect exact upstream kernel references
+        run: python3 Y2slay-Core-v0.11.4/scripts/kernel-evidence.py --buildroot upstream-buildroot --out "$RUNNER_TEMP/kernel-evidence" | tee "$RUNNER_TEMP/kernel-evidence/source-audit.log"
+        shell: bash
+      - name: Install release configuration tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential gcc-multilib g++-multilib binutils bc bison flex libssl-dev libncurses-dev libelf-dev cpio rsync file unzip wget python3 perl git gzip libzstd1 squashfs-tools
+        shell: bash
+      - name: Verify 32-bit host compiler and runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            probe=$(mktemp -d "$RUNNER_TEMP/y2slay-host32.XXXXXX")
+            trap 'rm -rf "$probe"' EXIT
+            gcc --version
+            g++ --version
+            dpkg-query -W gcc-multilib g++-multilib
+            printf '%s\n' '#include <stdio.h>' 'int main(void) { puts("32-bit C OK"); return 0; }' > "$probe/test.c"
+            printf '%s\n' '#include <iostream>' 'int main() { std::cout << "32-bit C++ OK\n"; return 0; }' > "$probe/test.cpp"
+            gcc -m32 "$probe/test.c" -o "$probe/test-c"
+            g++ -m32 "$probe/test.cpp" -o "$probe/test-cpp"
+            for binary in "$probe/test-c" "$probe/test-cpp"; do
+              file "$binary"
+              readelf -h "$binary" | grep -E 'Class:[[:space:]]+ELF32'
+              "$binary"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/host32-preflight.log"
+      - name: Recover SDK release configuration and compare exact upstream recipe
+        run: |
+          curl -fL --retry 3 https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/opendingux-gcw0-toolchain.2022-09-22.tar.xz -o "$RUNNER_TEMP/kernel-sdk.tar.xz"
+          python3 -u Y2slay-Core-v0.11.4/scripts/kernel-release-config.py --buildroot upstream-buildroot --sdk "$RUNNER_TEMP/kernel-sdk.tar.xz" --out "$RUNNER_TEMP/kernel-evidence" --work "$RUNNER_TEMP/kernel-baseline" ${{ inputs.build_kernel_baseline && '--baseline --jobs 2' || '' }} 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/release-config.log"
+        shell: bash
+      - name: Export baseline kernel and compare stock board and modules
+        if: inputs.build_kernel_baseline
+        run: |
+          python3 -u Y2slay-Core-v0.11.4/scripts/export-kernel-baseline.py --work "$RUNNER_TEMP/kernel-baseline" --evidence "$RUNNER_TEMP/kernel-evidence" --out "$RUNNER_TEMP/kernel-evidence/baseline-NOT-FLASHABLE" 2>&1 | tee "$RUNNER_TEMP/kernel-evidence/baseline-export.log"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Y2slay-1.0-kernel-baseline-NOT-FLASHABLE
+          path: ${{ runner.temp }}/kernel-evidence/
+          if-no-files-found: warn

@@ -1,0 +1,16 @@
+*.o
+*.plg
+*.elf
+*.dat
+*.pak
+*.zip
+*~
+*.bak
+[Tt]humbs.db
+log
+*.ipk
+*.log
+*.dge
+*.patch
+*.opk
+doc/

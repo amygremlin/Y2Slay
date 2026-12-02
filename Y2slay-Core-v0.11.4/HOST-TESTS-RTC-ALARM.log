@@ -1,0 +1,129 @@
+test_bad_marker_and_link (test_rtc_alarm.AlarmTests.test_bad_marker_and_link) ... ok
+test_cleanup_failure_blocks_pass (test_rtc_alarm.AlarmTests.test_cleanup_failure_blocks_pass) ... ok
+test_early_irq (test_rtc_alarm.AlarmTests.test_early_irq) ... ok
+test_existing_alarm_not_changed (test_rtc_alarm.AlarmTests.test_existing_alarm_not_changed) ... ok
+test_external_alarm_not_cleared (test_rtc_alarm.AlarmTests.test_external_alarm_not_cleared) ... ok
+test_integration_is_opt_in (test_rtc_alarm.AlarmTests.test_integration_is_opt_in) ... ok
+test_interrupted_after_arm (test_rtc_alarm.AlarmTests.test_interrupted_after_arm) ... ok
+test_marker_consumed_and_blockers (test_rtc_alarm.AlarmTests.test_marker_consumed_and_blockers) ... ok
+test_preflight (test_rtc_alarm.AlarmTests.test_preflight) ... ok
+test_stale_event_blocks_arm (test_rtc_alarm.AlarmTests.test_stale_event_blocks_arm) ... ok
+test_success_and_cleanup (test_rtc_alarm.AlarmTests.test_success_and_cleanup) ... ok
+test_timeout_and_non_alarm_event (test_rtc_alarm.AlarmTests.test_timeout_and_non_alarm_event) ... ok
+test_inspect_requires_same_boot_and_empty_alarm (test_rtc_alarm.HostEvidenceTests.test_inspect_requires_same_boot_and_empty_alarm) ... ok
+test_prepare_requires_retention (test_rtc_alarm.HostEvidenceTests.test_prepare_requires_retention) ... ok
+test_boot_guard_and_no_suspend_or_pet_trust_changes (test_rtc_foundation.RTCSetupTests.test_boot_guard_and_no_suspend_or_pet_trust_changes) ... ok
+test_initialize_readback_and_wall_restore (test_rtc_foundation.RTCSetupTests.test_initialize_readback_and_wall_restore) ... ok
+test_malformed_requests (test_rtc_foundation.RTCSetupTests.test_malformed_requests) ... ok
+test_parse_and_consume_once (test_rtc_foundation.RTCSetupTests.test_parse_and_consume_once) ... ok
+test_preflight_refuses_unverified_board_alarm_and_plausible_clock (test_rtc_foundation.RTCSetupTests.test_preflight_refuses_unverified_board_alarm_and_plausible_clock) ... ok
+test_reject_symlink_directory_and_trusted_pet (test_rtc_foundation.RTCSetupTests.test_reject_symlink_directory_and_trusted_pet) ... ok
+test_snapshot_missing_sensors_and_real_fields (test_rtc_foundation.RTCSetupTests.test_snapshot_missing_sensors_and_real_fields) ... ok
+test_symlink_hardlink_fifo_rejected (test_rtc_foundation.RTCSetupTests.test_symlink_hardlink_fifo_rejected) ... ok
+test_capture_uncertainty_and_no_reboot_interval (test_rtc_foundation.RetentionTests.test_capture_uncertainty_and_no_reboot_interval) ... ok
+test_prepared_marker_roundtrip (test_rtc_foundation.RetentionTests.test_prepared_marker_roundtrip) ... ok
+test_retention_requires_distinct_boot_and_elapsed_time (test_rtc_foundation.RetentionTests.test_retention_requires_distinct_boot_and_elapsed_time) ... ok
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17525.03 86259.57
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+test_validator (test_m11_integration.ClockTests.test_validator) ... ok
+test_process_socket_and_durable_restart (test_m11_integration.IPCProcessTests.test_process_socket_and_durable_restart) ... ok
+test_clock_rollback_and_explicit_confirmation (test_m11_integration.M11Tests.test_clock_rollback_and_explicit_confirmation) ... ok
+test_closed_ui_call_reminders_expiry (test_m11_integration.M11Tests.test_closed_ui_call_reminders_expiry) ... ok
+test_cold_boot_invalid_and_offline_suppresses_cries (test_m11_integration.M11Tests.test_cold_boot_invalid_and_offline_suppresses_cries) ... ok
+test_live_audio_policy_in_three_contexts (test_m11_integration.M11Tests.test_live_audio_policy_in_three_contexts) ... ok
+test_rejected_action_and_idempotency (test_m11_integration.M11Tests.test_rejected_action_and_idempotency) ... ok
+test_save_failure_keeps_old_and_backup (test_m11_integration.M11Tests.test_save_failure_keeps_old_and_backup) ... ok
+test_ui_preview_commands_and_hidden_egg (test_m11_integration.M11Tests.test_ui_preview_commands_and_hidden_egg) ... ok
+test_obsolete_game_pet_handoff_cannot_open_or_write_checkpoint (test_m11_integration.NativePetHandoffTests.test_obsolete_game_pet_handoff_cannot_open_or_write_checkpoint) ... ok
+test_editor_confirmation_and_day_clamp (test_pet_watch.ManualClockTests.test_editor_confirmation_and_day_clamp) ... ok
+test_manual_ignores_broken_wall_but_detects_mono_rollback (test_pet_watch.ManualClockTests.test_manual_ignores_broken_wall_but_detects_mono_rollback) ... ok
+test_clock_failure_wakes_display (test_pet_watch.WatchShellTests.test_clock_failure_wakes_display) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17527.70 86269.66
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17527710
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Pet or clock needs checking
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_service_prevents_lock (test_pet_watch.WatchShellTests.test_stale_service_prevents_lock) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17527.79 86270.02
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_r2_wakes_to_pet (test_pet_watch.WatchShellTests.test_watch_r2_wakes_to_pet) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=17527.89 86270.41
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 17527900
+SDL1 POCKET_LOCKED
+SDL1 KEY r2
+SDL1 POCKET_WAKE Pokemon care
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_1970_clock_closed_ui_live_cry_and_restart (test_pet_watch.WatchSimulationTests.test_1970_clock_closed_ui_live_cry_and_restart) ... ok
+test_one_shot_clock_file_rebase (test_pet_watch.WatchSimulationTests.test_one_shot_clock_file_rebase) ... ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_foreground_only_cadence (test_rc15.NativeClipTests.test_foreground_only_cadence) ... ok
+test_select_event_mapping (test_rc15.NativeClipTests.test_select_event_mapping) ... ok
+test_signed_viewport (test_rc15.NativeClipTests.test_signed_viewport) ... ok
+test_lighting_and_clock_confirmation (test_rc15.RC15Tests.test_lighting_and_clock_confirmation) ... ok
+test_six_biomes_scroll_and_no_save_mutation (test_rc15.RC15Tests.test_six_biomes_scroll_and_no_save_mutation) ... ok
+test_dependency_audit (test_target_build.TargetBuildTests.test_dependency_audit) ... Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+ABI PASS test: 2 target libraries/loader
+ok
+test_missing_dependency_rejected (test_target_build.TargetBuildTests.test_missing_dependency_rejected) ... ok
+test_symlink_loop_rejected (test_target_build.TargetBuildTests.test_symlink_loop_rejected) ... ok
+test_target_absolute_symlink (test_target_build.TargetBuildTests.test_target_absolute_symlink) ... ok
+test_wrong_architecture_rejected (test_target_build.TargetBuildTests.test_wrong_architecture_rejected) ... ok
+test_real_host_aac_and_alac_pcm_and_failure (test_m4b_build.M4BBuildTests.test_real_host_aac_and_alac_pcm_and_failure) ... ok
+test_required_for_rootfs (test_m4b_build.M4BBuildTests.test_required_for_rootfs) ... ok
+test_upstream_compatibility_flag_and_failure_log (test_m4b_build.M4BBuildTests.test_upstream_compatibility_flag_and_failure_log) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 8.152s
+
+OK
+  test -> libfoo.so
