@@ -111,3 +111,31 @@ The new workflow mode packages only after both source runs succeeded.
 Image assembly against real baseline products remains pending run 46805167764.
 Do not claim the experimental image is built or validated until that workflow
 succeeds, and do not claim physical operation without console evidence.
+
+## First rebuilt-kernel full image completed
+
+Baseline run 46805167764 succeeded. The DTB is byte-identical to stock. All
+52 stock module paths are present, with no stock-only or baseline-only paths.
+All 52 rebuilt and all 52 stock modules were checked for ELF32 little-endian
+MIPS identity and matching release vermagic; both sets have exactly
+`5.17.0-opendingux mod_unload MIPS32_R2 32BIT `.
+Stock module extraction used unsquashfs and host codec libraries from the
+SHA-256-verified original release SDK, without disabling verification.
+
+Experimental image run 46810482182 succeeded, including 9 image-specific tests,
+parent image verification, module dependency checks, full image assembly,
+independent readback, unchanged bootloader/rootfs/data, pet content/ownership
+and both e2fsck and fsck.fat checks. The downloaded image also passed SHA-256
+and gzip integrity checks locally.
+
+Artifact: https://github.com/amygremlin/Y2Slay/actions/runs/46810482182/artifacts/15571027485
+Image: Y2slay-RG280V-unmodified-kernel-EXPERIMENTAL.img.gz
+SHA-256: b8aae3418ebb52a8615cc8c133470ce8fc342074b33733c0fc1cee587671f155
+Raw size: 3355443200 bytes.
+
+This is a complete experimental SD image with the unmodified rebuilt pinned
+baseline and its own matching modules. It is not hardware-qualified and has
+not been promoted to stable Y2slay 1.0. Next required evidence is spare-card
+cold boot, display/buttons, audio, storage, USB, recovery and application
+acceptance on the RG280V. Preserve the working card and separate stock rescue.
+Kernel branding and power changes remain behind baseline hardware validation.

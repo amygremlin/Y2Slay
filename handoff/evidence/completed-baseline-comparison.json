@@ -1,0 +1,588 @@
+{
+  "status": "NOT FLASHABLE; comparison evidence only",
+  "kernelrelease": "5.17.0-opendingux",
+  "linux_commit": "757263488386fda8f0c9846cc35a08df693b0964",
+  "device_tree": {
+    "stock": {
+      "compatible": [
+        "ylm,rg280v",
+        "ingenic,jz4770"
+      ],
+      "model": [
+        "Anbernic RG-280V"
+      ],
+      "stdout-path": [
+        "serial2:57600n8"
+      ]
+    },
+    "baseline": {
+      "compatible": [
+        "ylm,rg280v",
+        "ingenic,jz4770"
+      ],
+      "model": [
+        "Anbernic RG-280V"
+      ],
+      "stdout-path": [
+        "serial2:57600n8"
+      ]
+    },
+    "byte_identical": true
+  },
+  "modules": {
+    "stock_count": 52,
+    "baseline_count": 52,
+    "stock_only": [],
+    "baseline_only": [],
+    "matching_paths": 52,
+    "byte_identical_files": []
+  },
+  "stock_modules": {
+    "kernel/crypto/aes_generic.ko": {
+      "file": "kernel/crypto/aes_generic.ko",
+      "bytes": 28560,
+      "sha256": "8651fb1bb869e0ab708fcb8fb5a6909b4f9276c0ae922c13ddeec8c70b44381c"
+    },
+    "kernel/crypto/ccm.ko": {
+      "file": "kernel/crypto/ccm.ko",
+      "bytes": 18344,
+      "sha256": "a6a42c29f7f4482fd434d4ee520cc5c45fd428f07aa6b66b4f4f2fcdab6d88ab"
+    },
+    "kernel/crypto/cmac.ko": {
+      "file": "kernel/crypto/cmac.ko",
+      "bytes": 7392,
+      "sha256": "e57fbea4d3eb752e9076310997a379342b94cc43e46581e4e06395bb159efef8"
+    },
+    "kernel/crypto/crc32_generic.ko": {
+      "file": "kernel/crypto/crc32_generic.ko",
+      "bytes": 5224,
+      "sha256": "644914a5b5933113d67cef5dfb88d41957a2f312cb634fed05f69ab406a3480a"
+    },
+    "kernel/crypto/crc32c_generic.ko": {
+      "file": "kernel/crypto/crc32c_generic.ko",
+      "bytes": 5240,
+      "sha256": "99ea2bdbdad377213855cc3c6458171e3d590b9ae20086009bdb8c650e2c2530"
+    },
+    "kernel/crypto/ctr.ko": {
+      "file": "kernel/crypto/ctr.ko",
+      "bytes": 8120,
+      "sha256": "d1f30f5d8624971262879c2f5a45261db69096de78680415e6972959c3c9da85"
+    },
+    "kernel/crypto/gcm.ko": {
+      "file": "kernel/crypto/gcm.ko",
+      "bytes": 22920,
+      "sha256": "71c8786b359d3c63adb5da05a71e112ffe984e260cfa0f0bf4cbba028c5b66d9"
+    },
+    "kernel/crypto/gf128mul.ko": {
+      "file": "kernel/crypto/gf128mul.ko",
+      "bytes": 10444,
+      "sha256": "ff8813c609107613d494c9d185ad62f9b222511463c7df104392082367353dde"
+    },
+    "kernel/crypto/ghash-generic.ko": {
+      "file": "kernel/crypto/ghash-generic.ko",
+      "bytes": 5808,
+      "sha256": "9220b987403a59dd55d5faf99ff6808223db6c324efcf6c92854bdee380d7e68"
+    },
+    "kernel/crypto/lzo-rle.ko": {
+      "file": "kernel/crypto/lzo-rle.ko",
+      "bytes": 6548,
+      "sha256": "0aa88e3610843a30be1d52403951440b872773a29ea4cb8620c70dd4a7ab25c0"
+    },
+    "kernel/crypto/lzo.ko": {
+      "file": "kernel/crypto/lzo.ko",
+      "bytes": 6504,
+      "sha256": "fc72156e3e7cd3f6300542ee296b50cceb0b7a4e7b45030ce379d2e7ade182aa"
+    },
+    "kernel/crypto/sha256_generic.ko": {
+      "file": "kernel/crypto/sha256_generic.ko",
+      "bytes": 6564,
+      "sha256": "e394fc41219cd76883687112be862e31c4e2aa08b54bb9be968be56ace6cbd37"
+    },
+    "kernel/drivers/block/zram/zram.ko": {
+      "file": "kernel/drivers/block/zram/zram.ko",
+      "bytes": 30528,
+      "sha256": "a320273799a3bc3ecb489deffcb5cf9f7a4852f5a516efa3a3f32a743a6879e6"
+    },
+    "kernel/drivers/hid/hid-zpff.ko": {
+      "file": "kernel/drivers/hid/hid-zpff.ko",
+      "bytes": 5980,
+      "sha256": "7b311f80ce1c70c89a88c4a1af19a6fb641d5617af4bd57c8fac9fc496ab28d4"
+    },
+    "kernel/drivers/hid/usbhid/usbhid.ko": {
+      "file": "kernel/drivers/hid/usbhid/usbhid.ko",
+      "bytes": 33932,
+      "sha256": "ec8aa056b1396781f581faf33fffb42c2170ac350b51d620f662fb669bbebefa"
+    },
+    "kernel/drivers/iio/accel/mxc6255.ko": {
+      "file": "kernel/drivers/iio/accel/mxc6255.ko",
+      "bytes": 6668,
+      "sha256": "5e91467c2dfd4aa1cc0c5a9a13fcb6cf0453ed917f180640a02c9f6c498fbcb8"
+    },
+    "kernel/drivers/input/joystick/xpad.ko": {
+      "file": "kernel/drivers/input/joystick/xpad.ko",
+      "bytes": 37808,
+      "sha256": "77442e8ac0b0e0ad521f70a0f067ddfe79ff79f8cb29068e12d219ac955b542b"
+    },
+    "kernel/drivers/media/radio/radio-rda5807.ko": {
+      "file": "kernel/drivers/media/radio/radio-rda5807.ko",
+      "bytes": 18180,
+      "sha256": "66230d07dcce042ff150f60c399237b805813806ca48af9d746fcdcfed52b7be"
+    },
+    "kernel/drivers/media/v4l2-core/v4l2-dv-timings.ko": {
+      "file": "kernel/drivers/media/v4l2-core/v4l2-dv-timings.ko",
+      "bytes": 29860,
+      "sha256": "5ea2b27679d084064659ef41713014dbc4a3d651e905849ef58511481c5b5985"
+    },
+    "kernel/drivers/media/v4l2-core/videodev.ko": {
+      "file": "kernel/drivers/media/v4l2-core/videodev.ko",
+      "bytes": 267488,
+      "sha256": "ba8170d34bc79a608a5fdf0eabd7654af78c677eca988565031b7ad6bcbf91f7"
+    },
+    "kernel/drivers/net/wireless/mediatek/mt7601u/mt7601u.ko": {
+      "file": "kernel/drivers/net/wireless/mediatek/mt7601u/mt7601u.ko",
+      "bytes": 139328,
+      "sha256": "8051348be3be72897ea552ed5ce65d3509f16b7cd57c141a7e6c4b1f594b224b"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192c/rtl8192c-common.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192c/rtl8192c-common.ko",
+      "bytes": 53224,
+      "sha256": "e7b71bf9c820acf0b7abe813faa0564f83e04d5648bb40c5804b10e1c168b20f"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192cu/rtl8192cu.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192cu/rtl8192cu.ko",
+      "bytes": 92116,
+      "sha256": "9bc20bd29f772f0ebace755ab89d57f380cedc3732ce723905d62954bf10f2c1"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl_usb.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl_usb.ko",
+      "bytes": 21732,
+      "sha256": "e01c6a0cac05c6c0c9d586566b08ac07d843c4f7a7c7b6feb70d62f927adfee5"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtlwifi.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtlwifi.ko",
+      "bytes": 97568,
+      "sha256": "9b2255213ea53454949d687722fdc60bce7014ad1aef0b25b1cded61a34a06cd"
+    },
+    "kernel/drivers/remoteproc/ingenic_rproc.ko": {
+      "file": "kernel/drivers/remoteproc/ingenic_rproc.ko",
+      "bytes": 8848,
+      "sha256": "9ff025fda68f60efdec0f09d82c599f9b33cb2542ab00bbb8b83773c869da5dd"
+    },
+    "kernel/drivers/scsi/scsi_common.ko": {
+      "file": "kernel/drivers/scsi/scsi_common.ko",
+      "bytes": 6976,
+      "sha256": "95d6ca5fd5077b0e2c41a42f7dbd632a3c59412fc4fca2aac3462d71d051d780"
+    },
+    "kernel/drivers/scsi/scsi_mod.ko": {
+      "file": "kernel/drivers/scsi/scsi_mod.ko",
+      "bytes": 237144,
+      "sha256": "124a6678acd6f2e9d9cd688ce6f816900d39b3f2e90bd86887f9446edd1dd892"
+    },
+    "kernel/drivers/scsi/sd_mod.ko": {
+      "file": "kernel/drivers/scsi/sd_mod.ko",
+      "bytes": 63252,
+      "sha256": "421780917d3e715969ff3d8aafc6b989e3f9d80c17f81e826dda61f7a8a8ab67"
+    },
+    "kernel/drivers/staging/r8188eu/r8188eu.ko": {
+      "file": "kernel/drivers/staging/r8188eu/r8188eu.ko",
+      "bytes": 607176,
+      "sha256": "a32af964bfc0f4426479a93a8a60a4f5457abbd1079a6eff640668ceb2fef9d5"
+    },
+    "kernel/drivers/usb/core/usbcore.ko": {
+      "file": "kernel/drivers/usb/core/usbcore.ko",
+      "bytes": 309332,
+      "sha256": "3ee1a4a9ee649ae61a2d29b19d967540333b0bdb35e367d368c9ac2a8249bab0"
+    },
+    "kernel/drivers/usb/host/ohci-hcd.ko": {
+      "file": "kernel/drivers/usb/host/ohci-hcd.ko",
+      "bytes": 49560,
+      "sha256": "0c588ee6d39e84c4c9e00f4937db2bee9853ac377e6ae7d5b8cd175a6f17ab43"
+    },
+    "kernel/drivers/usb/host/ohci-platform.ko": {
+      "file": "kernel/drivers/usb/host/ohci-platform.ko",
+      "bytes": 11368,
+      "sha256": "75d4512529a90675e352ad731037649245fe75fa8ce60cbf06b9ecbb9ecfd451"
+    },
+    "kernel/drivers/usb/storage/usb-storage.ko": {
+      "file": "kernel/drivers/usb/storage/usb-storage.ko",
+      "bytes": 103020,
+      "sha256": "89c96e83f8a5c44b3e709288491bafe0d3a998194bac7256fcef250003bb12f6"
+    },
+    "kernel/fs/exfat/exfat.ko": {
+      "file": "kernel/fs/exfat/exfat.ko",
+      "bytes": 106072,
+      "sha256": "8e9b52e908546032778af96c2b6c5232d92edf8fb92ca553dc504e7f01375fdb"
+    },
+    "kernel/fs/ext4/ext4.ko": {
+      "file": "kernel/fs/ext4/ext4.ko",
+      "bytes": 1040628,
+      "sha256": "cb6b0e8984c868b1490d4750ebf9144e892f77d5cb7b62226ec7fbf2d11fcb49"
+    },
+    "kernel/fs/f2fs/f2fs.ko": {
+      "file": "kernel/fs/f2fs/f2fs.ko",
+      "bytes": 791816,
+      "sha256": "3efef0066bace62d0be3c1ccb35ac456f46a473e993e76dfbb572818107b402e"
+    },
+    "kernel/fs/jbd2/jbd2.ko": {
+      "file": "kernel/fs/jbd2/jbd2.ko",
+      "bytes": 165232,
+      "sha256": "84439441b694fdd92337025c2668775459e47e33abd7dff2290933ae6ca0da98"
+    },
+    "kernel/fs/mbcache.ko": {
+      "file": "kernel/fs/mbcache.ko",
+      "bytes": 10096,
+      "sha256": "f642d85358e81b397513d72b20802404d4f8f7dc5dd0f721d81d4e943308e4e8"
+    },
+    "kernel/lib/crc16.ko": {
+      "file": "kernel/lib/crc16.ko",
+      "bytes": 3544,
+      "sha256": "739ee8f8eec935898f17d4ee92707c0c164855fd4577bc71331a8e774033c400"
+    },
+    "kernel/lib/crypto/libaes.ko": {
+      "file": "kernel/lib/crypto/libaes.ko",
+      "bytes": 7772,
+      "sha256": "748b8782f6ed25613589b90fc90b9f575adcdb14ca59a5409ef781dc549134be"
+    },
+    "kernel/lib/crypto/libarc4.ko": {
+      "file": "kernel/lib/crypto/libarc4.ko",
+      "bytes": 3276,
+      "sha256": "a848c9e1703a0a6e01ead013c016874631b5967c44523eec7e1bf42769a934de"
+    },
+    "kernel/lib/crypto/libsha256.ko": {
+      "file": "kernel/lib/crypto/libsha256.ko",
+      "bytes": 7880,
+      "sha256": "7124505df78d5873376abab37da5d6a59e52228bb35a7b89a25ad8fca9c8a8f2"
+    },
+    "kernel/lib/lzo/lzo_compress.ko": {
+      "file": "kernel/lib/lzo/lzo_compress.ko",
+      "bytes": 6300,
+      "sha256": "4b1f45e58f96aa159fafcf7b4576a90ebaf581950505e52a078d01cb314a6f68"
+    },
+    "kernel/lib/lzo/lzo_decompress.ko": {
+      "file": "kernel/lib/lzo/lzo_decompress.ko",
+      "bytes": 4384,
+      "sha256": "156cd9e0d9ea9c158d4e3db0319c44f268c908a34715e4c9718e2ee78d589eaa"
+    },
+    "kernel/lib/zstd/zstd_compress.ko": {
+      "file": "kernel/lib/zstd/zstd_compress.ko",
+      "bytes": 336772,
+      "sha256": "02189d473d051ce0696422650e59b20669d4680f15418dd254d1fa971c9d8d06"
+    },
+    "kernel/mm/zsmalloc.ko": {
+      "file": "kernel/mm/zsmalloc.ko",
+      "bytes": 22356,
+      "sha256": "ea5495c47c3094ec58ba800757550d27366c703b23f325bc8d98e2f65068ee72"
+    },
+    "kernel/net/mac80211/mac80211.ko": {
+      "file": "kernel/net/mac80211/mac80211.ko",
+      "bytes": 1006924,
+      "sha256": "2820c118b2fb78f1991b8f6fd23e1b01c866ffab9e7068e66e9057147c07845f"
+    },
+    "kernel/net/wireless/cfg80211.ko": {
+      "file": "kernel/net/wireless/cfg80211.ko",
+      "bytes": 957400,
+      "sha256": "f2be5f0cc80e95e359d84de7c6c20caabcb116738a47b6f5bdb920f4a6a30deb"
+    },
+    "kernel/net/wireless/lib80211.ko": {
+      "file": "kernel/net/wireless/lib80211.ko",
+      "bytes": 7716,
+      "sha256": "2d1d2e71177abbb5c417498bb96d1cf9bf1d0a325c6098ac9fb06ec524a9aaf3"
+    },
+    "kernel/net/wireless/lib80211_crypt_ccmp.ko": {
+      "file": "kernel/net/wireless/lib80211_crypt_ccmp.ko",
+      "bytes": 8876,
+      "sha256": "f0625ac4d8d04d4c4712bb6b5db87e9d1bd92e32841dea25293bc3c0b0e06a6a"
+    },
+    "kernel/net/wireless/lib80211_crypt_wep.ko": {
+      "file": "kernel/net/wireless/lib80211_crypt_wep.ko",
+      "bytes": 6432,
+      "sha256": "fc8823f1228f9e8a49bfaf33cb931afe527b82871c62447da111b0527c002efd"
+    }
+  },
+  "baseline_modules": {
+    "kernel/crypto/aes_generic.ko": {
+      "file": "kernel/crypto/aes_generic.ko",
+      "bytes": 28316,
+      "sha256": "6873b2779d8f6fac3895d3c99b1bb5e4c0ef47fc0518fe2cc4f684da915756a6"
+    },
+    "kernel/crypto/ccm.ko": {
+      "file": "kernel/crypto/ccm.ko",
+      "bytes": 18100,
+      "sha256": "59616f606b093a6c37d54d3a6523ef42df519582cd6506728787fd54c15a12f1"
+    },
+    "kernel/crypto/cmac.ko": {
+      "file": "kernel/crypto/cmac.ko",
+      "bytes": 7160,
+      "sha256": "a4f587ca80e8a1b820d6adeadbb2bd55714fa20cdf5cc0a6390b503ab0a9b829"
+    },
+    "kernel/crypto/crc32_generic.ko": {
+      "file": "kernel/crypto/crc32_generic.ko",
+      "bytes": 4976,
+      "sha256": "9bc5c4623a4360b94b03264a89bbb9ec65fcc529cd91e8c63609088dad3764d7"
+    },
+    "kernel/crypto/crc32c_generic.ko": {
+      "file": "kernel/crypto/crc32c_generic.ko",
+      "bytes": 4988,
+      "sha256": "7c5e02a70d0e593ffea550ae176476acf89fed279e97e4af39c8e517840491f0"
+    },
+    "kernel/crypto/ctr.ko": {
+      "file": "kernel/crypto/ctr.ko",
+      "bytes": 7876,
+      "sha256": "f19c5fadb9fb85a2dd5f7a6bed1db81d0e68c3de469b668685f9d1cb1158eb8b"
+    },
+    "kernel/crypto/gcm.ko": {
+      "file": "kernel/crypto/gcm.ko",
+      "bytes": 22692,
+      "sha256": "d02e4e4323558098cfd9138e62a039a3f4f571db8f6a3f25d329cfd8653a9800"
+    },
+    "kernel/crypto/gf128mul.ko": {
+      "file": "kernel/crypto/gf128mul.ko",
+      "bytes": 10160,
+      "sha256": "64caf9da44e39d1b3f4b076115b2704e1ec99b3627df2314c99f157c28d68b96"
+    },
+    "kernel/crypto/ghash-generic.ko": {
+      "file": "kernel/crypto/ghash-generic.ko",
+      "bytes": 5560,
+      "sha256": "c8d9e757265177c3ee879adaa7667d1070d1f47532b01adb60d62785ecf4597c"
+    },
+    "kernel/crypto/lzo-rle.ko": {
+      "file": "kernel/crypto/lzo-rle.ko",
+      "bytes": 6312,
+      "sha256": "bbd18b4fb6d1e70e1d0452b06d66903c3651482fa11683c735f6866b68cdb8a6"
+    },
+    "kernel/crypto/lzo.ko": {
+      "file": "kernel/crypto/lzo.ko",
+      "bytes": 6276,
+      "sha256": "a472aa386ceec12e978d77126b82f796809364cf0892e479661f706b3b627494"
+    },
+    "kernel/crypto/sha256_generic.ko": {
+      "file": "kernel/crypto/sha256_generic.ko",
+      "bytes": 6300,
+      "sha256": "3b4a1c5ef7861a5e19a88ee121428e1bc871b85b539713a0341668294c98fc7c"
+    },
+    "kernel/drivers/block/zram/zram.ko": {
+      "file": "kernel/drivers/block/zram/zram.ko",
+      "bytes": 30280,
+      "sha256": "24aa2d59f431e96a0a974ddb88896a8b06625609a2a067c91ba50c7fa8f84a00"
+    },
+    "kernel/drivers/hid/hid-zpff.ko": {
+      "file": "kernel/drivers/hid/hid-zpff.ko",
+      "bytes": 5744,
+      "sha256": "682146a635e5e41db25dbe22009a1830d8760db8a3f226d273da8ce23add5e07"
+    },
+    "kernel/drivers/hid/usbhid/usbhid.ko": {
+      "file": "kernel/drivers/hid/usbhid/usbhid.ko",
+      "bytes": 33696,
+      "sha256": "089dd925c3fb86bfa837908d8a6bfbc9279fc05f05318b1183aa31ddd8bdfb02"
+    },
+    "kernel/drivers/iio/accel/mxc6255.ko": {
+      "file": "kernel/drivers/iio/accel/mxc6255.ko",
+      "bytes": 6432,
+      "sha256": "d2427c939c2b0871bd5fa40cae76b507e27b2e1eeff280c20369042759a546d7"
+    },
+    "kernel/drivers/input/joystick/xpad.ko": {
+      "file": "kernel/drivers/input/joystick/xpad.ko",
+      "bytes": 37576,
+      "sha256": "156bc3981c427c12286c9a44e0c2ae7b68336812d4899d56a46c12d47a27298b"
+    },
+    "kernel/drivers/media/radio/radio-rda5807.ko": {
+      "file": "kernel/drivers/media/radio/radio-rda5807.ko",
+      "bytes": 17932,
+      "sha256": "7750c7bc384d6d1505044134ad736610a45484137199104a9074abce07bedc85"
+    },
+    "kernel/drivers/media/v4l2-core/v4l2-dv-timings.ko": {
+      "file": "kernel/drivers/media/v4l2-core/v4l2-dv-timings.ko",
+      "bytes": 29576,
+      "sha256": "c54ce99e5868e39bcdb55ece51cc4872ed2c6b517c1111a21b115ced977c576b"
+    },
+    "kernel/drivers/media/v4l2-core/videodev.ko": {
+      "file": "kernel/drivers/media/v4l2-core/videodev.ko",
+      "bytes": 266840,
+      "sha256": "d93372dad25ed894ec04320b864447f396ab6e221d4c305f3450fcd9d7906c5c"
+    },
+    "kernel/drivers/net/wireless/mediatek/mt7601u/mt7601u.ko": {
+      "file": "kernel/drivers/net/wireless/mediatek/mt7601u/mt7601u.ko",
+      "bytes": 138828,
+      "sha256": "1ed194f5a0bf673088e8412fea116c260391fc9f834caf4aeb30dd3a201d613f"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192c/rtl8192c-common.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192c/rtl8192c-common.ko",
+      "bytes": 52888,
+      "sha256": "76536129e620856275bdf34354594d5b4dd2421d0b5abc9bb09f9dc92f0eecef"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192cu/rtl8192cu.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl8192cu/rtl8192cu.ko",
+      "bytes": 91756,
+      "sha256": "d971bfcae1a9e955ba4fdfb3a768d0cdf0768c83e517073f3d7ba264d71c6548"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtl_usb.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtl_usb.ko",
+      "bytes": 21468,
+      "sha256": "0feacd112025abe18621c750a4b28005600c3959c61ffe0f872915a5a2ffe219"
+    },
+    "kernel/drivers/net/wireless/realtek/rtlwifi/rtlwifi.ko": {
+      "file": "kernel/drivers/net/wireless/realtek/rtlwifi/rtlwifi.ko",
+      "bytes": 97188,
+      "sha256": "bebd70685131cc3da9eab230b73a0dd22d577f36c15e061a5adf74b5024422df"
+    },
+    "kernel/drivers/remoteproc/ingenic_rproc.ko": {
+      "file": "kernel/drivers/remoteproc/ingenic_rproc.ko",
+      "bytes": 8600,
+      "sha256": "9e15742ae02664f256ce9fda3ac4e4a1619ae0075cd981a2fc423c1919643b3f"
+    },
+    "kernel/drivers/scsi/scsi_common.ko": {
+      "file": "kernel/drivers/scsi/scsi_common.ko",
+      "bytes": 6684,
+      "sha256": "8d3641e82fc705a0d1a1ba77795316d5f5574ce7ce697a06f8de1a5605750f61"
+    },
+    "kernel/drivers/scsi/scsi_mod.ko": {
+      "file": "kernel/drivers/scsi/scsi_mod.ko",
+      "bytes": 236460,
+      "sha256": "ff7bce423430feac3f2525b72dd59201f2e75fd70eba3a62a20861cabc71e053"
+    },
+    "kernel/drivers/scsi/sd_mod.ko": {
+      "file": "kernel/drivers/scsi/sd_mod.ko",
+      "bytes": 63036,
+      "sha256": "25e113b51c71c5b1dba161006cb44684032c026b67a70ca76c40064d355afbd4"
+    },
+    "kernel/drivers/staging/r8188eu/r8188eu.ko": {
+      "file": "kernel/drivers/staging/r8188eu/r8188eu.ko",
+      "bytes": 605720,
+      "sha256": "48eb918ed62bbbea93ebfbe79d3b5ca7bed023133fb64c71f5735267785be667"
+    },
+    "kernel/drivers/usb/core/usbcore.ko": {
+      "file": "kernel/drivers/usb/core/usbcore.ko",
+      "bytes": 308744,
+      "sha256": "6d936091580809e766e3604df8760170d3caa5fc5380b949f28abca8f052d1ba"
+    },
+    "kernel/drivers/usb/host/ohci-hcd.ko": {
+      "file": "kernel/drivers/usb/host/ohci-hcd.ko",
+      "bytes": 49288,
+      "sha256": "a21c442697d582d60f6d8dcb22ce785457fe3c6e84f0b9ce8f1def6e4739d049"
+    },
+    "kernel/drivers/usb/host/ohci-platform.ko": {
+      "file": "kernel/drivers/usb/host/ohci-platform.ko",
+      "bytes": 11120,
+      "sha256": "c69d1015143cc9b6be816972ac00d67014014805527fc4f56c18908d3ee5f7f4"
+    },
+    "kernel/drivers/usb/storage/usb-storage.ko": {
+      "file": "kernel/drivers/usb/storage/usb-storage.ko",
+      "bytes": 102628,
+      "sha256": "c110d137252cd13812a285b0c19b6faf3982bf413848ca094560b2c337bad91b"
+    },
+    "kernel/fs/exfat/exfat.ko": {
+      "file": "kernel/fs/exfat/exfat.ko",
+      "bytes": 105684,
+      "sha256": "b36af839044ea4d9f728ff27de7ef761b878788e5e2d1653207ddf9513a909e7"
+    },
+    "kernel/fs/ext4/ext4.ko": {
+      "file": "kernel/fs/ext4/ext4.ko",
+      "bytes": 1039684,
+      "sha256": "b64f9e1f0906223a9c190bfc68758aa692ae769c8ce39e2640314c00009d7420"
+    },
+    "kernel/fs/f2fs/f2fs.ko": {
+      "file": "kernel/fs/f2fs/f2fs.ko",
+      "bytes": 791160,
+      "sha256": "4fc328d16080c079cad5d70a4a78363b00ee24fe37c0fea76664f83c36316463"
+    },
+    "kernel/fs/jbd2/jbd2.ko": {
+      "file": "kernel/fs/jbd2/jbd2.ko",
+      "bytes": 164828,
+      "sha256": "f6c231df3e6f4f9803028e35afed2225f862e290ab72e0d900305e164c6f199d"
+    },
+    "kernel/fs/mbcache.ko": {
+      "file": "kernel/fs/mbcache.ko",
+      "bytes": 9828,
+      "sha256": "202e92e2cb13e071ab77d9364f97e165bb22c8a77a83eabd2b7344d1b9abdf85"
+    },
+    "kernel/lib/crc16.ko": {
+      "file": "kernel/lib/crc16.ko",
+      "bytes": 3248,
+      "sha256": "45bd3c30bf8528adc96ac5f285ef0f2f22736c85bee8714fa66cf2ffa310e16d"
+    },
+    "kernel/lib/crypto/libaes.ko": {
+      "file": "kernel/lib/crypto/libaes.ko",
+      "bytes": 7508,
+      "sha256": "f46112388840dda89c90fdf80e1f008beeed2617bfa2cbdec004f8163c665f1e"
+    },
+    "kernel/lib/crypto/libarc4.ko": {
+      "file": "kernel/lib/crypto/libarc4.ko",
+      "bytes": 2992,
+      "sha256": "69d846dc76cc0ce89208c897e92fb70bcbb3bc50286548ff4612a58c4c764b51"
+    },
+    "kernel/lib/crypto/libsha256.ko": {
+      "file": "kernel/lib/crypto/libsha256.ko",
+      "bytes": 7592,
+      "sha256": "604cdaf3582ee758e588c97ac333a47b14fd824a722263e4e23339fd95b104c4"
+    },
+    "kernel/lib/lzo/lzo_compress.ko": {
+      "file": "kernel/lib/lzo/lzo_compress.ko",
+      "bytes": 6020,
+      "sha256": "31d39bd872f50df21eb192cbe6d64a1c689c4ca4e22c724e5b0519f516ff138b"
+    },
+    "kernel/lib/lzo/lzo_decompress.ko": {
+      "file": "kernel/lib/lzo/lzo_decompress.ko",
+      "bytes": 4080,
+      "sha256": "b267c8b4928764f721d5b2eff1c4f122066f979ac70c5d091778f9d0664294a4"
+    },
+    "kernel/lib/zstd/zstd_compress.ko": {
+      "file": "kernel/lib/zstd/zstd_compress.ko",
+      "bytes": 336048,
+      "sha256": "cd88614c42ac5fc83432d27e08b15338468246baefcdd42e0b4a2721343e5dd6"
+    },
+    "kernel/mm/zsmalloc.ko": {
+      "file": "kernel/mm/zsmalloc.ko",
+      "bytes": 22116,
+      "sha256": "ceaf94c4012cdc1b86851e85fb69e264dd1509bc2f8cc98d26b866b593cdb9c8"
+    },
+    "kernel/net/mac80211/mac80211.ko": {
+      "file": "kernel/net/mac80211/mac80211.ko",
+      "bytes": 1005912,
+      "sha256": "c13be56c354c927650544fee3e56226a60487cee19084af141d0f021232ad12f"
+    },
+    "kernel/net/wireless/cfg80211.ko": {
+      "file": "kernel/net/wireless/cfg80211.ko",
+      "bytes": 956756,
+      "sha256": "c432696aeea31f3d79e678f21cd42f177d80e11e93b3e4324f53464a5c46d777"
+    },
+    "kernel/net/wireless/lib80211.ko": {
+      "file": "kernel/net/wireless/lib80211.ko",
+      "bytes": 7460,
+      "sha256": "37db6813ea518566e0e06ee0af227dbe94c3c817a629d0d8353b50e21cf75416"
+    },
+    "kernel/net/wireless/lib80211_crypt_ccmp.ko": {
+      "file": "kernel/net/wireless/lib80211_crypt_ccmp.ko",
+      "bytes": 8616,
+      "sha256": "47e8f0c1a2e32a2f4e89b7712a36f28b8f13c8df59427403c16e357dc3c62d1b"
+    },
+    "kernel/net/wireless/lib80211_crypt_wep.ko": {
+      "file": "kernel/net/wireless/lib80211_crypt_wep.ko",
+      "bytes": 6176,
+      "sha256": "80e08b7eb12309925885c81be0c857bfe81180f5616b6534c07ee9ce184ffd5c"
+    }
+  },
+  "products": {
+    "Module.symvers": {
+      "bytes": 92830,
+      "sha256": "30f3137cc2097613f0610f0644cec0301ff16d262091cf6a66b2e8ef83e08494"
+    },
+    "baseline-modules.tar.gz": {
+      "bytes": 2658040,
+      "sha256": "b6333cb0bcbb4de5de8a48d828461aa0193bc06306e3450e781441152f6fbc89"
+    },
+    "kernel.config": {
+      "bytes": 119971,
+      "sha256": "3f6afc208f293cfa2d8475584d004c5e29b43268bdbf3646789ae906903fa539"
+    },
+    "rg280v.dtb": {
+      "bytes": 17965,
+      "sha256": "ab0185b46071fe8354fb9bb9eb4d5c096bdbb5a9c03b6ccadbe6a6b6a1bed6d4"
+    },
+    "uzImage.bin.raw": {
+      "bytes": 3117920,
+      "sha256": "608ec222675c192767471a844e9d9891c6e56cc287d953b26e3f2130f65ff754"
+    }
+  },
+  "hardware_qualified": false,
+  "note": "Matching paths and DTB properties do not establish module ABI, boot container compatibility or hardware operation."
+}
