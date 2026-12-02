@@ -23,7 +23,7 @@ class LeanCoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)/'root';root.mkdir();out=Path(td)/'ipc';out.mkdir()
             subprocess.run([sys.executable,str(BASE/'overlay/usr/share/y2slay/game-session.py'),'session-index',str(root),str(out)],check=True,capture_output=True)
-            self.assertEqual({p.name:p.read_bytes() for p in out.iterdir()},{'games':b'','tracks':b'','playlists':b''})
+            self.assertEqual({p.name:p.read_bytes() for p in out.iterdir()},{'games':b'','tracks':b'','playlists':b'','wallpapers':b'','wallpaper-selection':b'default\n','wallpaper-cache-keys':b''})
     def test_watchdog_no_duplicate_heartbeat(self):
         with tempfile.TemporaryDirectory() as td:
             d=Path(td);(d/'brightness').write_text('6\n');(d/'uptime').write_text('100.0 0\n');(d/'state').write_text('awake none released\n')

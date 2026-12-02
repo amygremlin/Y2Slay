@@ -15,7 +15,7 @@ class EvidenceTests(unittest.TestCase):
             root=Path(d)/'root';root.mkdir();out=Path(d)/'ipc';out.mkdir()
             code='import runpy,sys;sys.argv=sys.argv[1:];\ntry:runpy.run_path(sys.argv[0],run_name="__main__")\nexcept SystemExit as e:assert e.code==0\nassert "quickresume" not in sys.modules and "json" not in sys.modules and "subprocess" not in sys.modules'
             subprocess.run([sys.executable,'-S','-c',code,str(SHARE/'game-session.py'),'session-index',str(root),str(out)],check=True,capture_output=True)
-            self.assertEqual(sorted(p.name for p in out.iterdir()),['games','playlists','tracks'])
+            self.assertEqual(sorted(p.name for p in out.iterdir()),['games','playlists','tracks','wallpaper-cache-keys','wallpaper-selection','wallpapers'])
     def test_boot_analyser_strips_fbv_control_prefix(self):
         spec=importlib.util.spec_from_file_location('boot_analysis',BASE/'scripts/analyze-boot.py')
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)

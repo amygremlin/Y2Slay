@@ -22,7 +22,7 @@ class DevicePolishTests(unittest.TestCase):
   t=library.LibraryTests();t.setUp()
   try:
    t.lua("local E=require('experience');assert(E.surface('FFFFFF',true)=='202430');assert(E.text('24364E',true)=='C2CBD5');assert(E.surface('FFFFFF',false)=='FFFFFF')")
-   events='{{100,276},{300,306},{500,306},{700,274},{900,274},{1100,274},{1300,274},{1500,274},{1700,306},{2100,0,12}}'
+   events='{{100,276},{300,306},{500,306},{700,274},{900,274},{1100,274},{1300,274},{1500,274},{1600,274},{1700,306},{2100,0,12}}'
    t.lua('local scenario="unavailable";local events='+events+'\n'+library.HARNESS)
    self.assertEqual(Path('appearance.txt').read_text(),'dark\n')
   finally:t.tearDown()

@@ -1,5 +1,5 @@
 """Fixed on-demand USB tests. No shell commands or caller-selected paths."""
-import base64,fcntl,json,os,struct,subprocess,tempfile,time
+import base64,fcntl,json,os,struct,subprocess,tempfile,time,sys,math,signal
 from pathlib import Path
 from battery_sample import sample
 
@@ -11,10 +11,17 @@ def media(root):
         lines=state.read_text().splitlines();rel=lines[1]
         p=(root/rel).resolve();p.relative_to(root.resolve())
         if not p.is_file() or p.suffix.lower()!='.m4b':return {'tested':False,'reason':'Select the failing M4B first'}
-        with tempfile.TemporaryFile() as errors:
-            result=subprocess.run(['/usr/share/y2slay/media/ffmpeg','-nostdin','-v','error','-max_alloc','33554432','-protocol_whitelist','file,pipe','-threads','1','-i',str(p),'-t','0.5','-map','0:a:0','-vn','-sn','-dn','-ac','2','-ar','32000','-c:a','pcm_s16le','-f','s16le','pipe:1'],stdout=subprocess.DEVNULL,stderr=errors,timeout=12)
-            errors.seek(0,2);errors.seek(max(0,errors.tell()-4096));message=errors.read().decode(errors='replace')
-        return {'tested':True,'decoder_exit':result.returncode,'stderr':message,'audio_backend':'Decoder-only check; does not prove speaker output'}
+        try:start=float(lines[2]);start=max(0,start-.25) if math.isfinite(start) and 0<=start<=864000 else 0
+        except (ValueError,IndexError):start=0
+        with tempfile.TemporaryFile() as errors,tempfile.TemporaryFile() as pcm:
+            command=[sys.executable,'/usr/share/y2slay/m4b_decode.py','--start',str(start),'--duration','0.5','--',str(p)]
+            child=subprocess.Popen(command,stdout=pcm,stderr=errors,start_new_session=True)
+            try:code=child.wait(timeout=12)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid,signal.SIGKILL);child.wait();raise
+            errors.seek(0,2);errors.seek(max(0,errors.tell()-4096));message=errors.read().decode(errors='replace');pcm.seek(0,2);n=pcm.tell()
+        return {'tested':True,'decoder_exit':code,'decoded_pcm_bytes':n,'decoded_audio':code==0 and n>0 and n%4==0,'seek_seconds':start,'stderr':message,'audio_backend':'Bounded-window decoder check; does not prove speaker output'}
+
     except (OSError,ValueError,IndexError,subprocess.TimeoutExpired) as e:return {'tested':False,'reason':str(e)}
 
 

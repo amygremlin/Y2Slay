@@ -1,0 +1,15 @@
+ART_CACHE hits=0 misses=64 disk_limit=1024
+ARTWORK_INDEX games=64 matched=64 background=missing
+ART_CACHE hits=64 misses=0 disk_limit=1024
+ARTWORK_INDEX games=64 matched=64 background=missing
+{
+  "environment": "host Python/Pillow reference decode; not target timing",
+  "icons": 64,
+  "dimensions": "512x512 -> 48x48",
+  "cold_decode_ms": 445.608,
+  "warm_cached_ms": 19.476,
+  "warm_decodes": 0,
+  "speedup": 22.88,
+  "disk_thumb_limit": 1024,
+  "gui_surface_limit": 48
+}

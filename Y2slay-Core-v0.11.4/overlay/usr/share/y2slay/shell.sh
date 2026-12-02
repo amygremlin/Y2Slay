@@ -185,6 +185,7 @@ local M={}; local rate,frames,slots=32000,8000,6; local bytes=frames*4
 local exe='/usr/share/y2slay/media/ffmpeg'
 local function quote(s) return "'"..s:gsub("'","'\\''").."'" end
 function M.command(path,t,decoder)
+ if not decoder then return 'exec /usr/bin/python3 /usr/share/y2slay/m4b_decode.py --start '..string.format('%.3f',t)..' -- '..quote('./'..path) end
  return 'exec '..quote(decoder or exe)..' -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss '..string.format('%.3f',t)..' -ignore_chapters 1 -i '..quote('./'..path)..' -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1'
 end
 local declared=false;local children={}
@@ -194,17 +195,18 @@ function M.reap()
  for pid in pairs(children) do if ffi.C.waitpid(pid,status,1)~=0 then children[pid]=nil end end
 end
 local function transport(path,t)
- local ffi=require('ffi'); if not declared then ffi.cdef[[int pipe(int *);int fork(void);int dup2(int,int);int close(int);int execv(const char *,char *const *);void _exit(int);int kill(int,int);int waitpid(int,int *,int);int fcntl(int,int,...);long read(int,void *,unsigned long);]];declared=true end
+ local ffi=require('ffi'); if not declared then ffi.cdef[[int pipe(int *);int fork(void);int setsid(void);int dup2(int,int);int close(int);int execv(const char *,char *const *);void _exit(int);int kill(int,int);int waitpid(int,int *,int);int fcntl(int,int,...);long read(int,void *,unsigned long);]];declared=true end
  M.reap();local c=ffi.C;local fds=ffi.new('int[2]');assert(c.pipe(fds)==0,'Cannot open decoder pipe')
  local shell=ffi.new('char[?]',8,'/bin/sh');local option=ffi.new('char[3]','-c');local command=M.command(path,t);local arg=ffi.new('char[?]',#command+1,command);local argv=ffi.new('char *[4]',{shell,option,arg,nil})
+ local childClose,childDup,childExec,childExit,childSession=c.close,c.dup2,c.execv,c._exit,c.setsid
  local pid=c.fork()
- if pid==0 then c.close(fds[0]);c.dup2(fds[1],1);c.close(fds[1]);c.execv(shell,argv);c._exit(127) end
+ if pid==0 then if childSession()<0 then childExit(127) end;childClose(fds[0]);childDup(fds[1],1);childClose(fds[1]);childExec(shell,argv);childExit(127) end
  c.close(fds[1]);if pid<0 then c.close(fds[0]);error('Cannot start M4B decoder') end
  local fd=fds[0];local flags=c.fcntl(fd,3);local bit=require('bit')
  if flags<0 or c.fcntl(fd,4,ffi.cast('int',bit.bor(flags,ffi.arch:match('^mips') and 128 or 2048)))<0 then c.close(fd);c.kill(pid,9);children[pid]=true;error('Cannot set decoder nonblocking') end
  local buf=ffi.new('uint8_t[?]',bytes);local live=true
  return {read=function(_,n) local r=tonumber(c.read(fd,buf,n)); if r>0 then return ffi.string(buf,r) elseif r==0 then return '',true elseif ffi.errno()==11 or ffi.errno()==4 then return '' else error('M4B pipe read failed') end end,
- close=function(_,cancel) if not live then return true end;live=false;c.close(fd);if cancel then c.kill(pid,9) end;local status=ffi.new('int[1]');local r=c.waitpid(pid,status,1);if r==0 then children[pid]=true;return true end;return r==pid and status[0]==0 end}
+ close=function(_,cancel) if not live then return true end;live=false;c.close(fd);if cancel then c.kill(-pid,9);c.kill(pid,9) end;local status=ffi.new('int[1]');local r=c.waitpid(pid,status,1);if r==0 then children[pid]=true;return true end;return r==pid and status[0]==0 end}
 end
 function M.new(path,meta,openPipe)
  assert(meta.duration>0,'M4B duration unavailable'); if not openPipe then local f=io.open(exe,'rb');assert(f,'M4B decoder not installed');f:close() end
@@ -283,6 +285,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     return math.floor((n-dw)/2),math.floor((n-dh)/2),dw,dh
   end
   local iconMap={};for _,line in ipairs(Library.lines(dir..'/artwork.tsv')) do local p,a=line:match('^([^\t]+)\t([^\t]+)$');if p and a then iconMap[p]=a end end
+  local iconCache={};for _,line in ipairs(Library.lines(dir..'/artwork-cache.tsv')) do local p,k=line:match('^([^\t]+)\t([a-f0-9]+)$');if p and #k==64 then iconCache[p]=k end end
   local function thumbnail(kind,i)
     local p=(kind=='game' and games or songs)[i]; if not p then return end
     local target=dir..'/thumbs/'..kind..i; local existing=io.open(target,'rb'); if existing then existing:close(); return end
@@ -300,27 +303,57 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
           pixels[#pixels+1]=string.char(math.floor((a>0 and r/a or 0)*255+.5),math.floor((a>0 and g/a or 0)*255+.5),math.floor((a>0 and b/a or 0)*255+.5),math.floor(a*255/4+.5)) end end; data:release(); return table.concat(pixels)
       end);if ok then raw=result else log('ART_IMPORT_FAILED '..p..' '..tostring(result)) end
     end
+    if kind=='game' and iconCache[p] and #raw==48*48*4 then
+      local cache='.art-cache/thumbs/'..iconCache[p]..'.rgba';local f=io.open(cache..'.tmp','wb')
+      if f then local ok=f:write(raw);local closed=f:close();if ok and closed then os.rename(cache..'.tmp',cache) end end
+    end
     local f=io.open(target..'.tmp','wb'); if f then f:write(raw);f:close();os.rename(target..'.tmp',target);if kind=='game' then log((#raw>0 and 'ART_IMPORTED ' or 'ART_MISSING ')..p) end end
   end
-  local backgroundJob=nil
-  local function backgroundStart()
-    local f=io.open(dir..'/background-source');if not f then return end
-    local p,key=f:read('*l','*l');f:close();if not p or not key or not key:match('^[0-9a-f]+$') or #key~=64 then return end
+  local backgroundJob=nil;local wallpaperFiles=Library.lines(dir..'/wallpapers');local backgroundKeys=Library.lines(dir..'/wallpaper-cache-keys')
+  local function wallpaperNotice(p,message)
+    local f=io.open(dir..'/wallpaper-selection.tmp','w');if f then f:write(p,'\n',message or '','\n');f:close();os.rename(dir..'/wallpaper-selection.tmp',dir..'/wallpaper-selection') end
+  end
+  local function wallpaperSave(p)
+    local f=io.open('wallpaper.txt.tmp','w');if not f then return false end;local ok=f:write(p,'\n');local closed=f:close();return ok and closed and os.rename('wallpaper.txt.tmp','wallpaper.txt')~=nil
+  end
+  local function backgroundPublish(raw,key,p,save)
+    local f=io.open(dir..'/background.rgb.tmp','wb');if not f then return false end
+    local ok=f:write(raw);local closed=f:close();if not ok or not closed or not os.rename(dir..'/background.rgb.tmp',dir..'/background.rgb') then return false end
+    f=io.open(dir..'/background-ready','w');if f then f:write(key,'\n');f:close() end
+    if save then wallpaperNotice(p,wallpaperSave(p) and 'Applied and saved' or 'Applied; preference save failed') end
+    return true
+  end
+  local function backgroundStart(selected)
+    if backgroundJob then backgroundJob.data:release();backgroundJob=nil end
+    local p,key,f
+    if selected then p=selected else f=io.open(dir..'/background-source');if not f then return end;p,key=f:read('*l','*l');f:close() end
+    if not p then return end
+    local raw
+    if not key then
+      f=io.open(p,'rb');if not f then error('Wallpaper is missing') end;raw=f:read(8*1024*1024+1);f:close();if not raw or #raw>8*1024*1024 then error('Wallpaper is too large') end
+      key=love.data.encode('string','hex',love.data.hash('sha256',raw))
+    end
+    if not key:match('^[0-9a-f]+$') or #key~=64 then return end
     local cache='.art-cache/'..key..'.rgb';f=io.open(cache,'rb')
-    if f then local raw=f:read(320*240*3+1);f:close();if raw and #raw==320*240*3 then local out=io.open(dir..'/background.rgb','wb');if out then out:write(raw);out:close();out=io.open(dir..'/background-ready','w');if out then out:write(key);out:close() end end;return end end
-    f=io.open(p,'rb');if not f then return end;local raw=f:read(8*1024*1024+1);f:close();if not raw or #raw>8*1024*1024 then return end
+    if f then local cached=f:read(320*240*3+1);f:close();if cached and #cached==320*240*3 then backgroundPublish(cached,key,p,selected~=nil);return end end
+    if not raw then f=io.open(p,'rb');if not f then return end;raw=f:read(8*1024*1024+1);f:close() end
+    if not raw or #raw>8*1024*1024 then return end
     local ok,data=pcall(function()return love.image.newImageData(love.filesystem.newFileData(raw,'background'))end)
-    if not ok then log('BACKGROUND_IMPORT_FAILED '..tostring(data));return end
-    local w,h=data:getDimensions();if w*h>4194304 or w>4096 or h>4096 then data:release();log('BACKGROUND_TOO_LARGE');return end
-    backgroundJob={data=data,w=w,h=h,y=0,rows={},key=key,cache=cache}
+    if not ok then log('BACKGROUND_IMPORT_FAILED '..tostring(data));if selected then error('Wallpaper image could not decode') end;return end
+    local w,h=data:getDimensions();if w*h>4194304 or w>4096 or h>4096 then data:release();if selected then error('Wallpaper exceeds 4 megapixels') end;return end
+    backgroundJob={data=data,w=w,h=h,y=0,rows={},key=key,cache=cache,path=p,save=selected~=nil}
+    if selected then wallpaperNotice(p,'Converting; controls remain available') end
   end
   local function backgroundStep()
     local j=backgroundJob;if not j then return end
     local scale=math.max(320/j.w,240/j.h);local ox=(j.w-320/scale)/2;local oy=(j.h-240/scale)/2
     for y=j.y,math.min(239,j.y+3) do local row={};for x=0,319 do local r,g,b,a=j.data:getPixel(math.min(j.w-1,math.floor(ox+x/scale)),math.min(j.h-1,math.floor(oy+y/scale)));a=a or 1;row[#row+1]=string.char(math.floor((r*a+.12*(1-a))*255+.5),math.floor((g*a+.13*(1-a))*255+.5),math.floor((b*a+.18*(1-a))*255+.5)) end;j.rows[#j.rows+1]=table.concat(row) end
     j.y=j.y+4;if j.y<240 then return end
-    j.data:release();local raw=table.concat(j.rows);local f=io.open(j.cache..'.tmp','wb');if f then f:write(raw);f:close();os.rename(j.cache..'.tmp',j.cache) end
-    f=io.open(dir..'/background.rgb.tmp','wb');if f then f:write(raw);f:close();os.rename(dir..'/background.rgb.tmp',dir..'/background.rgb');f=io.open(dir..'/background-ready','w');if f then f:write(j.key);f:close() end end
+    j.data:release();local raw=table.concat(j.rows)
+    local keys={};for _,k in ipairs(backgroundKeys) do if k~=j.key then keys[#keys+1]=k end end;keys[#keys+1]=j.key
+    while #keys>16 do local old=table.remove(keys,1);if old:match('^[a-f0-9]+$') and #old==64 then os.remove('.art-cache/'..old..'.rgb') end end;backgroundKeys=keys
+    local f=io.open(j.cache..'.tmp','wb');if f then f:write(raw);f:close();os.rename(j.cache..'.tmp',j.cache) end
+    if not backgroundPublish(raw,j.key,j.path,j.save) and j.save then wallpaperNotice(j.path,'Could not apply wallpaper') end
     backgroundJob=nil;log('BACKGROUND_IMPORTED')
   end
   local function indexOne()
@@ -430,6 +463,15 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
       end); log(ok and 'TAMA_ALERT_PLAY' or ('TAMA_ALERT_ERROR '..tostring(e))); return
     end
     if quitting then return end
+    if cmd=='wallpaper' then
+      local i=tonumber(arg);if not i or i%1~=0 then return end
+      if i==0 then
+        if not wallpaperSave('default') then wallpaperNotice('default','Could not save preference');return end
+        if backgroundJob then backgroundJob.data:release();backgroundJob=nil end
+        os.remove(dir..'/background.rgb');local f=io.open(dir..'/background-ready','w');if f then f:write('\n');f:close() end;wallpaperNotice('default','Default applied and saved')
+      elseif wallpaperFiles[i] then local ok=pcall(backgroundStart,wallpaperFiles[i]);if not ok then wallpaperNotice(wallpaperFiles[i],'Image unavailable or unsupported') end end
+      return
+    end
     if cmd=='display_idle' then efficiency.hidden=arg=='on';return end
     if cmd=='quit' then if source and not finishedBook then local ok,v=safe('tell',source.tell,source);if ok then pos=finite(v,0,864000,pos) end end;saveSession(); quitting=true; pending=nil; stop(); love.event.quit(); return end
     if cmd=='mark_add' or cmd=='mark_rename' or cmd=='mark_delete' or cmd=='mark_jump' then
@@ -953,7 +995,7 @@ local function gameSystem(p) return (p:match('^roms/([^/]+)/') or '?') end
 local active,pos,dur,vol,path=false,0,0,.65,''; Library.bookMessage=''; Library.mediaError=''; Library.chapter=''; Library.speed=1; Library.chapterTimer=false; local worker=false; local timerRemaining=0; local timerIndex=1; local timerOptions={0,900,1800,3600,7200}; local timerNames={'Off','15 min','30 min','60 min','120 min'}
 local function status()
  local f=io.open(ipc..'/status'); if not f then return end; local a,p,d,v,t,tm,err,ch,sp,ct,bm=f:read('*l','*l','*l','*l','*l','*l','*l','*l','*l','*l','*l'); f:close(); Library.bookMessage=bm or ''; Library.mediaError=err or ''; Library.chapter=ch or ''; Library.speed=tonumber(sp) or 1; if not Library.devChecked or now-Library.devChecked>=5000 then local dev=io.open('DeveloperLink/session.json');Library.devActive=false;if dev then local v=dev:read(2048) or '';dev:close();Library.devActive=v:match('\"active\":%s*true')~=nil end;Library.devChecked=now end;local bg=io.open(ipc..'/background-ready');if bg then Library.bgKey=bg:read('*l') or '';bg:close() end;Library.chapterTimer=ct=='chapter'; timerRemaining=tonumber(tm) or 0; if not t then return end
- active=a=='true'; pos=tonumber(p) or 0; dur=tonumber(d) or 0; vol=tonumber(v) or .65; path=t; worker=true
+ active=a=='true'; pos=tonumber(p) or 0; dur=tonumber(d) or 0; vol=tonumber(v) or .65; path=t; worker=true;if page=='wallpapers' and Library.wallpaperStatus then Library.wallpaperStatus() end
 end
 local function name(p) return Library.name(p) end
 local launchMessage=''; local result=io.open('game-result.txt','r'); if result then launchMessage=result:read('*l') or ''; result:close() end
@@ -1435,10 +1477,31 @@ function Q.storageCheck()
   Q.storageFree=Q.storageFormat(free);Q.storageTotal=Q.storageFormat(total);Q.message='Media filesystem / A to refresh'
  end
 end
+Q.wallpapers={};Q.wallpaperSel=1;Q.wallpaperMessage='';Q.wallpaperSelected='default'
+function Q.openWallpapers()
+ Q.wallpapers=list('wallpapers');Q.wallpaperSel=1;Q.wallpaperMessage='Images: Y2slay/wallpapers';page='wallpapers'
+end
+function Q.wallpaperStatus()
+ local f=io.open(ipc..'/wallpaper-selection');if f then Q.wallpaperSelected=f:read('*l') or 'default';local msg=f:read('*l');if msg and msg~='' then Q.wallpaperMessage=msg end;f:close() end
+end
+Library.wallpaperStatus=Q.wallpaperStatus
+function Q.wallpaperKey(k)
+ if k=='b' then page='settings';return end
+ if k=='up' or k=='down' then Q.wallpaperSel=wrap(Q.wallpaperSel,#Q.wallpapers+1,k=='up' and -1 or 1)
+ elseif k=='a' then command('wallpaper '..(Q.wallpaperSel-1));Q.wallpaperMessage='Applying...' end
+end
+function Q.drawWallpapers()
+ panel(12,29,296,181,false);local first=math.max(1,Q.wallpaperSel-4)
+ for j=first,math.min(#Q.wallpapers+1,first+4) do
+  local p=j==1 and 'default' or Q.wallpapers[j-1];local y=38+(j-first)*29
+  panel(20,y,280,26,j==Q.wallpaperSel);text((p==Q.wallpaperSelected and '* ' or '')..(j==1 and 'Default wallpaper' or p:match('[^/]+$')),28,y+4,264,ink,12)
+ end
+ text(Q.wallpaperMessage,22,189,276,muted,10)
+end
 Q.settingsCategories={{'Display','Brightness / themes','D9C5EB','9175B7','D'},{'Sound','Volume / timers','BCE2F0','639DB9','S'},{'Clock & power','Time / battery','D5E8D8','75A68A','C'},{'Storage','Library / space','F4D4E3','C385A7','F'},{'USB','File transfer','C7E8E7','65A6A5','U'},{'Maintenance','Recovery / tools','E2D9EE','9582AC','M'}}
 function Q.settingsItems()
  local g=Q.settingsGroup
- if g==1 then return {{'Brightness',Q.max and math.floor(Q.brightness*100/Q.max)..'%' or 'Unavailable','brightness'},{'Interface motion',motion and 'On' or 'Off','motion'},{'Themes','Open','themes'},{'Comfort mode',Q.comfort and 'On' or 'Off','comfort'},{'Quick settings','Open','quick'},{'Dark mode',darkMode and 'On' or 'Off','dark'}}
+ if g==1 then return {{'Brightness',Q.max and math.floor(Q.brightness*100/Q.max)..'%' or 'Unavailable','brightness'},{'Interface motion',motion and 'On' or 'Off','motion'},{'Themes','Open','themes'},{'Wallpaper','Choose image','wallpaper'},{'Comfort mode',Q.comfort and 'On' or 'Off','comfort'},{'Quick settings','Open','quick'},{'Dark mode',darkMode and 'On' or 'Off','dark'}}
  elseif g==2 then return {{'Media volume',math.floor(vol*100)..'%','volume'},{'Interface sounds',Q.sounds and 'On' or 'Off','sounds'},{'Music timer',Library.chapterTimer and 'End chapter' or timerRemaining>0 and math.ceil(timerRemaining/60)..' min' or 'Off','timer'}}
  elseif g==3 then return {{'Display clock',Q.clockSource=='unset' and 'Set time' or clockLabel,'clock'},{'Clock source',({unset='Not set',manual='Manual',wall='System',pet='Pokemon'})[Q.clockSource] or 'Unknown','info'},{'Battery',batteryLabel=='--' and 'Unavailable' or batteryLabel,'info'},{'Pocket / Watch mode','Open','pocket'},{'Power details / export','Open','power'}}
  elseif g==4 then return {{'Media files','Browse','files'},{'Games indexed',tostring(#games),'info'},{'Audio files indexed',tostring(#songs),'info'},{'Free space',Q.storageFree,'storage'},{'Total capacity',Q.storageTotal,'info'}}
@@ -1464,6 +1527,7 @@ function Q.settingsKey(k)
  elseif id=='timer' and (d~=0 or k=='a') then timerIndex=wrap(timerIndex,#timerOptions,d==-1 and -1 or 1);command('timer '..timerOptions[timerIndex])
  elseif k=='a' then
   if id=='themes' then page='themes'
+  elseif id=='wallpaper' then Q.openWallpapers()
   elseif id=='power' then Q.openPower()
   elseif id=='comfort' then Q.toggleComfort()
   elseif id=='sounds' then Q.toggleSounds()
@@ -1655,7 +1719,7 @@ local function draw()
   text('HOME',12,4,75,ink,12);center(clockLabel,112,4,96,ink,12)
   if Library.devActive then text('U',211,4,12,'319D91',12) elseif active then hint('note',208,3) end
   if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('pokeball',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
- else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
+ else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',wallpapers='Wallpaper',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
  soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
  if page=='home' then
@@ -1672,6 +1736,7 @@ local function draw()
  elseif page=='music' or page=='gba' then gridDraw(page)
  elseif page=='album' then drawAlbum()
  elseif page=='musictools' then Q.drawMedia()
+ elseif page=='wallpapers' then Q.drawWallpapers()
  elseif page=='powerdetails' then panel(12,29,296,170,false);for i,line in ipairs(Q.powerRows or {}) do text(line,22,37+(i-1)*21,276,ink,11) end;center(Q.message~='' and Q.message or 'A: export report  B: back',12,204,296,muted,10)
  elseif page=='booktools' then Q.drawBooks()
  elseif page=='player' then
@@ -1798,6 +1863,7 @@ local function keyRaw(k)
  end
  log('KEY '..tostring(k)); if k=='home' then if pocketMode=='idle' then Q.mode='';page='home' end;return end
  if pocketMode~='idle' then if Q.watch and k=='r2' then unlock('Pokemon care');backPage=pocketBack;page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
+ if page=='wallpapers' then Q.wallpaperKey(k);return end
  if page=='booktools' then Q.bookKey(k);return end
  if page=='musictools' then Q.mediaKey(k);return end
  if page=='powerdetails' then if k=='b' then page='settings' elseif k=='a' then local ok=os.execute('/usr/bin/python3 /usr/share/y2slay/power-report.py --export /media/data/local/home/Y2slay');Q.message=(ok==0 or ok==true) and 'Saved Power-details.json' or 'Export failed' end;return end
@@ -1859,7 +1925,7 @@ while running do
  tint=tintTo -- Do not regenerate large tinted panel surfaces on each animation frame.
  systemStatus(); petTick(); if game and page=='tamagame' and (game.submit or now>=game.untilTick) then if game.submit and now<game.untilTick and game.cursor==game.target then game.score=game.score+1 end; game.round=game.round+1; game.submit=false; game.target=math.random(3); game.untilTick=now+1800; if game.round>5 then Tama.reward(pet,game.score); notice('Caught '..game.score..'/5 stars!'); savePet(); game=nil; page='tama' end end
  local bgx,bgy=backgroundOffset()
- local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Library.bgKey or '',math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
+ local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Library.bgKey or '',Q.wallpaperSel,Q.wallpaperMessage,Q.wallpaperSelected,math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
  if now>=rpgNoticeUntil and (rpgNotice or Library.petNotice) then rpgNotice=nil;Library.petNotice=nil;lastFrame=nil end
  if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=1000 or elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
  if page=='pokemon' and Library.petReady then if Library.petRuntime then local f=io.open(ipc..'/pet-return','w');if f then f:write(backPage=='album' and 'music' or backPage,'\n',home,'\n',grids.gba.tab,'\n',grids.gba.sel,'\n',grids.music.tab,'\n',grids.music.sel,'\n');f:close() end end;running=false;code=43 end
@@ -1911,7 +1977,7 @@ cleanup() {
   fi
   rm -f "$Y2SLAY_IPC/commands" "$Y2SLAY_IPC/status" "$Y2SLAY_IPC/status.tmp" "$Y2SLAY_IPC/tracks" "$Y2SLAY_IPC/games" "$Y2SLAY_IPC/cover" "$Y2SLAY_IPC/cover.tmp" "$Y2SLAY_IPC/launch" "$Y2SLAY_IPC/launch.tmp"
   rm -f "$Y2SLAY_IPC/chapters" "$Y2SLAY_IPC/chapters.tmp" "$Y2SLAY_IPC/metadata" "$Y2SLAY_IPC/metadata.tmp" "$Y2SLAY_IPC/playlists" "$Y2SLAY_IPC/pet-return"
-  rm -f "$Y2SLAY_IPC/artwork.tsv" "$Y2SLAY_IPC/background-source" "$Y2SLAY_IPC/background-ready" "$Y2SLAY_IPC/background.rgb" "$Y2SLAY_IPC/background.rgb.tmp"
+  rm -f "$Y2SLAY_IPC/artwork.tsv" "$Y2SLAY_IPC/artwork-cache.tsv" "$Y2SLAY_IPC/wallpapers" "$Y2SLAY_IPC/wallpaper-selection" "$Y2SLAY_IPC/wallpaper-selection.tmp" "$Y2SLAY_IPC/wallpaper-cache-keys" "$Y2SLAY_IPC/background-source" "$Y2SLAY_IPC/background-ready" "$Y2SLAY_IPC/background.rgb" "$Y2SLAY_IPC/background.rgb.tmp"
   rm -rf "$Y2SLAY_IPC/thumbs"
   rmdir "$Y2SLAY_IPC" 2>/dev/null || true
 }

@@ -22,7 +22,7 @@ class M4BBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); q=p/'qemu-mipsel'
             # Strip QEMU arguments only for local host FFmpeg execution.
-            q.write_text('#!/bin/sh\nshift 6\nexec "$@"\n');q.chmod(0o755)
+            q.write_text('#!/bin/sh\nwhile [ "$1" = -cpu ] || [ "$1" = -L ] || [ "$1" = -E ]; do shift 2; done\nexec "$@"\n');q.chmod(0o755)
             env=dict(os.environ,PATH=str(p)+':'+os.environ['PATH'])
             args=['bash',str(BASE/'scripts/test-m4b-target.sh'),str(p),shutil.which('ffmpeg'),str(p/'fixtures')]
             ok=subprocess.run(args,env=env,capture_output=True,text=True,timeout=40)
@@ -31,4 +31,4 @@ class M4BBuildTests(unittest.TestCase):
             q.write_text('#!/bin/sh\nexit 0\n')
             bad=subprocess.run(args,env=env,capture_output=True,text=True,timeout=40)
             self.assertNotEqual(bad.returncode,0)
-            self.assertIn('invalid PCM',bad.stderr)
+            self.assertIn('returned no audio',bad.stderr)

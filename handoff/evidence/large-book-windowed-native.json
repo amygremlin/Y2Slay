@@ -1,0 +1,135 @@
+{
+  "hardware_test": false,
+  "fixtures": [
+    {
+      "name": "aac-43000s.m4b",
+      "bytes": 695413567,
+      "sha256": "ae710e76c1f3d38c5255d925d33720a0601c71c0899ee211c0e8853f68e40ea3",
+      "duration_seconds": 43000,
+      "codec": "aac"
+    },
+    {
+      "name": "aac-72000s.m4b",
+      "bytes": 1164412329,
+      "sha256": "bf9c17ba9bf5dd8e9cfc4d23adce73b05c2f755ae1010c818de0f912db8b02e9",
+      "duration_seconds": 72000,
+      "codec": "aac"
+    },
+    {
+      "name": "alac-4225s.m4b",
+      "bytes": 755047352,
+      "sha256": "e0f0c1aae97e4e28be99d1283ad02ef78bbf3f1d7ae360f6250f4cea818a3978",
+      "duration_seconds": 4225,
+      "codec": "alac"
+    }
+  ],
+  "tests": [
+    {
+      "file": "aac-43000s.m4b",
+      "seek_seconds": 0,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2662,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 21784,
+      "max_window_bytes": 8388608,
+      "input_bytes": 695413567
+    },
+    {
+      "file": "aac-43000s.m4b",
+      "seek_seconds": 21500.0,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.3148,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 22172,
+      "max_window_bytes": 8388608,
+      "input_bytes": 695413567
+    },
+    {
+      "file": "aac-43000s.m4b",
+      "seek_seconds": 42999,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2645,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 21984,
+      "max_window_bytes": 8388608,
+      "input_bytes": 695413567
+    },
+    {
+      "file": "aac-72000s.m4b",
+      "seek_seconds": 0,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2656,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 22132,
+      "max_window_bytes": 8388608,
+      "input_bytes": 1164412329
+    },
+    {
+      "file": "aac-72000s.m4b",
+      "seek_seconds": 36000.0,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.265,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 21968,
+      "max_window_bytes": 8388608,
+      "input_bytes": 1164412329
+    },
+    {
+      "file": "aac-72000s.m4b",
+      "seek_seconds": 71999,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.3146,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 21928,
+      "max_window_bytes": 8388608,
+      "input_bytes": 1164412329
+    },
+    {
+      "file": "alac-4225s.m4b",
+      "seek_seconds": 0,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2663,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 19236,
+      "max_window_bytes": 8388608,
+      "input_bytes": 755047352
+    },
+    {
+      "file": "alac-4225s.m4b",
+      "seek_seconds": 2112.5,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2146,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 19152,
+      "max_window_bytes": 8388608,
+      "input_bytes": 755047352
+    },
+    {
+      "file": "alac-4225s.m4b",
+      "seek_seconds": 4224,
+      "pcm_bytes": 64000,
+      "elapsed_seconds": 0.2149,
+      "reader_peak_kib": 13440,
+      "decoder_peak_kib": 19276,
+      "max_window_bytes": 8388608,
+      "input_bytes": 755047352
+    }
+  ],
+  "format": "dense AAC/ALAC MP4, no sparse media padding",
+  "native_reader": {
+    "codec": "mp4a",
+    "samples": 3098403,
+    "duration": 72000.0,
+    "packet": [
+      1151958794,
+      373
+    ],
+    "max_window_bytes": 8388608,
+    "python_pointer_bits": 32,
+    "skip": 0.06775510204081632,
+    "window_seconds": 0.5,
+    "window_end": 71999.5,
+    "decoded_pcm_bytes": 64000
+  },
+  "status": "passed"
+}

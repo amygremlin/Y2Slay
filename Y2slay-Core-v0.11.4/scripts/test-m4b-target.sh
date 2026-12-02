@@ -10,7 +10,7 @@ for codec in aac alac; do
     input="$work/$codec.m4b";[[ $variant = small ]] || input="$work/$codec-large.m4b"
     for seek in 0 0.5; do
         raw="$work/$codec-$seek.raw"
-        timeout 30 qemu-mipsel -cpu XBurstR2 -L "$root" -E LD_BIND_NOW=1 "$decoder" -nostdin -v error -max_alloc 33554432 -protocol_whitelist file,pipe -threads 1 -ss "$seek" -ignore_chapters 1 -i "$input" -map 0:a:0 -vn -sn -dn -ac 2 -ar 32000 -c:a pcm_s16le -f s16le pipe:1 > "$raw"
+        timeout -k 2 30 python3 "$(dirname "$0")/../overlay/usr/share/y2slay/m4b_decode.py" --qemu "$(command -v qemu-mipsel)" --sysroot "$root" --decoder "$decoder" --start "$seek" "$input" > "$raw"
         python3 - "$raw" "$seek" "$codec/$variant" <<'PY'
 import sys
 from pathlib import Path

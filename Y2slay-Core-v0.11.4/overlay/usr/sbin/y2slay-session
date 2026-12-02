@@ -47,6 +47,13 @@ mkdir -p "$ROOT" || exec /usr/sbin/y2slay-recovery
 # Explicit new update entry point; immutable built-in shell is the seed.
 stock07=2061c938fb1d1fcd71b8b91ddbd9b1a8fdc51d5500ad4ac86d2dcd91b03bfd3a
 installed=$(sha256sum "$ROOT/launch.sh" 2>/dev/null | cut -d ' ' -f1)
+# Exact delivered device-regression launcher; migrate generated code only.
+if [ "$installed" = 721c208b551c64c682d4b199fc858a79c3cccab290dd4d538d3a4aec1136492b ] || [ "$installed" = a6b7a34565d10a26e78101015081919957d02b1513e125976e0fd31cd4c311e5 ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre-foundation-backup.sh" &&
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" &&
+    mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+    rm -f "$ROOT/.launcher-code-version"
+fi
 # Exact delivered device-polish launcher; leave custom launchers intact.
 if [ "$installed" = 6f905ea39b4c7faa65539cc3c018fba2758150ed07dee9771853243fbaafc44e ] || [ "$installed" = 1bcff918d2aeb1d203472654f36ad2fd528ad352c8a89918eec9f8ea079c667a ]; then
     cp "$ROOT/launch.sh" "$ROOT/launch.pre-device-repair-backup.sh" &&
