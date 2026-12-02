@@ -1,0 +1,10 @@
+test_foreground_only_cadence (test_rc15.NativeClipTests.test_foreground_only_cadence) ... ok
+test_select_event_mapping (test_rc15.NativeClipTests.test_select_event_mapping) ... ok
+test_signed_viewport (test_rc15.NativeClipTests.test_signed_viewport) ... ok
+test_lighting_and_clock_confirmation (test_rc15.RC15Tests.test_lighting_and_clock_confirmation) ... ok
+test_six_biomes_scroll_and_no_save_mutation (test_rc15.RC15Tests.test_six_biomes_scroll_and_no_save_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.963s
+
+OK

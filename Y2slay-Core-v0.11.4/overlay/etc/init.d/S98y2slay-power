@@ -1,0 +1,21 @@
+#!/bin/sh
+PID=/var/run/y2slay-power.pid
+case "$1" in
+ start)
+    mkdir -p /run/y2slay/power || exit 1
+    chown od:users /run/y2slay /run/y2slay/power
+    chmod 0755 /run/y2slay
+    chmod 0700 /run/y2slay/power
+    /sbin/start-stop-daemon -S -b -m -p "$PID" -c od:users -x /usr/sbin/y2slay-power
+    ;;
+ stop)
+    /sbin/start-stop-daemon -K -q -p "$PID" || true
+    # Give the daemon its normal TERM cleanup before S90brightness stores state.
+    if [ -r "$PID" ]; then
+        p=$(cat "$PID"); n=0
+        case "$p" in ''|*[!0-9]*) :;; *) while kill -0 "$p" 2>/dev/null && [ "$n" -lt 3 ]; do sleep 1; n=$((n+1)); done;; esac
+    fi
+    rm -f "$PID"
+    ;;
+ *) exit 0;;
+esac

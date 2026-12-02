@@ -1,0 +1,60 @@
+test_already_adaptive (test_cpu_policy.PolicyTests.test_already_adaptive) ... ok
+test_bad_or_incomplete_measurements (test_cpu_policy.PolicyTests.test_bad_or_incomplete_measurements) ... ok
+test_inventory_deduplicates_and_preserves_bytes (test_cpu_policy.PolicyTests.test_inventory_deduplicates_and_preserves_bytes) ... ok
+test_legacy_policy_fallback_and_no_write_permission (test_cpu_policy.PolicyTests.test_legacy_policy_fallback_and_no_write_permission) ... ok
+test_low_load_only_suggests_review (test_cpu_policy.PolicyTests.test_low_load_only_suggests_review) ... ok
+test_missing_multiple_and_bad_bounds (test_cpu_policy.PolicyTests.test_missing_multiple_and_bad_bounds) ... ok
+test_normal_runtime_no_new_service (test_cpu_policy.PolicyTests.test_normal_runtime_no_new_service) ... ok
+test_protected_workloads (test_cpu_policy.PolicyTests.test_protected_workloads) ... ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_recorder_start_and_release_marker (test_benchmark.BenchmarkTests.test_no_normal_recorder_start_and_release_marker) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=14097.56 69530.59
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+test_already_dark_refuses (test_power.PowerTests.test_already_dark_refuses) ... ok
+test_bad_request_and_future_timestamp (test_power.PowerTests.test_bad_request_and_future_timestamp) ... ok
+test_crash_lease_expires (test_power.PowerTests.test_crash_lease_expires) ... ok
+test_external_brightness_wakes (test_power.PowerTests.test_external_brightness_wakes) ... ok
+test_heartbeat (test_power.PowerTests.test_heartbeat) ... ok
+test_lock_wake (test_power.PowerTests.test_lock_wake) ... ok
+test_missing_brightness (test_power.PowerTests.test_missing_brightness) ... ok
+test_renew (test_power.PowerTests.test_renew) ... ok
+test_restore_snapshot_after_interruption (test_power.PowerTests.test_restore_snapshot_after_interruption) ... ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.397s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.

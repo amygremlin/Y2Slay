@@ -1,0 +1,11 @@
+# Y2slay 1.0 kernel source checksum hotfix
+
+The uploaded Y2slay-1-2.zip proves the 32-bit host C/C++ probes passed. Buildroot completed host-gcc-initial and then failed at linux-headers download with `ERROR: No hash found for 757263488386.tar.gz`. The pinned Buildroot recipe uses a separate `LINUX_HEADERS_CUSTOM_TARBALL_LOCATION` variable for headers; the existing `LINUX_TARBALL` override only affected the kernel. The original linux.hash does not contain this custom release archive and the linux-headers.hash path is a symlink to it.
+
+The baseline builder now fetches the exact full Linux Git commit using a shallow Git fetch with object checking, verifies the fetched commit and object graph, generates a local tar.gz from the verified commit, and records the commit, tree, local archive SHA-256 and byte size. Both packages use the same full-commit name and local download directory. A temporary checksum line in the shared hash table enables ordinary Buildroot checksum verification for that archive, without globally disabling checks. The original hash table is restored in a finally block. Both `linux-headers-source` and `linux-source` are required before the full build begins. The saved SDK and reconstructed config are unchanged. The generated archive checksum is not asserted to be the original GitHub tarball checksum.
+
+## Installation
+Upload Y2slay-Core-v1.0.0-rc1-kernel-sourcefix.zip to the repository root, replace .github/workflows/kernel-baseline.yml with the supplied matching workflow, and rerun Y2slay 1.0 kernel baseline (not flashable). Keep the prior Core archive and regular image workflow if you want to leave the rescue build unchanged. The matching regular workflow is optional and points to the new archive. Send the resulting baseline artifact, even on failure. Do not flash the raw products.
+
+## Validation limits
+22 focused tests passed, including a real local Git fetch/archive fixture, shared checksum table restoration, preflight failure, archive tampering, configuration and export tests. The exact GitHub fetch, actual Buildroot download preflight, native cross-compilation, full image assembly and hardware compatibility have not been exercised locally. No runtime or emulator modifications. No new flashable image.

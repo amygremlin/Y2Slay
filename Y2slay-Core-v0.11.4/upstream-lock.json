@@ -1,0 +1,11 @@
+{
+  "rootfs_sha256": "4ace023b9ea566e025e926e5a1106bcb60d38f8c1251acea84e9d5d16eee2173",
+  "files": {
+    "etc/init.d/rcS": "50a3b628323f388e0881dfdfede22cd948d437d57ef83ecad3a0549d63d28bb5",
+    "etc/init.d/rcK": "417bd1ffc15c49263ae0fafe83a8f9a9e5ba5d0e0df3ec954f44af560bcfc465",
+    "etc/init.d/S49dropbear-keys.sh": "91ba2561e297293c04c05a4cb8ce67f5ebc7c5824b3ce9af6d9f73fe2894ebbb",
+    "usr/sbin/frontend_start": "ced4e7541f6e4683e9ceb488d1e951047d8a80c33dd14e6571bc627d074b75a8",
+    "usr/share/opendingux/loading.png": "4f602d78710a4fd6d5073d202fa81bd111665dd4cdadd907851e6cd0009c196d",
+    "usr/sbin/fbsplash": "4ada286dac516cb22979f729d1d0ed20822951c661ec39455a35d3b417066fb8"
+  }
+}

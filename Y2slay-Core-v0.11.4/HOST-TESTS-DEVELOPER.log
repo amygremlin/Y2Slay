@@ -1,0 +1,222 @@
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1117.42 5412.65
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+test_comfort_exit_restore_and_actual_dim (test_comfort.ComfortTests.test_comfort_exit_restore_and_actual_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1117.60 5413.37
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1117.73 5413.89
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_comfort_restores_on_toggle (test_comfort.ComfortTests.test_comfort_restores_on_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1117.89 5414.53
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_missing_brightness_and_preexisting_dim (test_comfort.ComfortTests.test_missing_brightness_and_preexisting_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1118.05 5415.17
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1118.18 5415.70
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_sounds_toggle_persists (test_comfort.ComfortTests.test_sounds_toggle_persists) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1118.35 5416.35
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY b
+SDL1 TRANSITION settings -> home
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1118.49 5416.91
+SDL1 KEY right
+SDL1 KEY left
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_synth_cached_and_independent (test_comfort.SoundWorkerTests.test_synth_cached_and_independent) ... WORKER READY
+ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_recorder_start_and_release_marker (test_benchmark.BenchmarkTests.test_no_normal_recorder_start_and_release_marker) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+test_patch_preserves_stock_usb (test_usb_audit.USBInventoryTests.test_patch_preserves_stock_usb) ... ok
+test_usb_inventory_and_generic_init_reference (test_usb_audit.USBInventoryTests.test_usb_inventory_and_generic_init_reference) ... ok
+test_idle_cadence_checkpoint_and_defer_index (test_efficiency.EfficiencyTests.test_idle_cadence_checkpoint_and_defer_index) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_r2_ignored_in_library_and_player_then_home_opens (test_efficiency.EfficiencyTests.test_r2_ignored_in_library_and_player_then_home_opens) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1118.80 5418.19
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_seed_once_and_repair (test_efficiency.EfficiencyTests.test_seed_once_and_repair) ... ok
+test_exclusive_lock (test_pet_bridge.PetBridgeTests.test_exclusive_lock) ... ok
+test_missing_optin_and_symlink (test_pet_bridge.PetBridgeTests.test_missing_optin_and_symlink) ... ok
+test_native_adapter_cwd_env_and_error (test_pet_bridge.PetBridgeTests.test_native_adapter_cwd_env_and_error) ... ok
+test_r2_launches_installed_pet_and_quits_audio (test_pet_bridge.PetBridgeTests.test_r2_launches_installed_pet_and_quits_audio) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1120.08 5422.86
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_shell_exclusive_pet_handoff (test_pet_bridge.PetBridgeTests.test_shell_exclusive_pet_handoff) ... ok
+test_ui_missing_does_not_touch_legacy (test_pet_bridge.PetBridgeTests.test_ui_missing_does_not_touch_legacy) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1122.28 5433.62
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 KEY b
+SDL1 TRANSITION pokemon -> home
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_pocket_cases (test_shell.ShellTests.test_pocket_cases) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1122.44 5434.28
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 1122460
+SDL1 POCKET_LOCKED
+SDL1 KEY right
+SDL1 KEY start
+SDL1 KEY r
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1122.62 5435.01
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 1122640
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=1122.80 5435.69
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_native_media_chord_and_command_c_cpp (test_background_audio.BackgroundTests.test_native_media_chord_and_command_c_cpp) ... ok
+test_shell_handoff_worker_lifetime (test_background_audio.BackgroundTests.test_shell_handoff_worker_lifetime) ... ok
+test_worker_media_gain_clamps_and_persists (test_background_audio.BackgroundTests.test_worker_media_gain_clamps_and_persists) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 16.405s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.

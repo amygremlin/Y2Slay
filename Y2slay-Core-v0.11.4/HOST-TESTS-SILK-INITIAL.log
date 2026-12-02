@@ -1,0 +1,250 @@
+test_pocket_cases (test_shell.ShellTests.test_pocket_cases) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2170.37 10620.97
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 2170380
+SDL1 POCKET_LOCKED
+SDL1 KEY right
+SDL1 KEY start
+SDL1 KEY r
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2170.56 10621.74
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 2170580
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2170.74 10622.45
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_idle_home_and_quick_without_usb_probe (test_pearl_polish.PearlPolishTests.test_idle_home_and_quick_without_usb_probe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2170.90 10623.10
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_previous_shell_migration_and_version (test_pearl_polish.PearlPolishTests.test_previous_shell_migration_and_version) ... ok
+test_comfort_exit_restore_and_actual_dim (test_comfort.ComfortTests.test_comfort_exit_restore_and_actual_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.07 10623.77
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.21 10624.32
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_comfort_restores_on_toggle (test_comfort.ComfortTests.test_comfort_restores_on_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.37 10624.98
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_missing_brightness_and_preexisting_dim (test_comfort.ComfortTests.test_missing_brightness_and_preexisting_dim) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.56 10625.73
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.69 10626.28
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_sounds_toggle_persists (test_comfort.ComfortTests.test_sounds_toggle_persists) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2171.86 10626.94
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY a
+SDL1 KEY b
+SDL1 TRANSITION settings -> home
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.00 10627.49
+SDL1 KEY right
+SDL1 KEY left
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_synth_cached_and_independent (test_comfort.SoundWorkerTests.test_synth_cached_and_independent) ... WORKER READY
+ok
+test_brightness_never_zero_and_missing_device_safe (test_collection_polish.CollectionPolishTests.test_brightness_never_zero_and_missing_device_safe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.18 10628.24
+SDL1 KEY up
+SDL1 KEY left
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.31 10628.76
+SDL1 KEY up
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_failed_save_keeps_old_preferences (test_collection_polish.CollectionPolishTests.test_failed_save_keeps_old_preferences) ... ok
+test_favourite_and_move_via_ui_launch_original_rom (test_collection_polish.CollectionPolishTests.test_favourite_and_move_via_ui_launch_original_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.50 10629.51
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_order_title_favourites_roundtrip_and_stable_art (test_collection_polish.CollectionPolishTests.test_order_title_favourites_roundtrip_and_stable_art) ... ok
+test_quick_settings_media_and_timer_no_toggle (test_collection_polish.CollectionPolishTests.test_quick_settings_media_and_timer_no_toggle) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.74 10630.47
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY down
+SDL1 KEY right
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_rename_ui_and_original_launch (test_collection_polish.CollectionPolishTests.test_rename_ui_and_original_launch) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2172.92 10631.16
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY start
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 KEY a
+SDL1 KEY left
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_usb_home (unittest.loader._FailedTest.test_usb_home) ... ERROR
+test_client_rejects_inactive (test_developer_link.DeveloperTests.test_client_rejects_inactive) ... ok
+test_client_roundtrip_fake_transport (test_developer_link.DeveloperTests.test_client_roundtrip_fake_transport) ... ok
+test_dead_owner_blocks_work (test_developer_link.DeveloperTests.test_dead_owner_blocks_work) ... ok
+test_no_boot_service_or_session_worker (test_developer_link.DeveloperTests.test_no_boot_service_or_session_worker) ... ok
+test_owner_identity (test_developer_link.DeveloperTests.test_owner_identity) ... ok
+test_serve_once_and_close (test_developer_link.DeveloperTests.test_serve_once_and_close) ... ok
+test_snapshot_does_not_collect_save (test_developer_link.DeveloperTests.test_snapshot_does_not_collect_save) ... ok
+test_ui_explicit_start_and_close (test_developer_link.DeveloperTests.test_ui_explicit_start_and_close) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2173.14 10632.07
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY up
+SDL1 KEY up
+SDL1 KEY a
+SDL1 TRANSITION settings -> developer
+SDL1 TRANSITION developer -> settings
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_validation (test_developer_link.DeveloperTests.test_validation) ... ok
+
+======================================================================
+ERROR: test_usb_home (unittest.loader._FailedTest.test_usb_home)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_usb_home
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'test_usb_home'
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.996s
+
+FAILED (errors=1)

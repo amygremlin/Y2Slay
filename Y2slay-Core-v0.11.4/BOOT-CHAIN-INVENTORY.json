@@ -1,0 +1,67 @@
+{
+  "prepartition_sha256": "0e60bcf93eebc8bc2bafdca422afce3d59095c760304e233e80835f7e934b23a",
+  "boot_files": {
+    "MININI~1   ": {
+      "bytes": 72164,
+      "sha256": "86cb40a66b92a196b39edabfe01e78b1f9f841941d75afba3bc5b2ef63b7abae"
+    },
+    "MININI~1SHA": {
+      "bytes": 41,
+      "sha256": "9560d4875526b781daf1dfaf3c0e019fb230845d492f00937635083af6ace4e9"
+    },
+    "MODULE~1SQU": {
+      "bytes": 2670592,
+      "sha256": "a26b0e653e195e1757faa6bef6723a74ff1f8279a2eb6f96e4c25dba50f33af0"
+    },
+    "MODULE~1SHA": {
+      "bytes": 41,
+      "sha256": "3c588260d194b1ebd8c9d4a1df607b844c09f89c700ce364d8a4190d257f56e5"
+    },
+    "ROOTFS~1SQU": {
+      "bytes": 79921152,
+      "sha256": "4ace023b9ea566e025e926e5a1106bcb60d38f8c1251acea84e9d5d16eee2173"
+    },
+    "ROOTFS~1SHA": {
+      "bytes": 41,
+      "sha256": "6fea6f69d5f842ce5105d931cbd7faf9a981515e91bbfbc222e06e75e8e9a131"
+    },
+    "UZIMAGE BIN": {
+      "bytes": 3135773,
+      "sha256": "01287ca748bef7938896510337d3db39da6468198eb2bc2883ff193f2fe8413c"
+    },
+    "UZIMAG~1SHA": {
+      "bytes": 41,
+      "sha256": "595578047aa90d8fc706233617f0870408760b4f496f1fc0e722d702dfa953dd"
+    }
+  },
+  "kernel": {
+    "name": "Linux-5.17.0-opendingux",
+    "payload_bytes": 3117744,
+    "load_address": "0x81000000",
+    "entry_address": "0x81000000",
+    "timestamp": 1663811288,
+    "header_and_payload_crc": "verified",
+    "appended_dtb_sha256": "ab0185b46071fe8354fb9bb9eb4d5c096bdbb5a9c03b6ccadbe6a6b6a1bed6d4",
+    "device_tree": {
+      "compatible": [
+        "ylm,rg280v",
+        "ingenic,jz4770"
+      ],
+      "model": [
+        "Anbernic RG-280V"
+      ],
+      "stdout-path": [
+        "serial2:57600n8"
+      ]
+    }
+  },
+  "bootloader_literal_strings_present": [
+    "splash",
+    "logo.nologo",
+    "console=tty0",
+    "console=ttyS2,57600",
+    "init=/mininit-syspart",
+    "earlycon"
+  ],
+  "note": "Literal strings do not establish active kernel arguments. Read /proc/cmdline on hardware. No boot files modified."
+}

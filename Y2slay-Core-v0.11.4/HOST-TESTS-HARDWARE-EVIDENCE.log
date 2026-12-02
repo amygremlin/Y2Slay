@@ -1,0 +1,251 @@
+test_boot_analyser_strips_fbv_control_prefix (test_hardware_evidence.EvidenceTests.test_boot_analyser_strips_fbv_control_prefix) ... ok
+test_catalog_avoids_resume_and_json_imports (test_hardware_evidence.EvidenceTests.test_catalog_avoids_resume_and_json_imports) ... ok
+test_no_automatic_cpu_trial (test_hardware_evidence.EvidenceTests.test_no_automatic_cpu_trial) ... ok
+test_interruption_restores (test_hardware_evidence.TrialTests.test_interruption_restores) ... ok
+test_preflight_and_rollback (test_hardware_evidence.TrialTests.test_preflight_and_rollback) ... ok
+test_readback_failure_restores (test_hardware_evidence.TrialTests.test_readback_failure_restores) ... ok
+test_refuse_changed_stock (test_hardware_evidence.TrialTests.test_refuse_changed_stock) ... ok
+test_reject_unknown_board_and_permissions (test_hardware_evidence.TrialTests.test_reject_unknown_board_and_permissions) ... ok
+test_voltage_render_and_percent_precedence (test_hardware_evidence.VoltageTests.test_voltage_render_and_percent_precedence) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_cli_empty_catalog (test_lean_core.LeanCoreTests.test_cli_empty_catalog) ... ok
+test_combined_catalog (test_lean_core.LeanCoreTests.test_combined_catalog) ... CATALOG games=2 tracks=5 playlists=1
+CATALOG games=2 tracks=4 playlists=1
+ok
+test_no_clock_reads_for_empty_attention (test_lean_core.LeanCoreTests.test_no_clock_reads_for_empty_attention) ... ok
+test_watchdog_no_duplicate_heartbeat (test_lean_core.LeanCoreTests.test_watchdog_no_duplicate_heartbeat) ... ok
+test_already_adaptive (test_cpu_policy.PolicyTests.test_already_adaptive) ... ok
+test_bad_or_incomplete_measurements (test_cpu_policy.PolicyTests.test_bad_or_incomplete_measurements) ... ok
+test_inventory_deduplicates_and_preserves_bytes (test_cpu_policy.PolicyTests.test_inventory_deduplicates_and_preserves_bytes) ... ok
+test_legacy_policy_fallback_and_no_write_permission (test_cpu_policy.PolicyTests.test_legacy_policy_fallback_and_no_write_permission) ... ok
+test_low_load_only_suggests_review (test_cpu_policy.PolicyTests.test_low_load_only_suggests_review) ... ok
+test_missing_multiple_and_bad_bounds (test_cpu_policy.PolicyTests.test_missing_multiple_and_bad_bounds) ... ok
+test_normal_runtime_no_new_service (test_cpu_policy.PolicyTests.test_normal_runtime_no_new_service) ... ok
+test_protected_workloads (test_cpu_policy.PolicyTests.test_protected_workloads) ... ok
+test_battery_report_fresh_and_stale_and_zero (test_alignment_polish.AlignmentPolishTests.test_battery_report_fresh_and_stale_and_zero) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_display_clock_editor_and_elapsed_minutes (test_alignment_polish.AlignmentPolishTests.test_display_clock_editor_and_elapsed_minutes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 TRANSITION settings -> clock
+SDL1 TRANSITION clock -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_music_back_on_right (test_alignment_polish.AlignmentPolishTests.test_music_back_on_right) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_symmetric_home_cover_and_footer (test_alignment_polish.AlignmentPolishTests.test_symmetric_home_cover_and_footer) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_landscape_and_portrait_fit_in_both_art_sizes (test_alignment_polish.ArtworkAspectTests.test_landscape_and_portrait_fit_in_both_art_sizes) ... WORKER READY
+WORKER TRACK Music/Z.mp3
+WORKER COVER Music/Z.mp3 FF0000 bytes=19200
+WORKER TRACK Music/A.mp3
+WORKER COVER Music/A.mp3 FF0000 bytes=19200
+ok
+test_lost_lease_wakes_without_renewal (test_quiet_standby.QuietStandbyTests.test_lost_lease_wakes_without_renewal) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15990.64 78757.59
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15990660
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Screen lease lost
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_malformed_ack_wakes (test_quiet_standby.QuietStandbyTests.test_malformed_ack_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15990.75 78757.91
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15990770
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Screen lease lost
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_migration_raw_and_patched (test_quiet_standby.QuietStandbyTests.test_migration_raw_and_patched) ... ok
+test_regular_pocket_cadence_unchanged (test_quiet_standby.QuietStandbyTests.test_regular_pocket_cadence_unchanged) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15990.86 78758.24
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY a
+SDL1 POCKET_REQUEST 15990870
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_audio_heartbeat_wakes (test_quiet_standby.QuietStandbyTests.test_stale_audio_heartbeat_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15990.95 78758.51
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15990960
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Pet or clock needs checking
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_stale_power_heartbeat_wakes (test_quiet_standby.QuietStandbyTests.test_stale_power_heartbeat_wakes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15991.05 78758.81
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15991080
+SDL1 POCKET_LOCKED
+SDL1 POCKET_WAKE Power service stopped
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_hold_start_switches_to_fast_checks (test_quiet_standby.QuietStandbyTests.test_watch_hold_start_switches_to_fast_checks) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15991.21 78759.28
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15991220
+SDL1 POCKET_LOCKED
+SDL1 KEY start
+SDL1 POCKET_WAKE Unlocked
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_watch_stable_cadence_and_r2 (test_quiet_standby.QuietStandbyTests.test_watch_stable_cadence_and_r2) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=15991.31 78759.58
+SDL1 KEY x
+SDL1 TRANSITION home -> pocket
+SDL1 KEY y
+SDL1 POCKET_REQUEST 15991330
+SDL1 POCKET_LOCKED
+SDL1 KEY r2
+SDL1 POCKET_WAKE Pokemon care
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_recorder_start_and_release_marker (test_benchmark.BenchmarkTests.test_no_normal_recorder_start_and_release_marker) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 2.788s
+
+OK
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.

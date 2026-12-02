@@ -1,0 +1,43 @@
+# Development progress — 2 December 2026
+
+Branch: `codex/kernel-baseline-sourcefix`; draft PR: https://github.com/amygremlin/Y2Slay/pull/1
+
+Read `HANDOFF.md` for release constraints. The supplied sourcefix archive has
+been imported as 790 tracked files, with file bytes compared to the archive.
+Executable permissions and all seven vendored documentation/license files
+excluded by an inherited ignore rule were preserved. Current workflows build
+the tracked tree. Historical archives and historical workflows remain available.
+
+Current-instance validation:
+
+- Full host regression suite: **351 tests passed in 43.278 seconds**, no failures or skips, with the hash-verified RC1.5 pet installation package. See `evidence/current-host-tests.log`. This includes the kernel tests and tracked-workflow guard.
+- The pinned 2022-09-22 SDK downloaded and passed SHA-256 verification.
+- The pinned Buildroot checkout recovered the SDK release configuration with
+  zero kernel-setting differences from `od_gcw0_defconfig`.
+- Real exact-commit Linux fetch and `git fsck --full --no-reflogs` succeeded.
+  Source tree: `ccb6ba11bba45434d76f26bdc9fa9c40f26c1d28`.
+- Generated Linux archive: 202067088 bytes, SHA-256
+  `49a67b008e3d45c9c0de7662e94b0940323649f96a4d115f9a63779d71b4a2ba`.
+  This is evidence for the generated archive, not a newly invented upstream pin.
+- Local Buildroot source preflight stopped on missing cpio, rsync, bc and hg.
+  Its temporary checksum-table edit was restored. No local compiler success
+  is claimed. Mercurial was added explicitly to the CI dependencies.
+
+Runs dispatched against initial import commit `f316c00`:
+
+- Baseline: https://github.com/amygremlin/Y2Slay/actions/runs/46798046711
+- Stock rescue image: https://github.com/amygremlin/Y2Slay/actions/runs/46798110117
+
+Both runs were in progress when this note was written. The baseline had passed
+stock inspection, source-reference collection and 32-bit compiler/runtime
+probes. Inspect final results before claiming compilation or image success.
+Subsequent commits preserve vendored documentation, add the development guard
+and instructions, and declare Mercurial explicitly.
+
+The environment draft saves startup instructions and the observed GitHub log
+and artifact destination hosts. Draft saving does not apply or publish those
+changes. Direct log/artifact downloads remained blocked by the active network
+policy; Actions metadata and Git operations worked with existing authentication.
+
+No runtime features, artwork, save ownership, power policy or kernel branding
+were changed. No hardware qualification or flashable-image success is claimed.

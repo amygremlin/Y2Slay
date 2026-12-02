@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=GBC
+Comment=Gambatte-DMS emulator
+Exec=gambatte-dms.retrofw
+Terminal=false
+Type=Application
+StartupNotify=true
+Icon=gambatte_gbc
+Categories=emulators.systems;
+X-OD-Manual=manual.txt
+X-OD-Selector=/home/retrofw/roms/gbc
+X-OD-Filter=.zip,.gbc

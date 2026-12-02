@@ -1,0 +1,27 @@
+{
+  "name": "Linux-5.17.0-opendingux",
+  "payload_bytes": 3117744,
+  "load_address": "0x81000000",
+  "entry_address": "0x81000000",
+  "timestamp": 1663811288,
+  "header_and_payload_crc": "verified",
+  "appended_dtb_sha256": "ab0185b46071fe8354fb9bb9eb4d5c096bdbb5a9c03b6ccadbe6a6b6a1bed6d4",
+  "device_tree": {
+    "compatible": [
+      "ylm,rg280v",
+      "ingenic,jz4770"
+    ],
+    "model": [
+      "Anbernic RG-280V"
+    ],
+    "stdout-path": [
+      "serial2:57600n8"
+    ]
+  },
+  "compressed_frame_offset": 73904,
+  "compressed_frame_bytes": 3043886,
+  "uncompressed_bytes": 8474080,
+  "uncompressed_sha256": "eda84b1474d90a46a7b8b733cb38cda23c6bbfa6d8a9c34be81d48b920fb39e9",
+  "banner": "Linux version 5.17.0-opendingux (root@c4f9fdaeed01) (mipsel-gcw0-linux-uclibc-gcc.br_real (Buildroot -gb7b803bd) 11.1.0, GNU ld (GNU Binutils) 2.37) #2 Thu Sep 22 01:47:41 UTC 2022",
+  "embedded_config": false
+}

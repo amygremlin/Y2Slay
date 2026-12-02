@@ -1,0 +1,397 @@
+test_archive_tamper_stops_before_compile (test_kernel_release_config.ReleaseConfigTests.test_archive_tamper_stops_before_compile) ... ok
+test_baseline_only_after_source_and_config_match (test_kernel_release_config.ReleaseConfigTests.test_baseline_only_after_source_and_config_match) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true,
+    "method": "git"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true,
+    "method": "git"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline started; NOT FLASHABLE"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true,
+    "method": "git"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline compiled; NOT FLASHABLE; kernel/module/DTB comparison pending",
+  "baseline_linux_config_sha256": "7a64bacb32d0312c0d6adb630a368b0cd696463badcc0b73e90153683ad45d65",
+  "kernelrelease": "5.17.0-opendingux",
+  "baseline_products": [
+    {
+      "name": "build/linux-test/uzImage.bin",
+      "sha256": "090ace8661f390f9878170bb963c20f460ab68eeb95d7cbad8d4e0896c72753b",
+      "bytes": 11
+    }
+  ]
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "aa46f16b440022aff0277d0baa69130efcf7fe1c46ab299217bc5d678de1d9a0",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "reconstructed_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "moving-branch",
+    "immutable_supported": false,
+    "method": "git"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"moving-branch\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_baseline_uses_full_tarball_commit_without_rewriting_config (test_kernel_release_config.ReleaseConfigTests.test_baseline_uses_full_tarball_commit_without_rewriting_config) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "5b68d137e639f33389f8236be152c9577d898698e45c35aa55fb52910fd67fbd",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "reconstructed_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux/archive/757263488386.tar.gz",
+    "revision": "757263488386fda8f0c9846cc35a08df693b0964",
+    "immutable_supported": true,
+    "method": "release-tarball",
+    "build_url": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_KERNEL_HEADERS_AS_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION": "\"https://github.com/OpenDingux/linux/archive/757263488386.tar.gz\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "5b68d137e639f33389f8236be152c9577d898698e45c35aa55fb52910fd67fbd",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "reconstructed_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux/archive/757263488386.tar.gz",
+    "revision": "757263488386fda8f0c9846cc35a08df693b0964",
+    "immutable_supported": true,
+    "method": "release-tarball",
+    "build_url": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_KERNEL_HEADERS_AS_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION": "\"https://github.com/OpenDingux/linux/archive/757263488386.tar.gz\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "source archive verification started; NOT FLASHABLE",
+  "baseline_source_override": {
+    "kernel": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "headers": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "verified_source_archive": {
+    "commit": "757263488386fda8f0c9846cc35a08df693b0964",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "filename": "757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "sha256": "f8b1f712f078009f786ea23ebe0a2b14498c80f454453ed6e8384ad54041acfc",
+    "bytes": 15,
+    "method": "git fetch exact commit, fsck, local git archive"
+  }
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "5b68d137e639f33389f8236be152c9577d898698e45c35aa55fb52910fd67fbd",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "reconstructed_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux/archive/757263488386.tar.gz",
+    "revision": "757263488386fda8f0c9846cc35a08df693b0964",
+    "immutable_supported": true,
+    "method": "release-tarball",
+    "build_url": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_KERNEL_HEADERS_AS_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION": "\"https://github.com/OpenDingux/linux/archive/757263488386.tar.gz\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline started; NOT FLASHABLE",
+  "baseline_source_override": {
+    "kernel": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "headers": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "verified_source_archive": {
+    "commit": "757263488386fda8f0c9846cc35a08df693b0964",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "filename": "757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "sha256": "f8b1f712f078009f786ea23ebe0a2b14498c80f454453ed6e8384ad54041acfc",
+    "bytes": 15,
+    "method": "git fetch exact commit, fsck, local git archive"
+  },
+  "source_preflight_passed": true
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "5b68d137e639f33389f8236be152c9577d898698e45c35aa55fb52910fd67fbd",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "reconstructed_config_sha256": "52de5db5cfaa1753709cdc39c0cf60b9b00dc836dbbac296d7ad70c46dbcfbe2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux/archive/757263488386.tar.gz",
+    "revision": "757263488386fda8f0c9846cc35a08df693b0964",
+    "immutable_supported": true,
+    "method": "release-tarball",
+    "build_url": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_KERNEL_HEADERS_AS_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION": "\"https://github.com/OpenDingux/linux/archive/757263488386.tar.gz\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline compiled; NOT FLASHABLE; kernel/module/DTB comparison pending",
+  "baseline_source_override": {
+    "kernel": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "headers": "https://github.com/OpenDingux/linux/archive/757263488386fda8f0c9846cc35a08df693b0964.tar.gz"
+  },
+  "verified_source_archive": {
+    "commit": "757263488386fda8f0c9846cc35a08df693b0964",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "filename": "757263488386fda8f0c9846cc35a08df693b0964.tar.gz",
+    "sha256": "f8b1f712f078009f786ea23ebe0a2b14498c80f454453ed6e8384ad54041acfc",
+    "bytes": 15,
+    "method": "git fetch exact commit, fsck, local git archive"
+  },
+  "source_preflight_passed": true,
+  "baseline_linux_config_sha256": "7a64bacb32d0312c0d6adb630a368b0cd696463badcc0b73e90153683ad45d65",
+  "kernelrelease": "5.17.0-opendingux",
+  "baseline_products": []
+}
+ok
+test_compare_kernel_fields (test_kernel_release_config.ReleaseConfigTests.test_compare_kernel_fields) ... ok
+test_config_and_pin (test_kernel_release_config.ReleaseConfigTests.test_config_and_pin) ... ok
+test_exact_release_tarball_pin (test_kernel_release_config.ReleaseConfigTests.test_exact_release_tarball_pin) ... ok
+test_git_archive_from_real_local_commit (test_kernel_release_config.ReleaseConfigTests.test_git_archive_from_real_local_commit) ... + git init --bare /tmp/tmph69j4iv7/work/linux-git-g7tf5dil
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+Initialized empty Git repository in /tmp/tmph69j4iv7/work/linux-git-g7tf5dil/
++ git -C /tmp/tmph69j4iv7/work/linux-git-g7tf5dil -c fetch.fsckObjects=true fetch --depth=1 --no-tags file:///tmp/tmph69j4iv7/local f6246eab7c8c4757273970a5a38d3abe7dc16cde
+From file:///tmp/tmph69j4iv7/local
+ * branch            f6246eab7c8c4757273970a5a38d3abe7dc16cde -> FETCH_HEAD
++ git -C /tmp/tmph69j4iv7/work/linux-git-g7tf5dil fsck --full --no-reflogs
+notice: HEAD points to an unborn branch (master)
+notice: No default references
+dangling commit f6246eab7c8c4757273970a5a38d3abe7dc16cde
+ok
+test_preflight_failure_restores_hash_and_skips_build (test_kernel_release_config.ReleaseConfigTests.test_preflight_failure_restores_hash_and_skips_build) ... ok
+test_release_recipe_and_fail_closed (test_kernel_release_config.ReleaseConfigTests.test_release_recipe_and_fail_closed) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "bdfddecdea3798c0f824f754307260b4e6e4eda2a9a43fe3c0ce3ee7bf67d025",
+  "kernel_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "all_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true,
+    "method": "git"
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_verified_archive_and_ambiguity (test_kernel_release_config.ReleaseConfigTests.test_verified_archive_and_ambiguity) ... ok
+test_workflow_preserves_release_gates (test_kernel_release_config.ReleaseConfigTests.test_workflow_preserves_release_gates) ... ok
+test_export_and_compare_fixture (test_kernel_track.KernelTrackTests.test_export_and_compare_fixture) ... {
+  "status": "NOT FLASHABLE; comparison evidence only",
+  "kernelrelease": "5.17.0-opendingux",
+  "linux_commit": "757263488386fda8f0c9846cc35a08df693b0964",
+  "device_tree": {
+    "stock": {
+      "compatible": [
+        "ylm,rg280v",
+        "ingenic,jz4770"
+      ]
+    },
+    "baseline": {
+      "compatible": [
+        "ylm,rg280v",
+        "ingenic,jz4770"
+      ]
+    },
+    "byte_identical": true
+  },
+  "modules": {
+    "stock_count": 1,
+    "baseline_count": 1,
+    "stock_only": [],
+    "baseline_only": [],
+    "matching_paths": 1,
+    "byte_identical_files": [
+      "kernel/a.ko"
+    ]
+  },
+  "products": {
+    "Module.symvers": {
+      "bytes": 15,
+      "sha256": "19976fb395825974f444dfc58b166a441650a07c4831c5f7cf16e55d25718ae8"
+    },
+    "baseline-modules.tar.gz": {
+      "bytes": 227,
+      "sha256": "32e3bfd6c9809b5b6561d1f2f26168838fcf03330bbb397d889dc7551c5277bf"
+    },
+    "kernel.config": {
+      "bytes": 13,
+      "sha256": "7b5ba010efe803646028e0de964023a7083ffa36530e87a0fbbdeb4808b102b2"
+    },
+    "rg280v.dtb": {
+      "bytes": 3,
+      "sha256": "e7ce15bb0946707f3145d94c16c6946cef9b92b157527c1a64c2c8903fdbe86f"
+    },
+    "uzImage.bin.raw": {
+      "bytes": 14,
+      "sha256": "80819147a2256a57d9b1ef38d7dd17703e5788f614c5964630de1f663b818bb3"
+    }
+  },
+  "hardware_qualified": false,
+  "note": "Matching paths and DTB properties do not establish module ABI, boot container compatibility or hardware operation."
+}
+ok
+test_module_paths_and_compression (test_kernel_track.KernelTrackTests.test_module_paths_and_compression) ... ok
+test_refuse_incomplete_build (test_kernel_track.KernelTrackTests.test_refuse_incomplete_build) ... ok
+test_reject_symlink_and_empty_inventory (test_kernel_track.KernelTrackTests.test_reject_symlink_and_empty_inventory) ... ok
+test_separate_workflow_no_image_publish (test_kernel_track.KernelTrackTests.test_separate_workflow_no_image_publish) ... ok
+test_art_geometry_and_no_fake_runtime_progress (test_kernel_milestone.KernelMilestoneTests.test_art_geometry_and_no_fake_runtime_progress) ... ok
+test_config_parsing (test_kernel_milestone.KernelMilestoneTests.test_config_parsing) ... ok
+test_logo_only_diff (test_kernel_milestone.KernelMilestoneTests.test_logo_only_diff) ... ok
+test_normal_image_never_uses_candidate (test_kernel_milestone.KernelMilestoneTests.test_normal_image_never_uses_candidate) ... ok
+test_pinned_source_inventory_and_dirty_refusal (test_kernel_milestone.KernelMilestoneTests.test_pinned_source_inventory_and_dirty_refusal) ... ok
+test_wrong_commit_config_and_binary_rejected (test_kernel_milestone.KernelMilestoneTests.test_wrong_commit_config_and_binary_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.187s
+
+OK
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "candidate_config_paths": [
+    "board/opendingux/configs/gcw0_defconfig"
+  ],
+  "kernel_references": [
+    {
+      "path": "board/opendingux/configs/gcw0_defconfig",
+      "line": 1,
+      "text": "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION=\"example\""
+    }
+  ],
+  "status": "review-required",
+  "note": "References are evidence, not an automatically verified Linux commit/config. No kernel installation."
+}
+Actual uploaded SDK/reconstructed configs: zero kernel setting differences; shared headers; expected full commit resolved.
+kernel-baseline.yml: YAML parsed
+core-build.yml: YAML parsed

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Invoked only after main session cleanup, or by an explicit safe-mode marker.
+# Fixed exit-code protocol; no arbitrary commands from USB.
+/usr/bin/python3 /usr/share/y2slay/recovery.py
+rc=$?
+case "$rc" in
+    10) exec /usr/sbin/y2slay-session --recovery-retry ;;
+    12) exec /usr/bin/gmenu2x ;;
+    *) printf 'Recovery unavailable (exit %s); using emergency fallback\n' "$rc" >&2
+       exec /usr/bin/gmenu2x ;;
+esac

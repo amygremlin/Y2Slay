@@ -1,0 +1,15 @@
+test_validator (test_m11_integration.ClockTests.test_validator) ... ok
+test_process_socket_and_durable_restart (test_m11_integration.IPCProcessTests.test_process_socket_and_durable_restart) ... ok
+test_clock_rollback_and_explicit_confirmation (test_m11_integration.M11Tests.test_clock_rollback_and_explicit_confirmation) ... ok
+test_closed_ui_call_reminders_expiry (test_m11_integration.M11Tests.test_closed_ui_call_reminders_expiry) ... ok
+test_cold_boot_invalid_and_offline_suppresses_cries (test_m11_integration.M11Tests.test_cold_boot_invalid_and_offline_suppresses_cries) ... ok
+test_live_audio_policy_in_three_contexts (test_m11_integration.M11Tests.test_live_audio_policy_in_three_contexts) ... ok
+test_rejected_action_and_idempotency (test_m11_integration.M11Tests.test_rejected_action_and_idempotency) ... ok
+test_save_failure_keeps_old_and_backup (test_m11_integration.M11Tests.test_save_failure_keeps_old_and_backup) ... ok
+test_ui_preview_commands_and_hidden_egg (test_m11_integration.M11Tests.test_ui_preview_commands_and_hidden_egg) ... ok
+test_checkpoint_pet_relaunch (test_m11_integration.NativePetHandoffTests.test_checkpoint_pet_relaunch) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.082s
+
+OK

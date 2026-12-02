@@ -1,0 +1,45 @@
+"""Read-only battery calibration evidence, collected only by Developer Link."""
+from pathlib import Path
+
+
+def read(path):
+    try:
+        return path.read_text().strip()[:128]
+    except (OSError, UnicodeError):
+        return None
+
+
+def integer(path, lo, hi):
+    try:
+        n = int(read(path))
+        return n if lo <= n <= hi else None
+    except (ValueError, TypeError):
+        return None
+
+
+def sample(sysroot=Path('/sys'), proc=Path('/proc')):
+    base = sysroot / 'class/power_supply'
+    candidates = sorted(base.glob('*'))
+    d = next((p for p in candidates if read(p/'type') == 'Battery'), base/'jz-battery')
+    def measure(key, lo, hi):
+        return integer(d/key, lo, hi)
+    # Do not infer charge from voltage, or assume an absent charger status.
+    status = read(d/'status')
+    if status not in ('Charging', 'Discharging', 'Not charging', 'Full'):
+        status = None
+    cpu = sysroot/'devices/system/cpu/cpu0/cpufreq/scaling_cur_freq'
+    uptime = read(proc/'uptime')
+    try:
+        uptime = float(uptime.split()[0])
+        if not 0 <= uptime < 1e10:
+            uptime = None
+    except (AttributeError, ValueError, IndexError):
+        uptime = None
+    return {'schema': 1, 'boot_id': read(proc/'sys/kernel/random/boot_id'), 'uptime_s': uptime,
+            'supply': d.name if d.exists() else None, 'voltage_uv': measure('voltage_now',2500000,5000000),
+            'capacity_percent': measure('capacity',0,100), 'status': status,
+            'current_ua': measure('current_now',-10000000,10000000),
+            'charge_now_uah': measure('charge_now',0,100000000),
+            'charge_full_uah': measure('charge_full',1,100000000),
+            'cpu_khz': integer(cpu,1,10000000),
+            'brightness': integer(sysroot/'class/backlight/backlight/brightness',0,100000)}

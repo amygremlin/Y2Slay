@@ -1,0 +1,4 @@
+Expedition tiles: 24 opaque assets, six live trips, scroll movement, viewport masks, wrap and lighting passed
+Expeditions: all 33 pools/assets, locks, fees, retry, away restrictions, exact deadline, offline equivalence, recall, clock reset, mortality, frozen state, capture/failure, keep/release and full party passed
+Villains: 11 raids, consent, locked areas, victories, retreat, repeated-action safety, save roundtrip, mortality and frozen team safety; 18 fatal and 62 nonfatal defeats in 80 deterministic fixtures.
+Day/night UI: all 39 background variants and four real home/zoom renders passed

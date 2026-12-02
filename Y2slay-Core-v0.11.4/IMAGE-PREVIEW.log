@@ -1,0 +1,24 @@
+Verified pinned base; raw size 3355443200
+Verified rootfs pair, all other boot files and bootloader bytes
+Seeded 6142 files in 129 directories
+Verified 6142 files in 129 directories
+{
+  "image_sha256": "5c151af00a63db3630a366506b98cc0f8888d4c3edd5c2e88bd873657cffeddc",
+  "image_bytes": 3355443200,
+  "base_gzip_sha256": "e5d1b349604ea445adb3fa333c31c244a618d4bf3626279d5422b7fd46754585",
+  "rootfs_sha256": "9fbebd538e363a0342af36ba5945c526ff0eaec02883cb6ce58cd59bf502ab11",
+  "pet_zip_sha256": "e0130f3db38238ba20df1362f6be22d05a11533f921ce8f08525d15d663851d2",
+  "kernel_and_bootloader": "unchanged",
+  "data_check": "e2fsck unavailable; file readback only",
+  "boot_check": "fsck.fat unavailable; FAT mirror/file readback only",
+  "preview_writable_launcher": true,
+  "other_boot_files_sha256": {
+    "MININI~1   ": "86cb40a66b92a196b39edabfe01e78b1f9f841941d75afba3bc5b2ef63b7abae",
+    "MININI~1SHA": "9560d4875526b781daf1dfaf3c0e019fb230845d492f00937635083af6ace4e9",
+    "MODULE~1SQU": "a26b0e653e195e1757faa6bef6723a74ff1f8279a2eb6f96e4c25dba50f33af0",
+    "MODULE~1SHA": "3c588260d194b1ebd8c9d4a1df607b844c09f89c700ce364d8a4190d257f56e5",
+    "UZIMAGE BIN": "01287ca748bef7938896510337d3db39da6468198eb2bc2883ff193f2fe8413c",
+    "UZIMAG~1SHA": "595578047aa90d8fc706233617f0870408760b4f496f1fc0e722d702dfa953dd"
+  },
+  "physical_boot": "not tested"
+}

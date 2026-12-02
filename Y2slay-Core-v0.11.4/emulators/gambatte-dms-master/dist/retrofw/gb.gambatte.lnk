@@ -1,0 +1,6 @@
+title=GB
+description=Gambatte-DMS Emulator
+exec=/home/retrofw/emus/gambatte/gambatte-dms.dge
+selectordir=/home/retrofw/roms/gb
+selectorfilter=.zip,.gb,.gbc
+clock=600

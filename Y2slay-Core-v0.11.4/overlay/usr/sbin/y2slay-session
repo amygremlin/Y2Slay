@@ -1,0 +1,95 @@
+#!/bin/sh
+# Runs as od, never as root. Recovery remains independent of the shell.
+HOME_DIR=/media/data/local/home
+ROOT="$HOME_DIR/Y2slay"
+export HOME="$HOME_DIR"
+cd "$HOME_DIR" || exec /usr/bin/gmenu2x
+# Snapshot timings once per boot so the user can retrieve them over MTP.
+if [ -r /var/run/y2slay-boot.log ] && [ ! -e /run/y2slay/boot-exported ]; then
+    if cp /var/run/y2slay-boot.log "$HOME_DIR/Y2slay-boot-report.txt.tmp" &&
+       { printf 'BOOT_HANDOFF %s\n' "${Y2SLAY_BOOT_HANDOFF:-unknown}"; } >> "$HOME_DIR/Y2slay-boot-report.txt.tmp" && mv "$HOME_DIR/Y2slay-boot-report.txt.tmp" "$HOME_DIR/Y2slay-boot-report.txt"; then
+        touch /run/y2slay/boot-exported
+    fi
+fi
+if [ -e "$HOME_DIR/.y2slay-recovery" ] || [ -e "$ROOT/RECOVERY.txt" ]; then
+    exec /usr/bin/gmenu2x
+fi
+if [ "$1" != --recovery-retry ] && [ -e "$ROOT/SAFE-MODE.txt" ]; then
+    exec /usr/sbin/y2slay-recovery
+fi
+mkdir -p "$ROOT" || exec /usr/sbin/y2slay-recovery
+# Read-only diagnostics run outside the critical boot path.
+(
+{
+    printf 'UTC system: '; date -u '+%Y-%m-%dT%H:%M:%SZ'
+    printf 'Uptime: '; cat /proc/uptime
+    # Read-only boot context, alongside existing diagnostics, outside the critical path.
+    printf 'Kernel: '; cat /proc/sys/kernel/osrelease
+    printf 'Boot arguments: '; cat /proc/cmdline
+    printf 'Boot splash handoff: %s\n' "${Y2SLAY_BOOT_HANDOFF:-unknown}"
+    for f in /sys/class/vtconsole/vtcon*/bind /sys/class/graphics/fb0/virtual_size; do
+        [ -r "$f" ] || continue; printf '%s: ' "$f"; cat "$f" 2>/dev/null
+    done
+    for f in /sys/power/state /sys/power/mem_sleep /sys/class/rtc/rtc*/name /sys/class/rtc/rtc*/date /sys/class/rtc/rtc*/time /sys/class/rtc/rtc*/since_epoch /sys/class/rtc/rtc*/hctosys /sys/class/rtc/rtc*/wakealarm /sys/class/rtc/rtc*/device/power/wakeup; do
+        [ -r "$f" ] || continue; printf '%s: ' "$f"; cat "$f" 2>/dev/null; printf '\n'
+    done
+    printf 'Boot ID: '; cat /proc/sys/kernel/random/boot_id
+    if [ -r /var/run/y2slay-rtc-alarm.json ]; then printf 'RTC alarm result: '; cat /var/run/y2slay-rtc-alarm.json; fi
+    if [ -r /var/run/y2slay-rtc-setup.json ]; then printf 'RTC setup result: '; cat /var/run/y2slay-rtc-setup.json; fi
+    ls -l /dev/rtc* 2>/dev/null || true
+    if [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_setspeed ]; then printf 'CPU setspeed writable as session user: yes\n'; else printf 'CPU setspeed writable as session user: no\n'; fi
+    for f in /sys/devices/system/cpu/cpu0/cpufreq/scaling_* /sys/class/power_supply/*/current_now /sys/class/power_supply/*/voltage_now /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status; do
+        [ -r "$f" ] || continue; printf '%s: ' "$f"; cat "$f" 2>/dev/null; printf '\n'
+    done
+} > "$ROOT/Power-clock-report.txt.tmp" && mv "$ROOT/Power-clock-report.txt.tmp" "$ROOT/Power-clock-report.txt"
+) &
+# Do not overwrite user media, saves, or the old diagnostic script.
+# Explicit new update entry point; immutable built-in shell is the seed.
+stock07=2061c938fb1d1fcd71b8b91ddbd9b1a8fdc51d5500ad4ac86d2dcd91b03bfd3a
+installed=$(sha256sum "$ROOT/launch.sh" 2>/dev/null | cut -d ' ' -f1)
+stock08=ca9adafaa1e7b4fb41c6301614216f67700f6deb3336d9f09c06439a1b0d9503
+stock08raw=d4778ffd52512c51003db6f2123d2505a6ba1d67ebac26fd657c0148229322eb
+stock09=c531c82986b407c2c1547def497b02fb0ea6a5998d3009afdd4b04691d991d31
+stock09raw=eb09d1454677ba079c5a4654e1f361e38580cf9a165debeb09a7eec08e36fa55
+stock091=865ad904b610fbaee5659edb666d3e88bc97fc44d06bf32dc7011e0fc1f27ce1
+stock091raw=3e1faa604cace680dc9030e1c0e4499f36a784c8b89c6777a258df59401a4960
+if [ "$installed" = "8581c49816647268d85bd613f82d4e0c65d5e6c7cbe8cad7cabb6302fd42e861" ] || [ "$installed" = "7bbd5cdd3d28a99ef70255553ff88e2fcd319b4fe1ae2e34eb801f8e5a711d62" ] || [ "$installed" = "c82e7588655b3ec1050a70d09618bab572b03d2dd81d3c53e9488be4f73426c9" ] || [ "$installed" = "bc88dc03306fa3d452f592a5555acd4f763a6d98fb8fdde3cb73baa86a5bb1a3" ] || [ "$installed" = "d38cbfcbeffa7485127af2cacf5d40785353a54af3e19c60c5fc46a802f08abc" ] || [ "$installed" = "0746e2514d24f143794b01982ef90f8ac3d5f7eb6ced07bdb2e364f2f47fc383" ] || [ "$installed" = "76d91dd3578f639966d82b959b600b15f6a53ef20b5e80b3f017fed5f70791e0" ] || [ "$installed" = "79b239f60b8edfa2cbdc0da7e150dd1957503715671ac65b2a54813c505391cc" ] || [ "$installed" = "5611a80ca3c6891e6f0a3d6a2597a2e8ea46a8ad441a3642ad81f6cf9d310382" ] || [ "$installed" = "cc6be4f4fc86abe05693c781ac1275fb6bb1c724e900253ad902f12cbec41a6d" ] || [ "$installed" = "1259307be2af139baff1d9b6c27b0e36c6d1a234f6c32a2396a3fcf0511b796c" ] || [ "$installed" = "0522f5656c54ffcf063d1c0b7e77f98cc734187bd1f2695ea8363b0252c5e374" ] || [ "$installed" = "442f1bc117c6ebdfae82b087c7791fe9580166123814329a42ab8696d9dd7b09" ] || [ "$installed" = "a7e290697204d034be79cd9e88a061bdb10de35984e1019b0405a9ccf3f34240" ] || [ "$installed" = "5852044f3f2bc0e9dbf7dcb495160174fe0fb1ed8e52730d5bcb1c320df7aad5" ] || [ "$installed" = "866d5377cabe1f6f7f4735556e702c842123c2998bf74c95adeacc077c75c3e9" ] || [ "$installed" = "e8ec501984c06e09d620b59d24f54e2ee590a99d558884dad028f58512ba0307" ] || [ "$installed" = "69172320e0d6b7714e349163fe288e74eff5a94c826de574064d3a8a9c25b7de" ] || [ "$installed" = "836a469a8eaa01569999d835fe867711adf5a11827c63ba7b1679d4e251b89a2" ] || [ "$installed" = "7f866c95637bb7b166174c0e1e7cc131b3190b9602b63398d0cca996d35a2cd8" ] || [ "$installed" = "e10812d92c66bbffb2c755a2f4d8bfef19e7ea6c8e436d403bdf3d73dc973f99" ] || [ "$installed" = "3fc6cd9444ce1727e841b452a3e22add90ce2316b286eb3640f3ea17f1d5f9f8" ] || [ "$installed" = "3e4bcc09e73911c0d8af009925337bc628afd81cb345a7468d35c2d6e1d21c80" ] || [ "$installed" = "1af81b58168a7a802c1cb429665418fb9bce2a2eb0b96cf14449b97b9aafeace" ] || [ "$installed" = "8b9369e35b40374e1632e9405e9f820e3329a45ebcad5a0a32100321fb685b01" ] || [ "$installed" = "980dcae324751dcabd5d74a8ab9d30d74571a45aa5c8ba2e515dffb003f4fbfd" ] || [ "$installed" = "5a754908f4027c402d8a4aeac1e5409e01b047ede9ed0c91804674ceec7a4af3" ] || [ "$installed" = "675c59b43af79f186d18892e82340adbdc245f6cc34fb6f1124f0821d2fd0a53" ] || [ "$installed" = "71666cd6c57d6b6e64af02499c23733eabe0e04bcb19fd62ae0347a9ddd8cfe2" ] || [ "$installed" = "09e692a6b7e9448f535839caa34bd82ae8d4cfdccc4f80b21faf0096f8723bbd" ] || [ "$installed" = "732dd29548155098995fdea3f0df5d8653247e44c4979525a35462362808b4c3" ] || [ "$installed" = "23f50b9bf378ad9d530745de58ef0109f9e1f5b90dc32044af41303ff8f7f4d1" ] || [ "$installed" = "cff3bdaf7ca48d80831a741ab28a0daf75edcac2f1e1bbc2ea01f7a35434d1ae" ] || [ "$installed" = "37639438135b31510df00ebb72bd2785c143c2426381119277b0abfa7628ce64" ] || [ "$installed" = "39ef2606b57374dc90a7e59190020b98414052b732f4f169b5fcda0713088264" ] || [ "$installed" = "6306706679b2af10d039a3e2386365359aee5d175cc09a8fa6b5ca60f14fea64" ] || [ "$installed" = "8110d85fd13eeeecc0933dfe5ddf0b97b6ca51166d2091c5b2041d1dc6428eb7" ] || [ "$installed" = "d5bd3921d3bba8877971a95d5b29de5880975a84ed327cbe9d2f0598a2bf8300" ] || [ "$installed" = "b7a9538a20e1e4ca6fcc8dfc32a17fe1f0eba08e05e4e96de9de46ea65a78d1c" ] || [ "$installed" = "a9e02a4df937387587909eed75ea9a11a2b65604a68eab61a8a65167cab33981" ] || [ "$installed" = "70864154e6018ad37d0b5cb07540a0ddc835f6f7a581d76c12288890ffeab3ad" ] || [ "$installed" = "1e79decebfdab71148398b69308a1aeabe642618f24484840b0387fb00359c04" ] || [ "$installed" = "eee758f9dbb1cd08ef7f3dbd372908281a4f80605e414785930aa8c15935187f" ] || [ "$installed" = "c45d67c2b2befc80401207089e7aad01908740bf9d99c3d3e5c2e435f80f3deb" ] || [ "$installed" = "3f1e7526458e5403d27a286c60e0fc9485d4b23a9728c148067ec44d9674909c" ] || [ "$installed" = "b5a8907f697f26c4e9e2056edf568ed10c048984535075a01a1802f0dc36ee46" ] || [ "$installed" = "35cfabba86e3b3629d50ed259d156bd042169a6e87c217091478813a314a46f8" ] || [ "$installed" = "5303d2da1ba6457c832e826d3c9e6b0ef76cf68e0d35f06c91e97537952ff56d" ] || [ "$installed" = "e09d3e52d5b23d091853fbb9cce56ee0dcb98ca5f2aa98e54a90dd6201908382" ] || [ "$installed" = "4560b56d964a9a446cd7ff60c7739c0defa42aa3285cd54f98357466cdb236f5" ] || [ "$installed" = "3764811b14a21863a3ab137b317a7c05927b790569ef9013881c344e79057dd1" ] || [ "$installed" = "c89a458b364b7f5029be879fba4d50a57865bdf45478448b8f0e484fdde0c48e" ] || [ "$installed" = "bcd8ee5ca79305eb127187f2bd7f7b85439d7539959542b94730654f7928b4c0" ] || [ "$installed" = "74f42b0cf78cd0768522eeb8ddae721429a8b8c151b4e2dffe7d1e745d7a3e46" ] || [ "$installed" = "dc21fb97f82a2c89b34bbbd0bf173b02e316037d2ad93f30994518cdad525971" ] || [ "$installed" = "089efe92cea6a5112a39fbfbc0ad6215b91196c02fdcf8089f92fde2d980544b" ] || [ "$installed" = "$stock091" ] || [ "$installed" = "$stock091raw" ] || [ "$installed" = "$stock09" ] || [ "$installed" = "$stock09raw" ] || [ "$installed" = "$stock07" ] || [ "$installed" = "$stock08" ] || [ "$installed" = "$stock08raw" ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre0114g-backup.sh" || exec /usr/sbin/y2slay-recovery
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+fi
+if [ ! -s "$ROOT/launch.sh" ]; then
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+fi
+# No crash loops. Exiting the shell, even after a native error, opens recovery.
+read -r uptime ignored < /proc/uptime
+printf 'SHELL_START uptime=%s\n' "$uptime" > "$HOME_DIR/y2slay-session.log"
+# M11 state owner spans foreground handoffs and screen-off idle.
+pet_owner=''
+if [ -f "$ROOT/ENABLE-POKEMON-PET.txt" ] && [ -f "$ROOT/PokemonPet/pet/journey.lua" ]; then
+    export Y2SLAY_PET_RUNTIME="/tmp/y2slay-pet-$(id -u)" Y2SLAY_PET_MEDIA_ROOT="$ROOT"
+    /usr/bin/python3 /usr/share/y2slay/pet-service.py "$ROOT" >> "$HOME_DIR/y2slay-pet.log" 2>&1 & pet_owner=$!
+fi
+# Optional bounded recorder; no new background activity in a normal session.
+benchmark_control=''
+if [ -f "$ROOT/BENCHMARK.txt" ] && [ ! -L "$ROOT/BENCHMARK.txt" ]; then
+    benchmark_control=$(mktemp -d /tmp/y2slay-benchmark.XXXXXX) || benchmark_control=''
+    if [ -n "$benchmark_control" ]; then
+        /usr/bin/python3 /usr/share/y2slay/benchmark.py "$ROOT" "$benchmark_control" "$$" >> "$HOME_DIR/y2slay-session.log" 2>&1 &
+    fi
+fi
+# Consume a verified pilot boot intent before launching SDL. Stock OPKs never arm one.
+if [ "$1" != --recovery-retry ] && [ -f "$ROOT/QuickResume/boot.json" ]; then
+    /usr/bin/python3 /usr/share/y2slay/game-session.py boot "$ROOT" >> "$HOME_DIR/y2slay-session.log" 2>&1
+fi
+/bin/sh "$ROOT/launch.sh" >> "$HOME_DIR/y2slay-session.log" 2>&1
+rc=$?
+[ -z "$benchmark_control" ] || rmdir "$benchmark_control" 2>/dev/null || true
+if [ -n "$pet_owner" ]; then kill "$pet_owner" 2>/dev/null || true; wait "$pet_owner" 2>/dev/null || true; fi
+# Release screen-off lease even if the shell died. The daemon normally restores it.
+rm -f /run/y2slay/power/request
+if [ -f /run/y2slay/power/saved ]; then
+    sleep 1
+    [ ! -f /run/y2slay/power/saved ] || /usr/sbin/y2slay-power --restore
+fi
+printf 'shell exit=%s\n' "$rc" >> "$HOME_DIR/y2slay-session.log"
+exec /usr/sbin/y2slay-recovery

@@ -1,0 +1,64 @@
+#!/bin/sh
+# Unprivileged screen-off service. No suspend, poweroff, input grabbing or root commands.
+# --step is a host-test entry point. Production invocation takes no arguments.
+D=/run/y2slay/power
+B=/sys/class/backlight/backlight/brightness
+U=/proc/uptime
+if [ "$1" = --step ]; then D=$2; B=$3; U=$4; fi
+umask 077
+valid() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "${#1}" -le 10 ]; }
+readval() { v=; [ -r "$1" ] || return 1; IFS= read -r v < "$1" || [ -n "$v" ]; }
+ack() {
+    result="$1 $2 $3"
+    readval "$D/state"; [ "$v" = "$result" ] && return 0
+    printf '%s\n' "$result" > "$D/state.tmp" && mv "$D/state.tmp" "$D/state"
+}
+restore() {
+    [ -f "$D/saved" ] || return 0
+    readval "$D/saved"; old=$v; readval "$B"; current=$v
+    valid "$old" && [ "$old" -gt 0 ] && valid "$current" || return 1
+    # Do not overwrite a nonzero brightness set by another system component.
+    if [ "$current" -eq 0 ]; then
+        printf '%s\n' "$old" > "$B" || return 1
+        readval "$B" && [ "$v" = "$old" ] || return 1
+    fi
+    rm -f "$D/saved"
+}
+step() {
+    read -r now rest < "$U" || now=invalid
+    now=${now%%.*}
+    if valid "$now" && [ "${last_heartbeat:-}" != "$now" ]; then printf '%s\n' "$now" > "$D/heartbeat.tmp" && mv "$D/heartbeat.tmp" "$D/heartbeat" && last_heartbeat=$now; fi
+    mode=; token=none; stamp=; extra=
+    if [ -r "$D/request" ]; then read -r mode token stamp extra < "$D/request" || mode=; fi
+    # Only a bounded numeric token and monotonic lease may request screen off.
+    if [ "$mode" != lock ] || ! valid "$now" || ! valid "$token" || ! valid "$stamp" || [ -n "$extra" ] || [ "$stamp" -gt "$now" ] || [ "$((now-stamp))" -gt 8 ]; then
+        valid "$token" || token=none
+        if restore; then ack awake "$token" released; else ack error "$token" restore_failed; fi
+        return
+    fi
+    previous=unknown; prevtoken=; reason=; if [ -r "$D/state" ]; then read -r previous prevtoken reason < "$D/state" || previous=unknown; fi
+    if [ "$prevtoken" = "$token" ] && { [ "$previous" = error ] || { [ "$previous" = awake ] && [ "$reason" != released ]; }; }; then return; fi
+    readval "$B"; current=$v
+    if ! valid "$current"; then restore; ack error "$token" brightness_unavailable; return; fi
+    if [ -f "$D/saved" ]; then
+        if [ "$current" -ne 0 ]; then restore; ack awake "$token" external_wake; else ack locked "$token" ok; fi
+        return
+    fi
+    if [ "$current" -eq 0 ]; then ack error "$token" already_dark; return; fi
+    # Save before changing brightness, including if the service dies between writes.
+    if ! { printf '%s\n' "$current" > "$D/saved.tmp" && mv "$D/saved.tmp" "$D/saved"; }; then ack error "$token" snapshot_failed; return; fi
+    if printf '0\n' > "$B" && readval "$B" && [ "$v" = 0 ]; then ack locked "$token" ok
+    else restore; ack error "$token" blank_failed; fi
+}
+case "$1" in
+ --step) step; exit;;
+ --restore) rm -f "$D/request"; restore; exit $?;;
+ *) [ "$#" -eq 0 ] || exit 2;;
+esac
+[ -d "$D" ] || exit 1
+trap 'rm -f "$D/heartbeat"; restore; ack awake none stopped' EXIT
+trap 'exit 0' HUP INT TERM
+restore || exit 1
+# An interrupted service does not reblank from a stale request.
+if [ -r "$D/request" ]; then read -r mode token stamp < "$D/request"; valid "$token" || token=none; ack awake "$token" restarted; else ack awake none ready; fi
+while :; do step; sleep 1; done

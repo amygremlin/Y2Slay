@@ -1,0 +1,39 @@
+test_fast_navigation_during_reveal_targets_correct_rom (test_silk_motion.SilkMotionTests.test_fast_navigation_during_reveal_targets_correct_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2243.40 10980.00
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 04.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_idle_after_selection_settles (test_silk_motion.SilkMotionTests.test_idle_after_selection_settles) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2243.60 10980.80
+SDL1 KEY right
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_migration (test_silk_motion.SilkMotionTests.test_migration) ... ok
+test_motion_disabled_no_animated_frame_delay (test_silk_motion.SilkMotionTests.test_motion_disabled_no_animated_frame_delay) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 FIRST_FLIP 0 uptime=2243.78 10981.52
+SDL1 KEY right
+SDL1 KEY a
+SDL1 KEY b
+SDL1 KEY select
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_tween_elapsed_retarget_and_off (test_silk_motion.SilkMotionTests.test_tween_elapsed_retarget_and_off) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.635s
+
+OK

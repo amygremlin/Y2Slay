@@ -1,0 +1,456 @@
+test_baked_geometry_matches_original (test_lean_render.LeanRenderTests.test_baked_geometry_matches_original) ... Atlas verified byte-for-byte: 5 shapes
+ok
+test_hex_lookup_all_bytes_and_mixed_case (test_lean_render.LeanRenderTests.test_hex_lookup_all_bytes_and_mixed_case) ... ok
+test_native_home_and_both_grid_sizes_use_baked_shapes (test_lean_render.LeanRenderTests.test_native_home_and_both_grid_sizes_use_baked_shapes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13016.29 64324.09
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY x
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_prior_shell_migration (test_lean_render.LeanRenderTests.test_prior_shell_migration) ... ok
+test_accept_immediately_after_open (test_hardware_polish.HardwarePolishTests.test_accept_immediately_after_open) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13016.37 64324.40
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_no_full_screen_mask_on_navigation (test_hardware_polish.HardwarePolishTests.test_no_full_screen_mask_on_navigation) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13016.44 64324.69
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 KEY b
+SDL1 TRANSITION pokemon -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_select_start_back_do_not_exit (test_hardware_polish.HardwarePolishTests.test_select_start_back_do_not_exit) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13016.52 64324.99
+SDL1 KEY start
+SDL1 KEY b
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY home
+SDL1 KEY right
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_static_home_does_not_redraw_periodically (test_hardware_polish.HardwarePolishTests.test_static_home_does_not_redraw_periodically) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13016.60 64325.31
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_battery_report_fresh_and_stale_and_zero (test_alignment_polish.AlignmentPolishTests.test_battery_report_fresh_and_stale_and_zero) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_display_clock_editor_and_elapsed_minutes (test_alignment_polish.AlignmentPolishTests.test_display_clock_editor_and_elapsed_minutes) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY left
+SDL1 KEY a
+SDL1 TRANSITION home -> settings
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY down
+SDL1 KEY a
+SDL1 TRANSITION settings -> clock
+SDL1 TRANSITION clock -> settings
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_music_back_on_right (test_alignment_polish.AlignmentPolishTests.test_music_back_on_right) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_symmetric_home_cover_and_footer (test_alignment_polish.AlignmentPolishTests.test_symmetric_home_cover_and_footer) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=1000.00 50.0
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_landscape_and_portrait_fit_in_both_art_sizes (test_alignment_polish.ArtworkAspectTests.test_landscape_and_portrait_fit_in_both_art_sizes) ... WORKER READY
+WORKER TRACK Music/Z.mp3
+WORKER COVER Music/Z.mp3 FF0000 bytes=19200
+WORKER TRACK Music/A.mp3
+WORKER COVER Music/A.mp3 FF0000 bytes=19200
+ok
+test_fast_navigation_during_reveal_targets_correct_rom (test_silk_motion.SilkMotionTests.test_fast_navigation_during_reveal_targets_correct_rom) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.17 64327.58
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY right
+SDL1 KEY down
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 04.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_idle_after_selection_settles (test_silk_motion.SilkMotionTests.test_idle_after_selection_settles) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.24 64327.89
+SDL1 KEY right
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_migration (test_silk_motion.SilkMotionTests.test_migration) ... ok
+test_motion_disabled_no_animated_frame_delay (test_silk_motion.SilkMotionTests.test_motion_disabled_no_animated_frame_delay) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.37 64328.39
+SDL1 KEY right
+SDL1 KEY a
+SDL1 TRANSITION home -> music
+SDL1 KEY b
+SDL1 TRANSITION music -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_tween_elapsed_retarget_and_off (test_silk_motion.SilkMotionTests.test_tween_elapsed_retarget_and_off) ... ok
+test_media_press_feedback_settles_without_extra_idle_frames (test_satin_feedback.SatinFeedbackTests.test_media_press_feedback_settles_without_extra_idle_frames) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.48 64328.82
+SDL1 KEY start
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_motion_off_has_no_partial_alpha (test_satin_feedback.SatinFeedbackTests.test_motion_off_has_no_partial_alpha) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 HOME_RETURN_DIRECT
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.55 64329.12
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_new_cover_fades_and_finishes_opaque (test_satin_feedback.SatinFeedbackTests.test_new_cover_fades_and_finishes_opaque) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.63 64329.44
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_previous_launcher_migrates (test_satin_feedback.SatinFeedbackTests.test_previous_launcher_migrates) ... ok
+test_return_reveal_allows_first_accept_and_settles (test_satin_feedback.SatinFeedbackTests.test_return_reveal_allows_first_accept_and_settles) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 HOME_RETURN_DIRECT
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.73 64329.85
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY a
+SDL1 GAME_REQUEST roms/GBA/Game 01.gba
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 42
+ok
+test_chirps_have_clean_edges_and_no_overlap (test_satin_feedback.SatinSoundTests.test_chirps_have_clean_edges_and_no_overlap) ... WORKER READY
+ok
+test_idle_cadence_checkpoint_and_defer_index (test_efficiency.EfficiencyTests.test_idle_cadence_checkpoint_and_defer_index) ... WORKER READY
+WORKER TRACK Music/demo.mp3
+WORKER COVER Music/demo.mp3 9477A8 bytes=0
+ok
+test_r2_ignored_in_library_and_player_then_home_opens (test_efficiency.EfficiencyTests.test_r2_ignored_in_library_and_player_then_home_opens) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13017.88 64330.43
+SDL1 KEY a
+SDL1 TRANSITION home -> gba
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION gba -> home
+SDL1 KEY l2
+SDL1 TRANSITION home -> player
+SDL1 KEY r2
+SDL1 KEY b
+SDL1 TRANSITION player -> home
+SDL1 KEY r2
+SDL1 TRANSITION home -> pokemon
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 43
+ok
+test_seed_once_and_repair (test_efficiency.EfficiencyTests.test_seed_once_and_repair) ... ok
+test_idle_home_and_quick_without_usb_probe (test_pearl_polish.PearlPolishTests.test_idle_home_and_quick_without_usb_probe) ... SDL1 LIB libSDL-1.2.so.0
+SDL1 SURFACE 320x240 pitch=640
+SDL1 LEAN_RENDER 0.12.4
+SDL1 FIRST_FLIP 0 uptime=13018.15 64331.51
+SDL1 KEY up
+SDL1 KEY down
+SDL1 KEY b
+SDL1 POCKET_WAKE Exit
+SDL1 POCKET_WAKE Session ended
+SDL1 EXIT 0
+ok
+test_previous_shell_migration_and_version (test_pearl_polish.PearlPolishTests.test_previous_shell_migration_and_version) ... ok
+test_boot_analysis_only_valid_markers (test_benchmark.BenchmarkTests.test_boot_analysis_only_valid_markers) ... ok
+test_bounded_recording_and_stop (test_benchmark.BenchmarkTests.test_bounded_recording_and_stop) ... ok
+test_interruption_and_no_catchup_burst (test_benchmark.BenchmarkTests.test_interruption_and_no_catchup_burst) ... ok
+test_missing_hardware_is_not_zero (test_benchmark.BenchmarkTests.test_missing_hardware_is_not_zero) ... ok
+test_no_normal_recorder_start_and_release_marker (test_benchmark.BenchmarkTests.test_no_normal_recorder_start_and_release_marker) ... ok
+test_realistic_sysfs_and_counter_deltas (test_benchmark.BenchmarkTests.test_realistic_sysfs_and_counter_deltas) ... ok
+test_request_validation (test_benchmark.BenchmarkTests.test_request_validation) ... ok
+test_baseline_only_after_source_and_config_match (test_kernel_release_config.ReleaseConfigTests.test_baseline_only_after_source_and_config_match) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline started; NOT FLASHABLE"
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "baseline compiled; NOT FLASHABLE; kernel/module/DTB comparison pending",
+  "baseline_linux_config_sha256": "7a64bacb32d0312c0d6adb630a368b0cd696463badcc0b73e90153683ad45d65",
+  "kernelrelease": "5.17.0-opendingux",
+  "baseline_products": [
+    {
+      "name": "build/linux-test/uzImage.bin",
+      "sha256": "090ace8661f390f9878170bb963c20f460ab68eeb95d7cbad8d4e0896c72753b",
+      "bytes": 11
+    }
+  ]
+}
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "aa46f16b440022aff0277d0baa69130efcf7fe1c46ab299217bc5d678de1d9a0",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "reconstructed_config_sha256": "f629391d3114c3935101137ed9fbf285683769f0c1ab3124c8ea08160cf883ea",
+  "kernel_settings_diff": {},
+  "all_settings_diff": {},
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "moving-branch",
+    "immutable_supported": false
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"moving-branch\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_compare_kernel_fields (test_kernel_release_config.ReleaseConfigTests.test_compare_kernel_fields) ... ok
+test_config_and_pin (test_kernel_release_config.ReleaseConfigTests.test_config_and_pin) ... ok
+test_release_recipe_and_fail_closed (test_kernel_release_config.ReleaseConfigTests.test_release_recipe_and_fail_closed) ... {
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "sdk_sha256": "34caa0ee00240d9495590fc59410c2c70f0d339fcebfd6c90306aa161c180b79",
+  "sdk_config_member": "sdk/.config",
+  "sdk_config_sha256": "53f92acd52f6623b544f732ac4f0f4097a990766365f0c82c78fa99aca55d6d2",
+  "reconstructed_config_sha256": "bdfddecdea3798c0f824f754307260b4e6e4eda2a9a43fe3c0ce3ee7bf67d025",
+  "kernel_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "all_settings_diff": {
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": [
+      "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\""
+    ]
+  },
+  "linux_source": {
+    "url": "https://github.com/OpenDingux/linux.git",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "immutable_supported": true
+  },
+  "kernel_config_settings": {
+    "BR2_mipsel": "y",
+    "BR2_LINUX_KERNEL": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_GIT": "y",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_URL": "\"https://github.com/OpenDingux/linux.git\"",
+    "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+  },
+  "status": "release config recovered; not a verified stock Linux .config"
+}
+ok
+test_verified_archive_and_ambiguity (test_kernel_release_config.ReleaseConfigTests.test_verified_archive_and_ambiguity) ... ok
+test_workflow_preserves_release_gates (test_kernel_release_config.ReleaseConfigTests.test_workflow_preserves_release_gates) ... ok
+test_art_geometry_and_no_fake_runtime_progress (test_kernel_milestone.KernelMilestoneTests.test_art_geometry_and_no_fake_runtime_progress) ... ok
+test_config_parsing (test_kernel_milestone.KernelMilestoneTests.test_config_parsing) ... ok
+test_logo_only_diff (test_kernel_milestone.KernelMilestoneTests.test_logo_only_diff) ... ok
+test_normal_image_never_uses_candidate (test_kernel_milestone.KernelMilestoneTests.test_normal_image_never_uses_candidate) ... ok
+test_pinned_source_inventory_and_dirty_refusal (test_kernel_milestone.KernelMilestoneTests.test_pinned_source_inventory_and_dirty_refusal) ... ok
+test_wrong_commit_config_and_binary_rejected (test_kernel_milestone.KernelMilestoneTests.test_wrong_commit_config_and_binary_rejected) ... ok
+test_analyzer_reports_splash_without_guessing (test_boot_continuity.BootTests.test_analyzer_reports_splash_without_guessing) ... ok
+test_audit_rejects_corrupted_kernel (test_boot_continuity.BootTests.test_audit_rejects_corrupted_kernel) ... ok
+test_boot_attempts_are_bounded_and_debug_keeps_console (test_boot_continuity.BootTests.test_boot_attempts_are_bounded_and_debug_keeps_console) ... ok
+test_build_keeps_gates_and_reads_back_helper (test_boot_continuity.BootTests.test_build_keeps_gates_and_reads_back_helper) ... ok
+test_handoff_conditions (test_boot_continuity.BootTests.test_handoff_conditions) ... ok
+test_helper_reports_real_status (test_boot_continuity.BootTests.test_helper_reports_real_status) ... ok
+test_boot_and_shutdown_keep_order (test_core.CoreTests.test_boot_and_shutdown_keep_order) ... ok
+test_exact_rootfs_patch (test_core.CoreTests.test_exact_rootfs_patch) ... ok
+test_mismatch_refuses_before_edit (test_core.CoreTests.test_mismatch_refuses_before_edit) ... ok
+test_shell_retains_media_paths (test_core.CoreTests.test_shell_retains_media_paths) ... ok
+test_grow_and_shrink_preserves_kernel_and_mirrors (test_image_packaging.ImageTests.test_grow_and_shrink_preserves_kernel_and_mirrors) ... ok
+test_pet_reject_traversal_and_duplicates (test_image_packaging.ImageTests.test_pet_reject_traversal_and_duplicates) ... ok
+test_reject_bad_mirror (test_image_packaging.ImageTests.test_reject_bad_mirror) ... ok
+test_reject_wrong_partition (test_image_packaging.ImageTests.test_reject_wrong_partition) ... ok
+test_release_requires_fs_checks_and_full_image (test_image_packaging.ImageTests.test_release_requires_fs_checks_and_full_image) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 3.346s
+
+OK
+{
+  "buildroot_commit": "b7b803bdcb718ea6f63a268a7462dd011d1c977d",
+  "candidate_config_paths": [
+    "board/opendingux/configs/gcw0_defconfig"
+  ],
+  "kernel_references": [
+    {
+      "path": "board/opendingux/configs/gcw0_defconfig",
+      "line": 1,
+      "text": "BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION=\"example\""
+    }
+  ],
+  "status": "review-required",
+  "note": "References are evidence, not an automatically verified Linux commit/config. No kernel installation."
+}
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.
+Patched exact upstream files; kernel and hardware binaries unchanged.

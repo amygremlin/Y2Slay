@@ -1,0 +1,12 @@
+# Y2slay Core v0.10.5 · Comfort Edition
+
+Cumulative experimental source release, based on v0.10.4. Adds launcher Comfort Mode and optional synthesized UI sounds. No changes to emulator source, stock power daemon, kernel, audio decoder build or resume protocol. Target firmware build and hardware checks still pending. See HANDOFF.md for a complete continuation guide.
+
+## Comfort Mode
+From Home press Up, then Up again to wrap to Comfort Mode; A toggles it. Also available in Settings. It temporarily disables background motion and dims the display to at most 20% of the validated backlight maximum, never zero and never brighter than its previous value. If brightness is unavailable or a power lease is active, motion/sound changes still apply. It restores motion and attempts to restore previous brightness on disable or normal launcher exit (including game handoff). External brightness changes are not overwritten. A crash, active screen-off lease, or failed sysfs write can leave the display dim; use quick settings or stock recovery to adjust manually. Comfort Mode is session-local, not automatically re-enabled on boot. It does not change media volume, pet alerts, sleep timer or shutdown behaviour. Sleep timer is independently configurable in the same quick settings panel.
+
+## Interface sounds
+Directional navigation and A/B generate short cached synthesized move/accept/back sounds in the existing LOVE audio worker. Normal UI gain is 0.16, Comfort gain is 0.045, distinct from media gain. The shell throttles requests to at most one per 90 ms; pocket lock, launch and transition handling retain their priority. Settings > Interface sounds toggles the feature; stored atomically in `interface-sounds.txt` (default on). Audio failure is caught and logged; no audio dependency added. The sounds are synthetic, not samples of Nintendo audio. In-game overlay sounds and per-game preferences are not implemented.
+
+## Verification
+Five new tests passed; 14 focused prior regressions passed. A broader suite completed 37 tests without failures before an 18-second limit stopped it; not a full combined pass. See HOST-TESTS-COMFORT.log, HOST-TESTS-FOCUSED.log, HOST-TESTS-PARTIAL.log. The preview is generated using the actual SDL drawing code with mocked output. Physical brightness, audible sound quality, mixed audio, battery performance and cross-compilation are unverified. No automatic poweroff.
