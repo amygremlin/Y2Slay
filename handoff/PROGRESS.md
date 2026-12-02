@@ -96,3 +96,18 @@ Linux source/configuration. Regression checks cover ordering, FIT support and
 checksum-table restoration when the host-tools target fails.
 
 Correction validation: 352 host tests passed in 31.919 seconds, zero failures/skips. Replacement baseline run: https://github.com/amygremlin/Y2Slay/actions/runs/46805167764 at commit 3047e28. It is in progress; the host-tool correction has not yet completed native CI validation.
+
+## Experimental full-image path prepared
+
+The separate build-kernel-image.py and verify-kernel-image.py path is now
+implemented. It requires a completed baseline export and the pinned verified
+stock rescue image, preserves the bootloader/rootfs/data, validates kernel
+header CRC and appended board DTB, checks module digests/ELF architecture/
+vermagic/dependencies, and performs independent final image readback with both
+filesystem checks. It does not relax the existing stock-image verifier.
+The new workflow mode packages only after both source runs succeeded.
+
+361 host tests passed in 31.481 seconds with the verified RC1.5 package.
+Image assembly against real baseline products remains pending run 46805167764.
+Do not claim the experimental image is built or validated until that workflow
+succeeds, and do not claim physical operation without console evidence.
