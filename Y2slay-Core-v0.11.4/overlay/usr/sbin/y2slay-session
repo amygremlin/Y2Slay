@@ -47,6 +47,14 @@ mkdir -p "$ROOT" || exec /usr/sbin/y2slay-recovery
 # Explicit new update entry point; immutable built-in shell is the seed.
 stock07=2061c938fb1d1fcd71b8b91ddbd9b1a8fdc51d5500ad4ac86d2dcd91b03bfd3a
 installed=$(sha256sum "$ROOT/launch.sh" 2>/dev/null | cut -d ' ' -f1)
+# Migrate only the exact previous RC1 launcher, including its packaged exit fix.
+if [ "$installed" = cd5df738141cd9683992141815113f9f123610a368d24f858874701a8e57a782 ] ||
+   [ "$installed" = e71934296a0ec4b7d39d2c0eabb2e511cba8fea24639a116ad3e89fd2d2acaf5 ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre-audiobooks-backup.sh" &&
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" &&
+    mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+    rm -f "$ROOT/.launcher-code-version"
+fi
 stock08=ca9adafaa1e7b4fb41c6301614216f67700f6deb3336d9f09c06439a1b0d9503
 stock08raw=d4778ffd52512c51003db6f2123d2505a6ba1d67ebac26fd657c0148229322eb
 stock09=c531c82986b407c2c1547def497b02fb0ea6a5998d3009afdd4b04691d991d31

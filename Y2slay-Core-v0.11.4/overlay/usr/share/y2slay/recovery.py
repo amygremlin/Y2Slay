@@ -10,7 +10,7 @@ import tempfile
 SHARE = Path(__file__).resolve().parent
 ART = SHARE / 'recovery-art'
 HOME = Path('/media/data/local/home')
-MODULES = ('conf.lua','m4b.lua','m4bstream.lua','main.lua','glyphs.lua','tama.lua','cover.lua','polish.lua','wallpaper.lua','library.lua','software.lua')
+MODULES = ('audiobooks.lua','conf.lua','m4b.lua','m4bstream.lua','main.lua','glyphs.lua','tama.lua','cover.lua','polish.lua','wallpaper.lua','library.lua','software.lua')
 LIMIT = 8 * 1024 * 1024
 LOGS = ('Y2slay-boot-report.txt','Y2slay-diagnostic.txt','y2slay-session.log','y2slay-pet.log','Y2slay/Power-clock-report.txt','Y2slay/game-result.txt','Y2slay/Last-session-report.txt')
 

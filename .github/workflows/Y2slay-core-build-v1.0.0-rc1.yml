@@ -187,6 +187,7 @@ jobs:
           python3 -u scripts/verify-image.py --image image-dist/Y2slay-RG280V-v1.0.0-rc1.img.gz --pet ../Y2slay-Pet-RC1.5-install.zip --rootfs-sha256 "$digest" 2>&1 | tee "$RUNNER_TEMP/y2logs/image-verification.log"
           cp "$RUNNER_TEMP/y2logs/image-verification.log" image-dist/VERIFICATION.txt
           cp INSTALL.txt ACCEPTANCE.md image-dist/
+          cp AUDIOBOOKS.md image-dist/
           cp RELEASE.json image-dist/RELEASE.json
       - uses: actions/upload-artifact@v4
         if: success() && inputs.package_rootfs

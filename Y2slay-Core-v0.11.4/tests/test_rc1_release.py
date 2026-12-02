@@ -13,11 +13,11 @@ class RC1Tests(unittest.TestCase):
         self.assertIn('!= 1.0.0-rc1 ]',shell)
         self.assertIn("printf '1.0.0-rc1\\n'",shell)
     def test_migration_from_previous_candidate(self):
-        shell=(BASE/'overlay/usr/share/y2slay/shell.sh').read_text()
-        old=shell.replace('1.0.0-rc1','0.12.14').replace('release candidate 1.','capacity and battery evidence.').replace('Release Candidate 1','Capacity & Battery Evidence')
-        raw=old;patched=old.replace("printf 'DISPLAY_SESSION_FINISHED\\n'; sync\nexit 0", "printf 'DISPLAY_SESSION_FINISHED\\n'; sync\nexit \"$rc\"")
         wrapper=(BASE/'overlay/usr/sbin/y2slay-session').read_text()
-        for s in (raw,patched):self.assertIn('[ "$installed" = "'+hashlib.sha256(s.encode()).hexdigest()+'" ]',wrapper)
+        # Historical identities stay fixed as current launcher features evolve.
+        for digest in ('dc21fb97f82a2c89b34bbbd0bf173b02e316037d2ad93f30994518cdad525971',
+                       '089efe92cea6a5112a39fbfbc0ad6215b91196c02fdcf8089f92fde2d980544b'):
+            self.assertIn('[ "$installed" = "'+digest+'" ]',wrapper)
     def test_required_build_and_packaging(self):
         w=(BASE/'core-build.yml').read_text();b=(BASE/'scripts/build-rootfs.sh').read_text()
         self.assertLess(w.index('25eb241e7088d93656d2aa42f57ba288849aa57415e0067428e8260283209c26'),w.index('tar -xf "$RUNNER_TEMP/sdk.tar.xz"'))

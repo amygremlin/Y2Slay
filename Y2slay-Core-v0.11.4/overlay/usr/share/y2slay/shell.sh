@@ -13,11 +13,85 @@ unset Y2SLAY_PROFILE SDL_VIDEODRIVER Y2SLAY_PROBE Y2SLAY_NO_AUDIO
 read -r seed_started rest < /proc/uptime
 seed_ok=1
 if [ ! -f "$ROOT/.launcher-code-version" ] || [ "$(cat "$ROOT/.launcher-code-version")" != 1.0.0-rc1 ] || [ -e "$ROOT/RESEED-LAUNCHER.txt" ]; then seed_ok=0; fi
-for mod in conf.lua m4b.lua m4bstream.lua main.lua glyphs.lua tama.lua cover.lua polish.lua wallpaper.lua library.lua software.lua; do
+for mod in audiobooks.lua conf.lua m4b.lua m4bstream.lua main.lua glyphs.lua tama.lua cover.lua polish.lua wallpaper.lua library.lua software.lua; do
   [ -f "$ROOT/$mod" ] && [ -s "$ROOT/$mod" ] && [ ! -L "$ROOT/$mod" ] || seed_ok=0
 done
 if [ "$seed_ok" = 0 ]; then
 rm -f "$ROOT/.launcher-code-version"
+cat > "$ROOT/audiobooks.lua.tmp" <<'Y2SLAY_CODE_END'
+-- Optional audiobook extras; legacy resume bookmarks remain a separate file.
+local M={}
+M.speeds={.5,.75,1,1.25,1.5,1.75,2,2.5}
+M.timers={0,300,600,900,1800,2700,3600,5400,7200,'chapter'}
+local function number(v,hi) v=tonumber(v);return v and v==v and v>=0 and v<=hi and v end
+function M.label(s) return tostring(s or ''):gsub('[^ -~]',' '):gsub('^%s+',''):gsub('%s+$',''):sub(1,24) end
+local function load(file,songs,kind)
+ local f=io.open(file,'rb');if not f then return {} end
+ local raw=f:read(1048577);f:close();if #raw>1048576 then return nil,'Audiobook data too large' end
+ local header=kind=='progress' and 'Y2B1' or 'Y2N1'
+ if raw:sub(1,#header+1)~=header..'\n' then return nil,'Unreadable audiobook data' end
+ local out={};local ids={};local count=0
+ for line in raw:sub(#header+2):gmatch('([^\n]+)\n') do
+  local id,p,t,d,order,done,name
+  if kind=='progress' then p,t,d,order,done=line:match('^([^%c]+)\t([%d.]+)\t([%d.]+)\t(%d+)\t([01])$')
+  else id,p,t,name=line:match('^(%d+)\t([^%c]+)\t([%d.]+)\t([^%c]+)$') end
+  t=number(t,864000);local key=p and require('library').bookKey(p)
+  if not key or not t then return nil,'Unreadable audiobook data' end
+  if kind=='progress' then
+   d=number(d,864000);order=number(order,2147483647);if not d or not order then return nil,'Unreadable audiobook data' end
+   if out[key] then return nil,'Duplicate audiobook progress' end;out[key]={path=p,pos=t,duration=d,order=order,done=done=='1'}
+  else
+   id=number(id,2147483647);if not id or id<1 or not name or M.label(name)~=name then return nil,'Unreadable audiobook data' end
+   if ids[id] then return nil,'Duplicate bookmark identifier' end;ids[id]=true;out[#out+1]={id=id,path=p,pos=t,name=name}
+  end
+  count=count+1;if count>512 then return nil,'Audiobook data limit reached' end
+ end
+ -- Reject truncated final records instead of silently replacing damaged data.
+ if raw:sub(-1)~='\n' then return nil,'Incomplete audiobook data' end
+ return out
+end
+function M.progress(songs) return load('audiobook-progress.tsv',songs,'progress') end
+function M.marks(songs) return load('audiobook-marks.tsv',songs,'marks') end
+function M.write(file,records,kind)
+ if not records then return false end
+ local rows={kind=='progress' and 'Y2B1\n' or 'Y2N1\n'};local keys={};for k in pairs(records) do keys[#keys+1]=k end;table.sort(keys)
+ if #keys>512 then return false end
+ for _,key in ipairs(keys) do local b=records[key]
+  if kind=='progress' then rows[#rows+1]=string.format('%s\t%.3f\t%.3f\t%d\t%d\n',b.path,b.pos,b.duration,b.order,b.done and 1 or 0)
+  else rows[#rows+1]=string.format('%d\t%s\t%.3f\t%s\n',b.id,b.path,b.pos,b.name) end
+ end
+ local data=table.concat(rows);local f=io.open(file..'.tmp','wb');if not f then return false end
+ local ok=f:write(data);local closed=f:close();if not ok or not closed then return false end
+ f=io.open(file..'.tmp','rb');if not f then return false end;local read=f:read(#data+1);f:close()
+ if read~=data then return false end;return os.rename(file..'.tmp',file) and true or false
+end
+function M.remember(records,path,pos,duration,done)
+ if not records then return false end
+ local key=require('library').bookKey(path);if not key or not number(pos,864000) or not number(duration,864000) then return false end
+ local seq=0;local count=0;for _,b in pairs(records) do seq=math.max(seq,b.order);count=count+1 end
+ if (not records[key] and count>=512) or seq>=2147483647 then return false end
+ local old=records[key];records[key]={path=path,pos=pos,duration=duration>0 and duration or old and old.path==path and old.duration or 0,order=seq+1,done=done==true}
+ return M.write('audiobook-progress.tsv',records,'progress')
+end
+function M.time(t) t=math.floor(t or 0);return string.format('%d:%02d:%02d',math.floor(t/3600),math.floor(t/60)%60,t%60) end
+function M.description(b,entry,songs)
+ if not b then return entry.sub end
+ local part=1;for j,i in ipairs(entry.tracks) do if songs[i]==b.path then part=j;break end end
+ local progress=b.done and 'Finished' or b.duration and b.duration>0 and math.floor(math.min(1,b.pos/b.duration)*100)..'% of '..(#entry.tracks>1 and 'part' or 'book') or M.time(b.pos)
+ return (#entry.tracks>1 and ('Part '..part..'/'..#entry.tracks..' - ') or '')..progress
+end
+function M.shelves(books,songs)
+ local progress=M.progress(songs);local old=require('library').bookmarks('audiobook-bookmarks.tsv',songs);local resume={}
+ for _,b in ipairs(books) do
+  local mark=progress and progress[b.key] or old[b.key];if mark then b.sub=M.description(mark,b,songs) end
+  if mark and not mark.done and (mark.pos>0 or mark.path~=songs[b.tracks[1]]) then local a={};for k,v in pairs(b) do a[k]=v end;a.order=mark.order or 0;resume[#resume+1]=a end
+ end
+ table.sort(resume,function(a,b) if a.order==b.order then return a.title:lower()<b.title:lower() end;return a.order>b.order end)
+ return resume
+end
+return M
+Y2SLAY_CODE_END
+mv "$ROOT/audiobooks.lua.tmp" "$ROOT/audiobooks.lua" || exit 1
 cat > "$ROOT/conf.lua.tmp" <<'Y2SLAY_CODE_END'
 function love.conf(t)
   t.identity='y2slay_lua'; t.version='11.3'; t.window.title='Y2slay'
@@ -149,7 +223,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   local pending,delay=nil,0
   local restorePos,restorePlay=0,true
   local checkpoint,timer=0,0; local finishedBook=false
-  local listening={speed=1,applied=1,boundary=nil,steps={.75,1,1.25,1.5,1.75,2}}
+  local listening={speed=1,applied=1,boundary=nil,steps=require('audiobooks').speeds}
   local known={}; local quitting=false; local efficiency={hidden=false,lastStatus=nil,lastSave=nil}
   local alert=nil; local uiSounds={}
   local Cover=require('cover'); local Library=require('library'); local M4B=require('m4b'); local M4Stream=require('m4bstream'); local mediaError=''; local covers={}; local order={}
@@ -157,6 +231,7 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   for _,p in ipairs(songs) do known[p]=true end
   local function field(x) return tostring(x or ''):gsub('[%z\1-\31\127]',' ') end
   local bookmarks=Library.bookmarks('audiobook-bookmarks.tsv',songs)
+  local Books=require('audiobooks');local bookProgress,progressError=Books.progress(songs);local namedMarks,marksError=Books.marks(songs);local bookMessage=progressError or marksError or '';local markSequence=0;for _,m in ipairs(namedMarks or {}) do markSequence=math.max(markSequence,m.id) end
   local function readCover(p)
     local m=M4B.is(p) and M4B.read(p) or Cover.read(p); local key=Library.bookKey(p)
     if M4B.is(p) then local stem=p:sub(1,-5); for _,ext in ipairs({'.jpg','.png'}) do local f=io.open(stem..ext,'rb');if f then local bytes=f:read(4*1024*1024+1);f:close();if bytes and #bytes>0 and #bytes<=4*1024*1024 then m.image=bytes;break end end end end
@@ -197,7 +272,8 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   end
   local function log(s) print('WORKER '..tostring(s)); io.stdout:flush() end
   local function publish()
-    local payload=string.format('%s\n%.3f\n%.3f\n%.3f\n%s\n',tostring(active),pos,duration,volume,path); local chapter=''; if source and source.chapters then for _,c in ipairs(source.chapters) do if c.start<=pos then chapter=c.title else break end end end; payload=payload..table.concat({tostring(math.ceil(timer)),mediaError,field(chapter),tostring(listening.applied),listening.boundary and 'chapter' or ''},'\n')..'\n'; if payload==efficiency.lastStatus then return end; local f=io.open(dir..'/status.tmp','w');if not f then return end;local ok=f:write(payload);local closed=f:close();if ok and closed and os.rename(dir..'/status.tmp',dir..'/status') then efficiency.lastStatus=payload end
+    local chapters={path};if source then for i,c in ipairs(source.chapters or {}) do if i<=512 then chapters[#chapters+1]=string.format('%.3f\t%s',c.start,field(c.title)) end end end;local chapterData=table.concat(chapters,'\n')..'\n';if chapterData~=efficiency.chapterData then local f=io.open(dir..'/chapters.tmp','w');if f then local ok=f:write(chapterData);local closed=f:close();if ok and closed and os.rename(dir..'/chapters.tmp',dir..'/chapters') then efficiency.chapterData=chapterData end end end
+    local payload=string.format('%s\n%.3f\n%.3f\n%.3f\n%s\n',tostring(active),pos,duration,volume,path); local chapter=''; if source and source.chapters then for _,c in ipairs(source.chapters) do if c.start<=pos then chapter=c.title else break end end end; payload=payload..table.concat({tostring(math.ceil(timer)),mediaError,field(chapter),tostring(listening.applied),listening.boundary and 'chapter' or '',field(bookMessage)},'\n')..'\n'; if payload==efficiency.lastStatus then return end; local f=io.open(dir..'/status.tmp','w');if not f then return end;local ok=f:write(payload);local closed=f:close();if ok and closed and os.rename(dir..'/status.tmp',dir..'/status') then efficiency.lastStatus=payload end
   end
   local function safe(label,fn,...) local ok,r=pcall(fn,...); if not ok then log(label..' '..tostring(r)) end; return ok,r end
   local petAudio; do local run=os.getenv('Y2SLAY_PET_RUNTIME');if run and love.audio and love.audio.newSource then local ok,m=pcall(dofile,'/usr/share/y2slay/pet-audio.lua');if ok then petAudio=m.new(run,os.getenv('Y2SLAY_PET_MEDIA_ROOT') or '/media/data/local/home/Y2slay',{open=function(b) return love.audio.newSource(love.filesystem.newFileData(b,'cry.ogg'),'static') end,restore=function() if source then safe('pet gain',source.setVolume,source,petAudio:gain(volume)) end end}) end end end
@@ -213,19 +289,20 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
   end
   local function setSpeed(delta)
     if not source or not Library.bookKey(path) then return end
-    local index=2; for i,v in ipairs(listening.steps) do if v==listening.speed then index=i;break end end
+    local index=3; for i,v in ipairs(listening.steps) do if v==listening.speed then index=i;break end end
     local value=listening.steps[math.max(1,math.min(#listening.steps,index+delta))]
     if value==listening.speed then return end
     if source.setPitch and safe('book speed',source.setPitch,source,value) then
       listening.speed=value; listening.applied=value
       local f=io.open('audiobook-speed.txt.tmp','w');if f then local ok=f:write(tostring(value),'\n');local closed=f:close();if ok and closed then os.rename('audiobook-speed.txt.tmp','audiobook-speed.txt') end end
-    else log('NARRATION_SPEED_UNAVAILABLE') end
+    else bookMessage='Requested speed is unavailable';log('NARRATION_SPEED_UNAVAILABLE') end
   end
   local function saveSession()
     local key=Library.bookKey(path)
-    local signature=table.concat({path,string.format('%.3f',pos),string.format('%.3f',volume),tostring(active)},'\n'); if signature==efficiency.lastSave then return end
+    local signature=table.concat({path,string.format('%.3f',pos),string.format('%.3f',volume),tostring(active),tostring(finishedBook)},'\n'); if signature==efficiency.lastSave then return end
     if key and known[path] and (source or pending) then
       bookmarks[key]={path=path,pos=pos}; if not Library.writeBookmarks('audiobook-bookmarks.tsv',bookmarks) then return end
+      if not Books.remember(bookProgress,path,pos,duration,finishedBook) then bookMessage=progressError or 'Could not save reading progress' end
     end
     local f=io.open('music-session.txt.tmp','w'); if not f then return end
     local ok=f:write('Y2M1\n',path,'\n',string.format('%.3f',pos),'\n',string.format('%.3f',volume),'\n',active and 'playing' or 'paused','\n'); local closed=f:close()
@@ -298,6 +375,37 @@ if os.getenv('Y2SLAY_AUDIO_WORKER')=='1' then
     if quitting then return end
     if cmd=='display_idle' then efficiency.hidden=arg=='on';return end
     if cmd=='quit' then if source and not finishedBook then local ok,v=safe('tell',source.tell,source);if ok then pos=finite(v,0,864000,pos) end end;saveSession(); quitting=true; pending=nil; stop(); love.event.quit(); return end
+    if cmd=='mark_add' or cmd=='mark_rename' or cmd=='mark_delete' or cmd=='mark_jump' then
+      if not source or not Library.bookKey(path) then return end
+      if not namedMarks then bookMessage=marksError or 'Bookmarks unavailable';publish();return end
+      local id,label=arg:match('^(%d+)\t(.*)$');id=tonumber(id or arg)
+      local mark;for _,m in ipairs(namedMarks) do if m.id==id and Library.bookKey(m.path)==Library.bookKey(path) then mark=m end end
+      if cmd=='mark_jump' then
+        if mark and known[mark.path] and love.filesystem.getInfo(mark.path,'file') then
+          listening.boundary=nil
+          if mark.path==path then if safe('bookmark seek',source.seek,source,math.min(mark.pos,math.max(0,duration-.1))) then pos=math.min(mark.pos,math.max(0,duration-.1));finishedBook=false;saveSession() end
+          else local was=active;startTrack(mark.path,mark.pos);restorePlay=was end
+        end
+        publish();return
+      end
+      local next={};local largest=0;for _,m in ipairs(namedMarks) do largest=math.max(largest,m.id);if cmd~='mark_delete' or m~=mark then local copy={};for k,v in pairs(m) do copy[k]=v end;if m==mark and cmd=='mark_rename' then copy.name=Books.label(label) end;next[#next+1]=copy end end
+      if cmd=='mark_add' then
+        local expected,name=arg:match('^([^\t]+)\t(.*)$');name=Books.label(name)
+        if expected~=path or name=='' then bookMessage='Book changed or name is empty';publish();return end
+        largest=math.max(largest,markSequence);if #next>=512 or largest>=2147483647 then bookMessage='Bookmark limit reached';publish();return end
+        local ok,t=safe('bookmark position',source.tell,source);if not ok then return end
+        next[#next+1]={id=largest+1,path=path,pos=finite(t,0,864000,pos),name=name}
+      elseif not mark or (cmd=='mark_rename' and Books.label(label)=='') then return end
+      if Books.write('audiobook-marks.tsv',next,'marks') then namedMarks=next;if cmd=='mark_add' then markSequence=largest+1 end;bookMessage=cmd=='mark_delete' and 'Bookmark deleted' or 'Bookmark saved' else bookMessage='Could not save bookmark' end
+      publish();return
+    end
+    if cmd=='chapter_at' and source and M4B.is(path) then
+      local n=tonumber(arg);local c=n and n%1==0 and (source.chapters or {})[n]
+      if c and c.start>=0 and c.start<duration and safe('chapter jump',source.seek,source,c.start) then pos=c.start;finishedBook=false;listening.boundary=nil;saveSession() end;publish();return
+    end
+    if cmd=='part' and source and known[arg] and Library.bookKey(path) and Library.bookKey(arg)==Library.bookKey(path) and love.filesystem.getInfo(arg,'file') then
+      local was=active;startTrack(arg,0);restorePlay=was;return
+    end
     if cmd=='speed' then if arg=='1' or arg=='-1' then setSpeed(tonumber(arg)) end;publish();return end
     if cmd=='timer' then
       listening.boundary=nil;timer=0
@@ -581,7 +689,7 @@ function M.music(songs,meta,lists)
  end
  for _,p in ipairs(lists or {}) do local a=load(p); if #a.tracks>0 then playlists[#playlists+1]=a end end
  for _,i in ipairs(load('Favourites.m3u').tracks) do local m=meta[i] or {}; favs[#favs+1]={title=nonempty(m.title,M.name(songs[i])),sub=nonempty(m.artist,'Unknown artist'),art=i,tracks={i},kind='music'} end
- sort(playlists);sort(books); return {albums,artists,tracks,playlists,favs,books}
+ sort(playlists);sort(books);local resume=require('audiobooks').shelves(books,songs);return {albums,artists,tracks,playlists,favs,books,resume}
 end
 -- Stable ROM identities, never display names, are used for saves and launches.
 function M.gamePrefs(path)
@@ -773,9 +881,9 @@ local function list(name) local t={}; local f=io.open(ipc..'/'..name); if f then
 local Library=dofile('library.lua'); local songs,games=list('tracks'),list('games'); local gameTabs={'All','GB','GBC','GBA','RPG','Faves'}; local gamePrefs=Library.gamePrefs('game-collection.tsv');Library.ensureGames(gamePrefs,games)
 local function gameSystem(p) return (p:match('^roms/([^/]+)/') or '?') end
  local page='home'; local home,sel=1,1; local motion=true; local theme=1; local themeColors={{'F7F9FD','D8DFE9'},{'FFF4F9','E9CADA'},{'EDF8FF','C1DDEB'},{'EDE7F5','C5B9D9'}}; local prefs=io.open('shell-prefs.txt','r'); if prefs then local a,b=prefs:read('*l','*l'); prefs:close(); theme=math.max(1,math.min(4,math.floor(tonumber(a) or 1))); motion=b~='off' end; local backPage='home'; local libraryBack='home'; local now=0; local settingsSel=1; local fileSel=1; local homes={'Games','Music','Last Played','Settings'}; local cols={'E7A1C4','9BC8E1','C8B6E5','B0CDD0'}
-local active,pos,dur,vol,path=false,0,0,.65,''; Library.mediaError=''; Library.chapter=''; Library.speed=1; Library.chapterTimer=false; local worker=false; local timerRemaining=0; local timerIndex=1; local timerOptions={0,900,1800,3600,7200}; local timerNames={'Off','15 min','30 min','60 min','120 min'}
+local active,pos,dur,vol,path=false,0,0,.65,''; Library.bookMessage=''; Library.mediaError=''; Library.chapter=''; Library.speed=1; Library.chapterTimer=false; local worker=false; local timerRemaining=0; local timerIndex=1; local timerOptions={0,900,1800,3600,7200}; local timerNames={'Off','15 min','30 min','60 min','120 min'}
 local function status()
- local f=io.open(ipc..'/status'); if not f then return end; local a,p,d,v,t,tm,err,ch,sp,ct=f:read('*l','*l','*l','*l','*l','*l','*l','*l','*l','*l'); f:close(); Library.mediaError=err or ''; Library.chapter=ch or ''; Library.speed=tonumber(sp) or 1; Library.chapterTimer=ct=='chapter'; timerRemaining=tonumber(tm) or 0; if not t then return end
+ local f=io.open(ipc..'/status'); if not f then return end; local a,p,d,v,t,tm,err,ch,sp,ct,bm=f:read('*l','*l','*l','*l','*l','*l','*l','*l','*l','*l','*l'); f:close(); Library.bookMessage=bm or ''; Library.mediaError=err or ''; Library.chapter=ch or ''; Library.speed=tonumber(sp) or 1; Library.chapterTimer=ct=='chapter'; timerRemaining=tonumber(tm) or 0; if not t then return end
  active=a=='true'; pos=tonumber(p) or 0; dur=tonumber(d) or 0; vol=tonumber(v) or .65; path=t; worker=true
 end
 local function name(p) return Library.name(p) end
@@ -897,11 +1005,11 @@ local function tile(i,x,y)
 end
 -- Shared icon grids with bounded in-memory artwork cache. Artwork files are private IPC.
 local grids={music={tab=1,sel=1,scroll=0,offset=0,large=false},gba={tab=1,sel=1,scroll=0,offset=0,large=false}}
-local musicTabs={'Albums','Artists','Songs','Lists','Faves','Books'}; local meta={}; local catalogReady=false
+local musicTabs={'Albums','Artists','Songs','Lists','Faves','Books','Resume'}; local meta={}; local catalogReady=false
 local playlists=list('playlists'); local musicGroups=Library.music(songs,meta,playlists)
 local gameGroups={}; for i=1,#gameTabs do gameGroups[i]=Library.games(games,i,gamePrefs) end
 local albumEntry,trackSel=nil,1; local libraryRev=0
- do if Library.petRuntime then local f=io.open(ipc..'/pet-return','r');if f then local p,h,gt,gs,mt,ms=f:read('*l','*l','*l','*l','*l','*l');f:close();os.remove(ipc..'/pet-return');page='home';home=math.max(1,math.min(4,tonumber(h) or 1));grids.gba.tab=math.max(1,math.min(6,tonumber(gt) or 1));grids.gba.sel=tonumber(gs) or 1;grids.music.tab=math.max(1,math.min(6,tonumber(mt) or 1));grids.music.sel=tonumber(ms) or 1 end end end
+ do if Library.petRuntime then local f=io.open(ipc..'/pet-return','r');if f then local p,h,gt,gs,mt,ms=f:read('*l','*l','*l','*l','*l','*l');f:close();os.remove(ipc..'/pet-return');page='home';home=math.max(1,math.min(4,tonumber(h) or 1));grids.gba.tab=math.max(1,math.min(6,tonumber(gt) or 1));grids.gba.sel=tonumber(gs) or 1;grids.music.tab=math.max(1,math.min(7,tonumber(mt) or 1));grids.music.sel=tonumber(ms) or 1 end end end
 local thumbs,thumbOrder,requested,pendingThumbs={},{},{},{}
 local function itemsFor(pg) return pg=='gba' and gameGroups[grids.gba.tab] or musicGroups[grids.music.tab] end
 local function dimensions(g) return g.large and 1 or 2,g.large and 4 or 5,g.large and 62 or 48,g.large and 75 or 60 end
@@ -998,9 +1106,9 @@ local function gridDraw(pg)
  local g=grids[pg]; local items=itemsFor(pg); local rows,cols,size,step=dimensions(g); local entry=items[g.sel]
  panel(12,26,296,48,false)
  center(entry and entry.title or (pg=='music' and not catalogReady and #songs>0 and 'Indexing your music...' or 'Nothing here yet'),17,32,286,ink,14)
- center(pg=='music' and not catalogReady and #songs>0 and 'Reading album tags...' or entry and (entry.sub..(pg=='music' and #entry.tracks>1 and ' / '..#entry.tracks..(entry.book and ' chapters' or ' tracks') or '')) or (pg=='gba' and 'Add Game Boy ROMs or RPG folders' or (g.tab==6 and 'Add MP3s to Audiobooks' or 'Add MP3s or playlists')),17,54,286,muted,11)
- local tabs=pg=='gba' and gameTabs or musicTabs; local tw=46
- for i,t in ipairs(tabs) do local x=12+(i-1)*50;panel(x,81,tw,19,i==g.tab);center(t,x,82,tw,ink,10) end
+ center(pg=='music' and not catalogReady and #songs>0 and 'Reading album tags...' or entry and (entry.sub..(pg=='music' and #entry.tracks>1 and ' / '..#entry.tracks..(entry.book and ' chapters' or ' tracks') or '')) or (pg=='gba' and 'Add Game Boy ROMs or RPG folders' or (g.tab==7 and 'Resume a book you have started' or g.tab==6 and 'Add MP3s or M4B to Audiobooks' or 'Add MP3s or playlists')),17,54,286,muted,11)
+ local tabs=pg=='gba' and gameTabs or musicTabs; local tw=pg=='music' and 40 or 46
+ for i,t in ipairs(tabs) do local x=12+(i-1)*(tw+4);panel(x,81,tw,19,i==g.tab);center(t,x,82,tw,ink,10) end
  local target=g.scroll*step;g.offset=Q.tween('scroll',target,180,g.offset)
  local left=g.large and 16 or 16; local top=g.large and 127 or 110; local gap=g.large and 75 or 53
  local start=math.max(0,math.floor(g.offset/step)); local finish=math.min(math.max(start+cols,math.ceil(#items/rows)-1),start+cols+1)
@@ -1018,10 +1126,10 @@ local function gridDraw(pg)
 end
 local function gridKey(pg,k)
  local g=grids[pg];local items=itemsFor(pg);local rows,cols=dimensions(g)
- if k=='y' then g.tab=wrap(g.tab,pg=='gba' and #gameTabs or #musicTabs,1);g.sel=1;g.scroll=0;g.offset=0;launchMessage=''
+ if k=='y' then g.tab=wrap(g.tab,pg=='gba' and #gameTabs or #musicTabs,1);g.sel=1;g.scroll=0;g.offset=0;launchMessage='';if pg=='music' and g.tab==7 then musicGroups=Library.music(songs,meta,playlists) end
  elseif k=='x' then g.large=not g.large;rows,cols=dimensions(g);g.scroll=Library.scroll(g.sel,rows,cols,0);g.offset=g.scroll*(g.large and 75 or 60)
  elseif k=='up' or k=='down' or k=='left' or k=='right' then g.sel=Library.move(g.sel,#items,rows,k);g.scroll=Library.scroll(g.sel,rows,cols,g.scroll)
- elseif k=='a' and items[g.sel] then local entry=items[g.sel]; if pg=='gba' then launchGame(entry.rom) elseif g.tab==3 or g.tab==5 then play(entry.tracks[1]) else albumEntry=entry;trackSel=1;if entry.book then local b=Library.bookmarks('audiobook-bookmarks.tsv',songs)[entry.key];if b then for j,i in ipairs(entry.tracks) do if songs[i]==b.path then trackSel=j;break end end end end;page='album' end
+ elseif k=='a' and items[g.sel] then local entry=items[g.sel]; if pg=='gba' then launchGame(entry.rom) elseif g.tab==7 then playerBack='music';page='player';command('book '..songs[entry.tracks[1]]) elseif g.tab==3 or g.tab==5 then play(entry.tracks[1]) else albumEntry=entry;trackSel=1;if entry.book then local b=Library.bookmarks('audiobook-bookmarks.tsv',songs)[entry.key];if b then for j,i in ipairs(entry.tracks) do if songs[i]==b.path then trackSel=j;break end end end end;page='album' end
  elseif k=='b' then page=libraryBack end
 end
 local function toggleFavourite(i)
@@ -1355,6 +1463,75 @@ function Q.draw()
  local mark=Q.tween('modalFocus',54+(Q.sel-1)*(Q.mode=='quick' and 20 or 28),120);soft(20,math.floor(mark+.5)+4+dy,3,Q.mode=='quick' and 11 or 17,1,'69C9B5','319D91')
  center(Q.message~='' and Q.message or (Q.mode=='quick' and 'Left / Right: adjust   B: close' or 'A: select   B: close'),16,197+dy,282,muted,10)
 end
+Q.book={mode='tools',sel=1,cursor=1,draft='',marks={},chapters={},delete=false,timerIndex=1,revision=0}
+function Q.openBooks()
+ Q.book.mode='tools';Q.book.sel=1;Q.book.delete=false;Q.book.timerIndex=nil;for i,t in ipairs(require('audiobooks').timers) do if Library.chapterTimer and t=='chapter' or not Library.chapterTimer and type(t)=='number' and t>=timerRemaining and Q.book.timerIndex==nil then Q.book.timerIndex=i end end;Q.book.timerIndex=Q.book.timerIndex or 1;Q.book.revision=Q.book.revision+1;page='booktools'
+end
+function Q.bookMarks()
+ local B=require('audiobooks');local marks,err=B.marks(songs);Q.book.marks={};Q.book.error=err
+ for _,m in ipairs(marks or {}) do if Library.bookKey(m.path)==Library.bookKey(path) then Q.book.marks[#Q.book.marks+1]=m end end
+ table.sort(Q.book.marks,function(a,b)return a.id<b.id end);Q.book.mode='marks';Q.book.sel=1;Q.book.delete=false
+end
+function Q.bookChapters()
+ Q.book.chapters={}
+ if path:lower():match('%.m4b$') then
+  local f=io.open(ipc..'/chapters');if f then if f:read('*l')==path then for line in f:lines() do local t,title=line:match('^([%d.]+)\t(.*)$');if t and #Q.book.chapters<512 then Q.book.chapters[#Q.book.chapters+1]={label=title,time=tonumber(t),command='chapter_at '..(#Q.book.chapters+1)} end end end;f:close() end
+ else for _,p in ipairs(songs) do if Library.bookKey(p)==Library.bookKey(path) then Q.book.chapters[#Q.book.chapters+1]={label=name(p),command='part '..p} end end end
+ Q.book.mode='chapters';Q.book.sel=1
+end
+function Q.bookName(mark)
+ Q.book.mode='name';Q.book.editId=mark and mark.id;Q.book.expectedPath=path;Q.book.draft=mark and mark.name or ('Bookmark '..clock(pos));Q.book.cursor=1
+end
+function Q.bookKey(k)
+ local b=Q.book;local B=require('audiobooks');b.revision=b.revision+1
+ if k=='start' then command('toggle');return end
+ if k=='b' or k=='l2' then if b.mode=='tools' then page='player' else b.mode='tools';b.sel=1;b.delete=false end;return end
+ if b.mode=='name' then
+  local chars=' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-.'
+  if k=='left' or k=='right' then b.cursor=wrap(b.cursor,24,k=='left' and -1 or 1)
+  elseif k=='up' or k=='down' then local c=b.draft:sub(b.cursor,b.cursor);local n=chars:find(c~='' and c or ' ',1,true) or 1;n=wrap(n,#chars,k=='up' and 1 or -1);b.draft=b.draft..string.rep(' ',math.max(0,b.cursor-#b.draft));b.draft=b.draft:sub(1,b.cursor-1)..chars:sub(n,n)..b.draft:sub(b.cursor+1)
+  elseif k=='a' then local label=B.label(b.draft);if label~='' then command(b.editId and ('mark_rename '..b.editId..'\t'..label) or ('mark_add '..b.expectedPath..'\t'..label));b.mode='tools';b.sel=1 end end;return
+ end
+ local count=b.mode=='tools' and 8 or b.mode=='marks' and #b.marks or #b.chapters
+ if k=='up' or k=='down' then b.sel=wrap(b.sel,math.max(1,count),k=='up' and -1 or 1);b.delete=false;return end
+ if b.mode=='marks' then
+  local m=b.marks[b.sel];if not m then return end
+  if k=='x' then Q.bookName(m)
+  elseif k=='y' then b.delete=not b.delete
+  elseif k=='a' then if b.delete then command('mark_delete '..m.id);b.mode='tools';b.sel=1;b.delete=false else command('mark_jump '..m.id);page='player' end end;return
+ end
+ if b.mode=='chapters' then if k=='a' and b.chapters[b.sel] then command(b.chapters[b.sel].command);page='player' end;return end
+ if b.sel==4 and (k=='left' or k=='right' or k=='a') then command('speed '..(k=='left' and -1 or 1))
+ elseif b.sel==5 and (k=='left' or k=='right' or k=='a') then b.timerIndex=wrap(b.timerIndex,#B.timers,k=='left' and -1 or 1);command('timer '..B.timers[b.timerIndex])
+ elseif k=='a' then
+  if b.sel==1 then Q.bookName()
+  elseif b.sel==2 then Q.bookMarks()
+  elseif b.sel==3 then Q.bookChapters()
+  elseif b.sel==6 then command('seek -10');page='player'
+  elseif b.sel==7 then command('seek 60');page='player'
+  else command('seek -60');page='player' end
+ end
+end
+function Q.drawBooks()
+ local b=Q.book;local B=require('audiobooks');local labels={'Add named bookmark','Saved bookmarks','Chapters / parts','Speed: '..Library.speed..'x','Sleep: '..(Library.chapterTimer and 'End of chapter' or timerRemaining>0 and math.ceil(timerRemaining/60)..' min left' or 'Off'),'Rewind 10 seconds','Jump forward 1 minute','Jump back 1 minute'}
+ panel(12,28,296,37,false);text(name(path),22,33,276,ink,14)
+ local remaining=dur>0 and math.ceil(math.max(0,dur-pos)/math.max(.5,Library.speed)) or nil
+ text(remaining and (B.time(remaining)..' left in '..'part') or 'Duration unavailable',22,50,276,muted,10)
+ if b.mode=='name' then
+  panel(12,76,296,49,true);center(b.editId and 'Rename bookmark' or 'Name your bookmark',20,81,280,ink,14)
+  local draft=(b.draft..string.rep(' ',24)):sub(1,24);text(draft,24,104,272,ink,11)
+  local x=24+textWidth(draft:sub(1,b.cursor-1),11);fill(x,117,math.max(4,textWidth(draft:sub(b.cursor,b.cursor),11)),2,'69B9AA')
+  center('Left/Right: cursor  Up/Down: letter',12,146,296,muted,11);center('A: save name  B: cancel',12,167,296,ink,11)
+ else
+  local rows=b.mode=='tools' and labels or b.mode=='marks' and b.marks or b.chapters;local top=math.max(1,b.sel-4)
+  for i=top,math.min(#rows,top+4) do local y=73+(i-top)*26;panel(12,y,296,23,i==b.sel);local label=b.mode=='tools' and rows[i] or b.mode=='marks' and (rows[i].name..'  '..B.time(rows[i].pos)) or ((i)..'. '..rows[i].label);text(label,23,y+4,274,ink,11) end
+  if #rows==0 then center(b.error or (b.mode=='marks' and 'No bookmarks yet' or 'No chapter list available'),16,102,288,muted,11) end
+  if b.mode=='marks' then center(b.delete and 'A: confirm deletion  Y: cancel' or 'A: jump  X: rename  Y: delete',12,205,296,b.delete and 'A03570' or muted,10)
+  elseif b.mode=='tools' then center(b.sel==4 and 'Playback rate also changes voice pitch' or Library.bookMessage~='' and Library.bookMessage or 'A: choose  Left/Right: speed or timer',12,205,296,muted,10)
+  else center('A: jump  B: back',12,205,296,muted,10) end
+ end
+end
+
 local function draw()
  Q.beginMotion()
  if Library.coverMoving() then Q.anim.busy=true end
@@ -1364,7 +1541,7 @@ local function draw()
   text('HOME',12,4,75,ink,12);center(clockLabel,112,4,96,ink,12)
   if active then hint('note',208,3) end
   if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('heart',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
- else text(({gba='Games',music='Music',player='Now playing',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
+ else text(({gba='Games',music='Music',player='Now playing',booktools='Audiobook tools',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
  soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center('?',286,3,20,muted,10) end
  if page=='home' then
@@ -1380,8 +1557,9 @@ local function draw()
   brackets(math.floor(Q.tween('homeFocus',12+(home-1)*75,140)+.5),137,70,70)
  elseif page=='music' or page=='gba' then gridDraw(page)
  elseif page=='album' then drawAlbum()
+ elseif page=='booktools' then Q.drawBooks()
  elseif page=='player' then
-  widget(); panel(12,151,296,52,false); local book=Library.bookKey(path);text(book and (Library.chapter~='' and Library.chapter or (book==path and name(book) or book:sub(12))) or 'Volume '..math.floor(vol*100)..'%',23,157,270,ink,14); text(Library.mediaError~='' and Library.mediaError or book and ('Speed '..Library.speed..'x  |  Y: '..(Library.chapterTimer and 'Chapter timer ON' or 'End chapter timer')) or (artKey==path and artAlbum~='' and artAlbum or 'Left / Right: seek 5 seconds'),23,178,270,muted,11); if book then center('Up/Down: speed  Left/Right: 30 sec',10,204,300,muted,10) end
+  widget(); panel(12,151,296,52,false); local book=Library.bookKey(path);text(book and (Library.chapter~='' and Library.chapter or (book==path and name(book) or book:sub(12))) or 'Volume '..math.floor(vol*100)..'%',23,157,270,ink,14); text(Library.mediaError~='' and Library.mediaError or book and ('Speed '..Library.speed..'x  |  Y: '..(Library.chapterTimer and 'Chapter timer ON' or 'End chapter timer')) or (artKey==path and artAlbum~='' and artAlbum or 'Left / Right: seek 5 seconds'),23,178,270,muted,11); if book then center('L2: book tools  Left/Right: 30 sec',10,204,300,muted,10) end
  elseif page=='last' then
   panel(12,45,296,143,false); tile(3,24,68); if lastIndex then libraryArt({kind='game',art=lastIndex},31,75,48) end; text(lastGame and Library.gameTitle(lastGame,gamePrefs) or 'No game played yet',101,67,195,ink,14); text(lastGame and 'Launch game' or 'Choose a game',101,91,195,muted,12); text('Manual saves / states only',24,151,272,muted,12)
  elseif page=='settings' then Q.drawSettings()
@@ -1450,6 +1628,7 @@ local function draw()
   local w=polish.hints[key][1]+3+polish.hints[symbol][1];return pair(key,symbol,math.floor(c-w/2+.5))
  end
  if page=='home' then pair('keyL2','note',12);centeredPair('keyA','play',160);pair('keyR2','heart',266)
+ elseif page=='booktools' then hint('keyA',12,222);text(Q.book.mode=='name' and 'Save' or 'Choose',34,224,105,muted,10);pair('keyB','back',274)
  elseif page=='music' or page=='gba' then
   pair('keyL2','note',12);soft(79,223,13,13,6,'FFFFFF','D5DFE8');center('Y',79,223,13,ink,10);for i=0,2 do fill(95+i*4,227,3,6,'8194A9') end
   centeredPair('keyA','play',160);soft(213,223,13,13,6,'FFFFFF','D5DFE8');center('X',213,223,13,ink,10);for yy=0,1 do for xx=0,1 do fill(229+xx*5,225+yy*5,4,4,'8194A9') end end;pair('keyB','back',274)
@@ -1457,7 +1636,7 @@ local function draw()
   local k=page=='usb' and 'keyX' or 'keyA';hint(k,12,222);text(page=='usb' and 'Check USB' or page=='developer' and 'Open session' or 'Pocket',32,224,120,muted,10);if page=='pocket' then center('Y: Watch',115,224,90,muted,10) end
   local label=page=='usb' and Q.usbConfirm and 'Cancel' or 'Back';local x=308-textWidth(label,10);hint('keyB',x-19,222);text(label,x,224,60,muted,10)
  else
-  if page=='settings' then hint('keyX',12,222);text('Recovery',32,224,95,muted,10) elseif page~='player' and page~='clock' then pair('keyL2','note',12) end
+  if page=='settings' then hint('keyX',12,222);text('Recovery',32,224,95,muted,10) elseif page=='player' and Library.bookKey(path) then hint('keyL2',12,222);text('Tools',34,224,68,muted,10) elseif page~='player' and page~='clock' then pair('keyL2','note',12) end
   if page=='album' and albumEntry then hint('keyX',65,222);text(albumEntry.book and 'Resume' or 'Fav',84,224,54,muted,10) end
   if page=='clock' and Q.clockSource~='pet' then centeredPair('keyA','play',160) elseif page~='clock' then centeredPair('keyA',page=='player' and (active and 'pause' or 'play') or 'play',160) end
   pair('keyB','back',274)
@@ -1492,6 +1671,7 @@ local function keyRaw(k)
  end
  log('KEY '..tostring(k)); if k=='home' then if pocketMode=='idle' then Q.mode='';page='home' end;return end
  if pocketMode~='idle' then if Q.watch and pocketBack=='home' and k=='r2' then unlock('Pokemon care');backPage='home';page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
+ if page=='booktools' then Q.bookKey(k);return end
  if Q.mode~='' then if Q.mode=='quick' then Q.quickKey(k) elseif Q.mode=='game' then Q.gameKey(k) else Q.renameKey(k) end;return end
  if page=='home' and k=='up' then Q.openQuick();return end
  if page=='gba' and k=='start' then Q.openGame();return end
@@ -1501,7 +1681,7 @@ local function keyRaw(k)
  if k=='r2' and not Library.legacyPet then if page=='pokemon' then page='home' elseif page=='home' then backPage='home';page='pokemon' end;return end
  if page=='pokemon' then if k=='b' then page=backPage end;return end
  if k=='r2' then if page:sub(1,4)=='tama' then page='home';game=nil elseif page=='home' then backPage='home';page='tama' end;return end
- if k=='l2' then if page~='player' then playerBack=page;page='player' end; return end
+ if k=='l2' then if page=='player' and Library.bookKey(path) then Q.openBooks() elseif page~='player' then playerBack=page;page='player' end; return end
  if page=='tama' or page=='tamastats' or page=='tamagame' or page=='tamaegg' then
   if page=='tama' then
    if k=='x' then command('tama_alert'); notice('Attention sound test') elseif k=='left' then petSel=wrap(petSel,12,-1) elseif k=='right' then petSel=wrap(petSel,12,1) elseif k=='up' or k=='down' then petSel=wrap(petSel,12,6) elseif k=='b' then page='home' elseif k=='a' then
@@ -1550,7 +1730,7 @@ while running do
  tint=tintTo -- Do not regenerate large tinted panel surfaces on each animation frame.
  systemStatus(); petTick(); if game and page=='tamagame' and (game.submit or now>=game.untilTick) then if game.submit and now<game.untilTick and game.cursor==game.target then game.score=game.score+1 end; game.round=game.round+1; game.submit=false; game.target=math.random(3); game.untilTick=now+1800; if game.round>5 then Tama.reward(pet,game.score); notice('Caught '..game.score..'/5 stars!'); savePet(); game=nil; page='tama' end end
  local bgx,bgy=backgroundOffset()
- local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
+ local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
  if now>=rpgNoticeUntil and (rpgNotice or Library.petNotice) then rpgNotice=nil;Library.petNotice=nil;lastFrame=nil end
  if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
  if page=='pokemon' and Library.petReady then if Library.petRuntime then local f=io.open(ipc..'/pet-return','w');if f then f:write(backPage=='album' and 'music' or backPage,'\n',home,'\n',grids.gba.tab,'\n',grids.gba.sel,'\n',grids.music.tab,'\n',grids.music.sel,'\n');f:close() end end;running=false;code=43 end
@@ -1599,7 +1779,7 @@ cleanup() {
     worker=''
   fi
   rm -f "$Y2SLAY_IPC/commands" "$Y2SLAY_IPC/status" "$Y2SLAY_IPC/status.tmp" "$Y2SLAY_IPC/tracks" "$Y2SLAY_IPC/games" "$Y2SLAY_IPC/cover" "$Y2SLAY_IPC/cover.tmp" "$Y2SLAY_IPC/launch" "$Y2SLAY_IPC/launch.tmp"
-  rm -f "$Y2SLAY_IPC/metadata" "$Y2SLAY_IPC/metadata.tmp" "$Y2SLAY_IPC/playlists" "$Y2SLAY_IPC/pet-return"
+  rm -f "$Y2SLAY_IPC/chapters" "$Y2SLAY_IPC/chapters.tmp" "$Y2SLAY_IPC/metadata" "$Y2SLAY_IPC/metadata.tmp" "$Y2SLAY_IPC/playlists" "$Y2SLAY_IPC/pet-return"
   rm -rf "$Y2SLAY_IPC/thumbs"
   rmdir "$Y2SLAY_IPC" 2>/dev/null || true
 }
