@@ -50,7 +50,8 @@ def validate_export(root):
         need(path.stat().st_size == info.get('bytes') and sha(path) == info.get('sha256'),
              'Baseline product digest mismatch: ' + name)
     cfg = (root / 'kernel.config').read_text().splitlines()
-    for option in ('CONFIG_MIPS=y', 'CONFIG_CPU_LITTLE_ENDIAN=y', 'CONFIG_MODULES=y'):
+    for option in ('CONFIG_MIPS=y', 'CONFIG_CPU_LITTLE_ENDIAN=y', 'CONFIG_MODULES=y',
+                   'CONFIG_SQUASHFS=y', 'CONFIG_SQUASHFS_ZLIB=y'):
         need(option in cfg, 'Required baseline configuration absent: ' + option)
     need(report.get('baseline_modules'), 'Missing baseline module inventory')
     dtb = boot.dtb_info((root / 'rg280v.dtb').read_bytes())

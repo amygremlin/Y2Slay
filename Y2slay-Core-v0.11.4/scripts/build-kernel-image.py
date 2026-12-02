@@ -79,6 +79,7 @@ def build(a):
         (modules.parent / (k.RELEASE + '+')).symlink_to(k.RELEASE)
         squash = tmp / 'modules.squashfs'
         subprocess.run(['mksquashfs', str(modules.parent), str(squash), '-noappend',
+                        '-comp', 'gzip',
                         '-all-root', '-no-exports', '-no-xattrs', '-processors', '2',
                         '-all-time', '0'], check=True)
         payloads = {'UZIMAGE BIN': kernel, 'MODULE~1SQU': squash.read_bytes()}

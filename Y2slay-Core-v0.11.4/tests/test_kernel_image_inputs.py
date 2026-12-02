@@ -33,7 +33,7 @@ class KernelImageInputTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             for name in k.PRODUCTS:
                 (root / name).write_bytes(b'fixture')
-            (root / 'kernel.config').write_text('CONFIG_MIPS=y\nCONFIG_CPU_LITTLE_ENDIAN=y\nCONFIG_MODULES=y\n')
+            (root / 'kernel.config').write_text('CONFIG_MIPS=y\nCONFIG_CPU_LITTLE_ENDIAN=y\nCONFIG_MODULES=y\nCONFIG_SQUASHFS=y\nCONFIG_SQUASHFS_ZLIB=y\n')
             board = {'compatible': ['ylm,rg280v', 'ingenic,jz4770']}
             report = {'status': 'NOT FLASHABLE; comparison evidence only',
                       'linux_commit': k.LINUX, 'kernelrelease': k.RELEASE,
