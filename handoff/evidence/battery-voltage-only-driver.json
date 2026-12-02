@@ -1,0 +1,23 @@
+{
+  "linux_commit": "757263488386fda8f0c9846cc35a08df693b0964",
+  "driver": "drivers/power/supply/ingenic-battery.c",
+  "source_sha256": "afab6d9bbd324eb78e372100b3fd017682b4b4caac522f2b0db8de91595a2ac1",
+  "exported_properties": [
+    "HEALTH",
+    "VOLTAGE_NOW",
+    "VOLTAGE_MIN_DESIGN",
+    "VOLTAGE_MAX_DESIGN"
+  ],
+  "capacity_property": false,
+  "device_report": {
+    "supply": "jz-battery",
+    "voltage_uv": 4162000,
+    "capacity_percent": null,
+    "capacity_source": null,
+    "current_ua": null,
+    "charge_now_uah": null,
+    "charge_full_uah": null,
+    "status": null
+  },
+  "note": "Read-only device snapshot. No percentage calibration or battery-life test; personal identifiers omitted."
+}

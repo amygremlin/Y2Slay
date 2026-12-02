@@ -1,0 +1,7 @@
+Generated ARM-loop ROM, no third-party game payload.
+Pre-fix source 1492905: native CI 46895302865 failed with SIGSEGV after video/BIOS/ROM initialization. Local QEMU/GDB reproduced PC=0.
+write_io_register32's 24-byte C frame stored a0 at 24(sp), i.e. the assembly caller's 0(sp), overwriting the return address saved in that slot.
+Corrected source 86e9ba2: all assembly bridge saves sit above the mandatory 16-byte O32 argument home area. Frames retain 8-byte alignment. Kernel cacheflush bridge follows the same rule.
+Local exact OpenDingux SDK SHA256 25eb241e7088d93656d2aa42f57ba288849aa57415e0067428e8260283209c26.
+QEMU 10.0.13 XBurstR2 with SDL dummy drivers: actual frontend, BIOS and generated-ROM video cadence survived 8 seconds. GDB separately confirmed block_lookup_address_arm reached cartridge entry 0x08000000.
+CPU/userspace reproduction and regression coverage only. RG280V display/audio, user's ROM and physical controller tests remain pending.
