@@ -231,7 +231,7 @@ jobs:
         run: python3 Y2slay-Core-v0.11.4/scripts/kernel-evidence.py --buildroot upstream-buildroot --out "$RUNNER_TEMP/kernel-evidence" | tee "$RUNNER_TEMP/kernel-evidence/source-audit.log"
         shell: bash
       - name: Install release configuration tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential gcc-multilib g++-multilib binutils bc bison flex libssl-dev libncurses-dev libelf-dev cpio rsync file unzip wget python3 perl git gzip libzstd1 squashfs-tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential gcc-multilib g++-multilib binutils bc bison flex libssl-dev libncurses-dev libelf-dev cpio rsync file unzip wget python3 perl git mercurial gzip libzstd1 squashfs-tools
         shell: bash
       - name: Verify 32-bit host compiler and runtime
         shell: bash
