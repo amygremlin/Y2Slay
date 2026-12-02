@@ -25,7 +25,7 @@ def sample(sysroot=Path('/sys'), proc=Path('/proc')):
         known = (p.name == 'battery' or p.name.startswith(('BAT', 'jz-battery',
                  'jz4770-battery', 'jz4740-battery')) or
                  (p.name.startswith('axp') and p.name.endswith('-battery')))
-        return kind == 'Battery' or (not kind and known)
+        return kind == 'Battery' or (kind in (None, '', 'Unknown') and known)
     batteries = [p for p in candidates if battery(p)]
     d = next((p for p in batteries if integer(p/'capacity',0,100) is not None or
               integer(p/'voltage_now',2500000,5000000) is not None),

@@ -37,6 +37,8 @@ class BatteryBackendTests(unittest.TestCase):
             result = self.sample(root)
             self.assertEqual(result['battery_voltage_uv'], '4161000')
             self.assertEqual(result['battery_percent'], 'unknown')
+            (battery/'type').write_text('Unknown\n')
+            self.assertEqual(self.sample(root)['battery_voltage_uv'], '4161000')
             (battery/'capacity').write_text('0\n')
             self.assertEqual(self.sample(root)['battery_percent'], '0')
 

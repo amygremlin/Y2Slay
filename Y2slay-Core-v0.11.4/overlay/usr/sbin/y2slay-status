@@ -10,7 +10,7 @@ sample_battery() {
         kind=; [ ! -r "$d/type" ] || IFS= read -r kind < "$d/type"
         case "$kind" in
             Battery) ;;
-            '') case "${d##*/}" in battery|BAT[0-9]*|jz-battery*|jz4770-battery*|jz4740-battery*|axp*-battery) :;; *) continue;; esac;;
+            ''|Unknown) case "${d##*/}" in battery|BAT[0-9]*|jz-battery*|jz4770-battery*|jz4740-battery*|axp*-battery) :;; *) continue;; esac;;
             *) continue;;
         esac
         b_percent=unknown; b_voltage=unknown; b_status=unknown
