@@ -1,10 +1,20 @@
 name: Y2slay 1.0 kernel baseline (not flashable)
 on:
   workflow_dispatch:
+    inputs:
+      package_candidate:
+        description: Package a separately verified experimental full-card image
+        type: boolean
+        default: false
+      baseline_run_id:
+        description: Successful baseline run containing matching kernel and modules
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
   kernel_provenance:
+    if: ${{ !inputs.package_candidate }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -60,4 +70,96 @@ jobs:
         with:
           name: Y2slay-1.0-kernel-baseline-NOT-FLASHABLE
           path: ${{ runner.temp }}/kernel-evidence/
+          if-no-files-found: warn
+
+  experimental_image:
+    if: inputs.package_candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: Y2slay-Core-v0.11.4
+    env:
+      BASELINE_RUN: ${{ inputs.baseline_run_id }}
+      RESCUE_RUN: '46798110117'
+      RESCUE_SHA: ecd1b3ad5428e0059a50bbaccb267a87752bafde063ee1e585ff773b1c8cc8d3
+      ROOTFS_SHA: 1c12004285ebdcc15d693c24e8e0a89b3d20720bc641a8a8dac07b17d89957ad
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require successful source builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/y2-image-logs"
+          [[ "$BASELINE_RUN" =~ ^[0-9]+$ ]]
+          for id in "$BASELINE_RUN" "$RESCUE_RUN"; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .conclusion)
+            test "$result" = success
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.baseline_run_id }}
+          name: Y2slay-1.0-kernel-baseline-NOT-FLASHABLE
+          path: ${{ runner.temp }}/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46798110117
+          name: Y2slay-RG280V-v1.0.0-rc1-flashable
+          path: ${{ runner.temp }}/rescue
+      - name: Install image verification tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential libext2fs-dev e2fsprogs dosfstools squashfs-tools kmod
+      - name: Kernel image input regression checks
+        run: |
+          python3 -m unittest discover -s tests -p 'test_kernel_image*.py' -v 2>&1 | tee "$RUNNER_TEMP/y2-image-logs/tests.log"
+      - name: Assemble separate experimental full-card image
+        run: |
+          python3 -u scripts/build-kernel-image.py \
+            --baseline "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE" \
+            --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
+            --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
+            --pet ../Y2slay-Pet-RC1.5-install.zip \
+            --output image-dist/Y2slay-RG280V-unmodified-kernel-EXPERIMENTAL.img.gz \
+            2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
+      - name: Independent candidate image readback and filesystem checks
+        run: |
+          python3 -u scripts/verify-kernel-image.py \
+            --baseline "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE" \
+            --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
+            --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
+            --pet ../Y2slay-Pet-RC1.5-install.zip \
+            --image image-dist/Y2slay-RG280V-unmodified-kernel-EXPERIMENTAL.img.gz \
+            2>&1 | tee image-dist/VERIFICATION.txt
+          cp ACCEPTANCE.md image-dist/
+          cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
+          cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/kernel.config" image-dist/
+          printf '%s\n' \
+            'EXPERIMENTAL full SD image: unmodified rebuilt OpenDingux baseline kernel.' \
+            'Offline checks passed. Physical boot and hardware qualification are NOT TESTED.' \
+            'Verify the .sha256 file before flashing. Use a spare microSD of at least 8 GB.' \
+            'Keep your working card and backups; do not overwrite the only rescue card.' \
+            'First tests: cold boot, display/buttons, audio, storage, USB and recovery.' \
+            'Then test disposable GB/GBC/GBA saves, AAC/ALAC M4B and Pokemon.' \
+            'Do not enable experimental CPU, RTC alarm or suspend features.' \
+            'This is not the hardware-qualified Y2slay 1.0 release.' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46798110117' \
+            > image-dist/READ-BEFORE-FLASHING.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Y2slay-RG280V-baseline-kernel-EXPERIMENTAL-flashable
+          path: Y2slay-Core-v0.11.4/image-dist/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Y2slay-experimental-image-diagnostics
+          path: ${{ runner.temp }}/y2-image-logs/
           if-no-files-found: warn

@@ -37,6 +37,21 @@ core workflow builds the stock-kernel rescue full-card image after native,
 media and filesystem gates pass. Never promote either build to hardware
 qualification based only on CI.
 
+After a baseline run succeeds and its DTB/module comparison is reviewed, build
+the separate experimental full-card image using its exported products:
+
+```sh
+gh workflow run Y2slay-kernel-baseline-1.0-host32.yml --ref BRANCH -f package_candidate=true -f baseline_run_id=SUCCESSFUL_RUN
+```
+
+This path pins the verified stock rescue image, replaces only the kernel and
+matching module filesystem plus their boot checksums, and independently reads
+back the finished image. It checks the unchanged bootloader, rootfs and data
+partition, kernel header/DTB, module inventory/vermagic/dependencies, pet
+ownership/content and both filesystems. It produces an **experimental** full
+image with physical acceptance still required, separately from the stock
+rescue. Failed or incomplete baseline exports cannot be packaged.
+
 Actions metadata is accessible with the supplied GitHub authentication. Log and
 artifact redirects also require the domains saved in the environment network
 draft. No personal access token is required for the verified operations.
