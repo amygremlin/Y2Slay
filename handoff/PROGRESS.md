@@ -58,3 +58,23 @@ Cloud download was attempted and remains policy-blocked at
 productionresultssa32.blob.core.windows.net. No local readback of that artifact
 or physical qualification is claimed. The custom-kernel baseline run remains
 in progress and has not been integrated into the rescue image.
+
+## Access restored on replacement Cloud instance
+
+The replacement instance now has enforced public network access. GitHub job
+logs, the rescue artifact and its build report downloaded successfully.
+The rescue image passed local sha256sum verification and gzip integrity testing:
+`ecd1b3ad5428e0059a50bbaccb267a87752bafde063ee1e585ff773b1c8cc8d3`.
+The downloaded verification report confirms a 3355443200-byte raw image,
+pinned boot chain and pet ownership/content checks, e2fsck PASS and fsck.fat
+PASS. The CI host suite passed 350 tests at the initial import commit; the
+later local 351-test run includes the additional workflow regression guard.
+AAC and ALAC both passed playback and seeking under MIPS emulation.
+The M4B log also emits a loader-cache corruption warning while its functional
+checks succeed; this warning has not been diagnosed as a device regression.
+
+Baseline job logs explicitly report `source_preflight_passed: true` at
+02:59:06 UTC. The missing custom-source checksum blocker is cleared. The
+last available log snapshot shows pinned host toolchain dependencies building;
+complete Linux compilation and baseline export are still pending. No custom
+kernel has been inserted into the rescue image.
