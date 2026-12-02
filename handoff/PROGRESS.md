@@ -41,3 +41,20 @@ policy; Actions metadata and Git operations worked with existing authentication.
 
 No runtime features, artwork, save ownership, power policy or kernel branding
 were changed. No hardware qualification or flashable-image success is claimed.
+
+## Stock rescue CI completed successfully
+
+Run 46798110117 completed successfully. Emulator compilation, ABI audit, MIPS
+library/shortcut smoke, required M4B checks, rootfs assembly, complete SD image
+assembly and independent compressed-image verification all passed. Optional
+EasyRPG and the separate kernel evidence job were skipped by design.
+
+Flashable stock-kernel artifact:
+https://github.com/amygremlin/Y2Slay/actions/runs/46798110117/artifacts/15565198856
+
+The archive contains the complete image, checksum, verification output and
+installation/acceptance documents. Artifact metadata reports 148286646 bytes.
+Cloud download was attempted and remains policy-blocked at
+productionresultssa32.blob.core.windows.net. No local readback of that artifact
+or physical qualification is claimed. The custom-kernel baseline run remains
+in progress and has not been integrated into the rescue image.
