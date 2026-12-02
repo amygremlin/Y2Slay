@@ -1,4 +1,5 @@
-name: Y2slay 1.0 kernel baseline (not flashable)
+name: Y2slay kernel baseline and experimental image
+run-name: ${{ inputs.package_candidate && 'Y2slay experimental baseline full SD image' || 'Y2slay pinned kernel baseline (NOT FLASHABLE)' }}
 on:
   workflow_dispatch:
     inputs:
