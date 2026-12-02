@@ -268,3 +268,12 @@ Stock rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46896853146/arti
 Image SHA-256 `e006f5eea1f009b9f6197cf1109d8f12617bececbeefff7776161d1bb1c383a2`.
 Rootfs SHA-256 `1d975db8779adbee1c5346083ba92460772720980924cc9fe82eb28333cd8377`.
 The existing independently verified baseline from 46805167764 remains the kernel input; no kernel branding/CPU/suspend changes were introduced. Final baseline full-image packaging follows.
+
+
+Final baseline-kernel full SD image **46898020873**, packaging source `5946b41`, artifact **15612692006**:
+https://github.com/amygremlin/Y2Slay/actions/runs/46898020873/artifacts/15612692006
+Filename `Y2slay-RG280V-device-regressions-EXPERIMENTAL.img.gz`.
+SHA-256 `08409e88cbda5aee0a6f9223c46e63db723946aec340af706b76b6c561899627`.
+Independent readback passed: raw 3,355,443,200 bytes, unchanged bootloader, exact pinned baseline kernel/matching modules, updated rescue rootfs/data preserved, mandatory ext4/FAT checks. Downloaded checksum and gzip integrity passed locally; bundled device/USB guides match source. Actual rootfs launcher/artwork/battery/session bytes match tracked source (including the deliberate packaged shell exit-status fix). Installed ReGBA SHA `1b0978122961fb6780c5e02acb4ef72f9fb3711d97ba450508503006a047c061` equals the binary that passed the native frontend/JIT tests. Full evidence: `handoff/evidence/device-regressions-image-verification.txt`.
+
+Still needs physical acceptance on a spare >=8 GB card: the user's GBA game and four chords/LCD rendering; custom PNG and wallpaper import/refresh; real ~660 MB audiobook startup/seek/long playback and UI responsiveness; persistent pet time; Mac MTP; power button/display/wake and long-session behavior. The earlier hours-later launcher exit remains unresolved. No live relay socket was connected at final verification. Battery percentage requires real driver/counter support or qualified calibration; pinned driver source confirms only health and voltage properties. See redacted driver evidence and GBA ABI reproduction notes. Preserve saves, SRAM, PetData/media and stock rescue; no automatic CPU/voltage/suspend changes, merge or stable 1.0 promotion.
