@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '46798110117'
-      RESCUE_SHA: ecd1b3ad5428e0059a50bbaccb267a87752bafde063ee1e585ff773b1c8cc8d3
-      ROOTFS_SHA: 1c12004285ebdcc15d693c24e8e0a89b3d20720bc641a8a8dac07b17d89957ad
+      RESCUE_RUN: '46832067753'
+      RESCUE_SHA: da619014b362d78939ec6b08b9f70899eb2eb7827ddda8157b2fba590bb41683
+      ROOTFS_SHA: 4602f4348ac2645fa1ebba074c189544c96321a22225886049c671becbacfe43
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46798110117
+          run-id: 46832067753
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -125,7 +125,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --output image-dist/Y2slay-RG280V-unmodified-kernel-EXPERIMENTAL.img.gz \
+            --output image-dist/Y2slay-RG280V-clock-battery-mtp-fix-EXPERIMENTAL.img.gz \
             2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
       - name: Independent candidate image readback and filesystem checks
         run: |
@@ -134,7 +134,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --image image-dist/Y2slay-RG280V-unmodified-kernel-EXPERIMENTAL.img.gz \
+            --image image-dist/Y2slay-RG280V-clock-battery-mtp-fix-EXPERIMENTAL.img.gz \
             2>&1 | tee image-dist/VERIFICATION.txt
           cp ACCEPTANCE.md image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
@@ -146,9 +146,12 @@ jobs:
             'Keep your working card and backups; do not overwrite the only rescue card.' \
             'First tests: cold boot, display/buttons, audio, storage, USB and recovery.' \
             'Then test disposable GB/GBC/GBA saves, AAC/ALAC M4B and Pokemon.' \
+            'Pet clock display follows confirmed time without per-frame save writes.' \
+            'Battery uses measured voltage when reliable capacity is unavailable.' \
+            'Mac MTP workaround disables event notifications; refresh/reconnect after device-side changes.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46798110117' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46832067753' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()
