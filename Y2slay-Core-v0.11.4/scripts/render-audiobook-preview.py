@@ -12,6 +12,7 @@ from test_shell import run_lua, HARNESS
 
 out = BASE / ('previews/device-polish/dark' if '--dark' in sys.argv else 'previews/device-polish/light') if '--shell' in sys.argv else BASE / 'previews/audiobooks'
 if '--wallpapers' in sys.argv:out=BASE/'previews/v1-foundation/wallpapers'
+if '--updates' in sys.argv:out=BASE/'previews/v1-foundation/updates'
 out.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -35,6 +36,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / 'chapters').write_text(paths[0] + '\n0\tAn unexpected letter\n900\tThe secret garden\n2400\tBeyond the library\n')
     events = '{{100,304},{700,280},{1400,306},{2100,308},{2400,274},{2700,306},{3400,308},{3600,274},{3800,274},{4100,306},{4700,308},{4900,280},{5100,308},{5300,275},{5500,306},{5700,304},{5900,304},{6100,304},{6300,304},{6500,304},{6700,304},{7500,0,12}}'
     if '--wallpapers' in sys.argv:events='{{200,275},{400,275},{600,275},{800,306},{1000,306},{1200,274},{1400,274},{1600,274},{1800,306},{2000,274},{2800,0,12}}'
+    if '--updates' in sys.argv:
+        (root/'firmware-catalog').write_text('version\t1.0.0\tcandidate\ncore\tY2slay-1.0.1-test.y2u\t1.0.1\ttest\npet\tPokemonPet.zip\t0.13.12\tOwner supplied\n')
+        events='{{100,276},{200,306},{350,276},{500,306},{600,274},{700,274},{800,306},{1700,306},{2600,0,12}}'
     if '--shell' in sys.argv:events='{{400,280},{1200,274},{1800,308},{2400,0,12}}'
     harness = HARNESS.replace('local flips=0', 'local flips=0;local f=assert(io.open("draw","w"));local count=0')
     harness = harness.replace('return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom', "f:write(string.format('%d %d %d %d %d\\n',v.x,v.y,v.w,v.h,c));return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom", 1)
@@ -49,6 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     clip = (0, 0, 320, 240)
     targets = {600: 'player', 1200: 'tools', 1900: 'name', 3200: 'bookmarks', 4500: 'chapters', 7200: 'resume'}
     if '--wallpapers' in sys.argv:targets={2400:'selector'}
+    if '--updates' in sys.argv:targets={1400:'packages',2200:'confirm'}
     if '--shell' in sys.argv:targets={300:'home',900:'music-controls',1500:'music-volume'}
     seen = set()
     sprites = {}

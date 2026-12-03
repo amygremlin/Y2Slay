@@ -34,6 +34,7 @@ if args.only in ('regba','both'):
     for f in ('regba.elf','game_config.txt','regba-sp-border-silver.png'): shutil.copy2(r/'regba'/f,out/'regba'/f)
     # Uploaded upstream documents this as Normmatt's open BIOS replacement; refuse actual retail BIOS.
     bios=r/'bios/gba_bios.bin'; assert hashlib.sha1(bios.read_bytes()).hexdigest()=='598c0b2c6c5d15bbba218773574c9e7856d141f3';shutil.copy2(bios,out/'regba/gba_bios.bin')
+run(cc,'-O2',B/'tools/update-signature.c','-lcrypto','-o',out/'y2slay-update-verify')
 shutil.copytree(E/'art',out/'art',dirs_exist_ok=True)
 for f in (out/'gambatte/gambatte-dms',out/'regba/regba.elf'):
     if not f.exists(): continue

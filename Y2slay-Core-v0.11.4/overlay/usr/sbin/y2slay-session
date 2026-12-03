@@ -90,9 +90,22 @@ fi
 if [ ! -s "$ROOT/launch.sh" ]; then
     cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
 fi
+# Adopt the exact preceding artwork/audio foundation launcher.
+if [ "$installed" = 6fc25f572253e945eee3afbb257b36a55e5e872dc0afafa7b45b95c0eb512237 ] || [ "$installed" = 8255f274dfaf95f86d671a534034928732ba41bb05c2489a5d06b29838c0052f ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre-updates-backup.sh" &&
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+    rm -f "$ROOT/.launcher-code-version"
+fi
+# A new session must earn its own update health acknowledgment.
+rm -f /run/y2slay/first-frame /run/y2slay/ui-alive
 # No crash loops. Exiting the shell, even after a native error, opens recovery.
 read -r uptime ignored < /proc/uptime
 printf 'SHELL_START uptime=%s\n' "$uptime" > "$HOME_DIR/y2slay-session.log"
+# Apply a prepared pet package only while no simulation owner is running.
+# Failed validation keeps the previous code and is recorded for the user.
+if [ -f "$ROOT/.pet-updates/pending.json" ] || [ -f "$ROOT/.pet-updates/transaction.json" ]; then
+    /usr/bin/python3 -I /usr/lib/y2slay/pet_install.py --apply "$ROOT" >> "$HOME_DIR/y2slay-pet.log" 2>&1 || true
+fi
 # M11 state owner spans foreground handoffs and screen-off idle.
 pet_owner=''
 if [ -f "$ROOT/ENABLE-POKEMON-PET.txt" ] && [ -f "$ROOT/PokemonPet/pet/journey.lua" ]; then

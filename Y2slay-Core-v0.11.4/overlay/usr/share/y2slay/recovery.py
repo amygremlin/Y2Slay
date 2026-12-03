@@ -63,7 +63,7 @@ def repair(root, stock=SHARE/'shell.sh'):
     """Backup only generated launcher code, then request the existing reseed path."""
     check_root(root)
     names = ('launch.sh', '.launcher-code-version') + MODULES
-    for n in names + ('RESEED-LAUNCHER.txt',):
+    for n in names + ('RESEED-LAUNCHER.txt','DISABLE-FIRMWARE-UPDATES.txt'):
         check_regular_or_missing(root/n)
         check_regular_or_missing(root/(n+'.tmp'))
     code = regular_bytes(stock, LIMIT)
@@ -77,6 +77,7 @@ def repair(root, stock=SHARE/'shell.sh'):
     for n,b in old.items(): atomic_write(backup/n,b)
     atomic_write(backup/'README.txt', b'Launcher files before recovery repair. No saves or media were changed by the repair.\n')
     atomic_write(root/'RESEED-LAUNCHER.txt', b'Explicit recovery repair\n')
+    atomic_write(root/'DISABLE-FIRMWARE-UPDATES.txt', b'Explicit recovery repair; built-in Core selected on next boot\n')
     atomic_write(root/'launch.sh', code)
     return backup
 

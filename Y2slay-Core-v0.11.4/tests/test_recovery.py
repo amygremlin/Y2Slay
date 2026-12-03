@@ -69,7 +69,7 @@ class RecoveryTests(unittest.TestCase):
     def test_wrapper_routes_fixed_codes(self):
         s=(BASE/'overlay/usr/sbin/y2slay-recovery').read_text()
         for code,expected in [(10,'retry:--recovery-retry'),(12,'stock'),(1,'stock'),(0,'stock')]:
-            cmd=s.replace('/usr/bin/python3 /usr/share/y2slay/recovery.py','(exit %d)'%code).replace('exec /usr/sbin/y2slay-session --recovery-retry','echo retry:--recovery-retry').replace('exec /usr/bin/gmenu2x','echo stock')
+            cmd=s.replace('/usr/bin/python3 /usr/lib/y2slay/recovery.py','(exit %d)'%code).replace('exec /usr/sbin/y2slay-session --recovery-retry','echo retry:--recovery-retry').replace('exec /usr/bin/gmenu2x','echo stock')
             p=subprocess.run(['sh','-s'],input=cmd,text=True,capture_output=True,check=True);self.assertEqual(p.stdout.strip(),expected)
     def test_failed_renderer_closes_on_exception(self):
         d=mock.Mock();d.key.side_effect=RuntimeError('bad input')

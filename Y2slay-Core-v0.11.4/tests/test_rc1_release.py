@@ -7,11 +7,11 @@ class RC1Tests(unittest.TestCase):
         marker=BASE/'overlay/usr/share/y2slay/RELEASE.json'
         self.assertEqual(marker.read_bytes(),(BASE/'RELEASE.json').read_bytes())
         data=json.loads(marker.read_text())
-        self.assertEqual(data['version'],'1.0.0-rc1');self.assertFalse(data['hardware_qualified']);self.assertFalse(data['automatic_cpu_scaling'])
+        self.assertEqual(data['version'],'1.0.0');self.assertFalse(data['hardware_qualified']);self.assertFalse(data['automatic_cpu_scaling'])
         shell=(marker.parent/'shell.sh').read_text()
-        self.assertIn("'Firmware release','1.0.0-rc1'",shell)
-        self.assertIn('!= 1.0.0-rc1 ]',shell)
-        self.assertIn("printf '1.0.0-rc1\\n'",shell)
+        self.assertIn("'Firmware release',Q.releaseVersion",shell)
+        self.assertIn('!= "$code_id" ]',shell)
+        self.assertIn("printf '%s\\n' \"$code_id\"",shell)
     def test_migration_from_previous_candidate(self):
         wrapper=(BASE/'overlay/usr/sbin/y2slay-session').read_text()
         # Historical identities stay fixed as current launcher features evolve.

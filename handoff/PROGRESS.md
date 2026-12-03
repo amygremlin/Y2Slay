@@ -288,3 +288,31 @@ Implemented persistent bounded icon thumbnails, a real Wallpaper selector direct
 410 host tests passed (one local skip for missing actual host LuaJIT; CI installs it). New wallpaper controls/persistence/default and cache invalidation/bounds tests passed. Rendering caught and fixed a Lua lexical-scope bug in the wallpaper status callback; regression now supplies an active status file. Real AAC+ALAC tests cross the 20-second boundary and exercise seek/resume. The dense native test first failed for a missing local native Python interpreter, then an invalid native FFmpeg CLI test literal `.5`; both test setup issues were corrected without bypassing production checks. Final native dense report passes all nine cases and actual 32-bit window decode. Host icon benchmark: 64 PNGs, 445.608 ms cold versus 19.476 ms warm, zero warm decodes; target timing unmeasured.
 
 Firmware updater, checked post-flash pet installer, validated calibration-profile support and final source/native/full-image tests are continuing. No stable promotion, hardware claim or merge.
+
+### Offline Core/pet updates — implementation under validation
+
+Continued from 5aae908. Added immutable `/usr/lib/y2slay` update bootstrap,
+RSA-3072/SHA-256 verification with the pinned LibreSSL ABI, bounded signed Core
+slots, version/high-water protection, fsync/atomic selection, trial UI health and
+rollback. Recovery code/art/launcher now have immutable rootfs copies independent
+of Core bind mounts. Settings → Maintenance exposes asynchronous package checks,
+explicit confirmation, cancellation and rollback. Generated Lua cache identity
+now follows the actual launcher SHA rather than a hard-coded release string.
+
+Pet installation is a separate unprivileged, single-owner transaction, with
+private save validation, lifecycle/hatch/time/reopen fixtures, backups, bounded
+extraction and interrupted-swap recovery. RC1.11 source is still unavailable;
+installer tests use pinned RC1.5 code with clearly synthetic future metadata.
+The image continues to embed pinned RC1.5; no claim of RC1.11 integration.
+
+Native MIPS/LibreSSL verifier passed valid signature, manifest modification,
+truncated and corrupt signature tests using an ephemeral test key under QEMU.
+Host tests launched the actual Core Lua UI from a signed/verified 1.0.1 test
+slot over 1.0.0 with mock SDL and preserved personal-file fixtures. These model
+mount projections; physical boot/mounts, abrupt power cuts and long uptime are
+not qualified. See Core UPDATES.md and rendered Updates previews.
+
+Version metadata is 1.0.0, channel candidate, explicitly hardware_qualified=false.
+This is not stable promotion. Battery calibration, latest pet source, custom
+kernel and device acceptance remain release gates. Private signing key stays
+outside source control and CI; only the public key is installed in firmware.

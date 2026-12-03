@@ -1,18 +1,19 @@
 #!/bin/sh
-# Y2slay 1.0.0-rc1: release candidate 1.
+# Y2slay candidate: installed release metadata is authoritative.
 HOME_DIR=/media/data/local/home
 ROOT="$HOME_DIR/Y2slay"
 REPORT="$HOME_DIR/Y2slay-diagnostic.txt"
 exec >"$REPORT" 2>&1 || exit 1
-printf 'Y2slay v1.0.0-rc1 Release Candidate 1\n'; date; uname -a
+printf 'Y2slay release metadata: '; cat /usr/share/y2slay/RELEASE.json; date; uname -a
 mkdir -p "$ROOT/Music" "$ROOT/roms/GBA" || exit 1
 mkdir -p "$ROOT/roms/GB" "$ROOT/roms/GBC" "$ROOT/icons/GB" "$ROOT/icons/GBC" "$ROOT/icons/GBA" "$ROOT/Playlists" "$ROOT/Audiobooks" "$ROOT/roms/RPG" "$ROOT/icons/RPG" || exit 1
 unset Y2SLAY_PROFILE SDL_VIDEODRIVER Y2SLAY_PROBE Y2SLAY_NO_AUDIO
 # Generated modules are immutable launcher code, not user data. Re-seed after an
 # update, a missing module, or an explicit repair request.
 read -r seed_started rest < /proc/uptime
+code_id=$(sha256sum /usr/share/y2slay/shell.sh); code_id=${code_id%% *}
 seed_ok=1
-if [ ! -f "$ROOT/.launcher-code-version" ] || [ "$(cat "$ROOT/.launcher-code-version")" != 1.0.0-rc1 ] || [ -e "$ROOT/RESEED-LAUNCHER.txt" ]; then seed_ok=0; fi
+if [ ! -f "$ROOT/.launcher-code-version" ] || [ "$(cat "$ROOT/.launcher-code-version")" != "$code_id" ] || [ -e "$ROOT/RESEED-LAUNCHER.txt" ]; then seed_ok=0; fi
 for mod in experience.lua audiobooks.lua conf.lua m4b.lua m4bstream.lua main.lua glyphs.lua tama.lua cover.lua polish.lua wallpaper.lua library.lua software.lua; do
   [ -f "$ROOT/$mod" ] && [ -s "$ROOT/$mod" ] && [ ! -L "$ROOT/$mod" ] || seed_ok=0
 done
@@ -1499,6 +1500,69 @@ function Q.drawWallpapers()
  text(Q.wallpaperMessage,22,189,276,muted,10)
 end
 Q.settingsCategories={{'Display','Brightness / themes','D9C5EB','9175B7','D'},{'Sound','Volume / timers','BCE2F0','639DB9','S'},{'Clock & power','Time / battery','D5E8D8','75A68A','C'},{'Storage','Library / space','F4D4E3','C385A7','F'},{'USB','File transfer','C7E8E7','65A6A5','U'},{'Maintenance','Recovery / tools','E2D9EE','9582AC','M'}}
+function Q.healthFrame(ut)
+ local f=io.open('/run/y2slay/first-frame','w');if f then f:write(ut);f:close() end;Q.healthStarted=tonumber(sdl.SDL_GetTicks())
+end
+function Q.healthTick()
+ if not Q.healthStarted or now-Q.healthStarted<15000 or (Q.healthLast and now-Q.healthLast<5000) then return end
+ Q.healthLast=now;local u=io.open('/proc/uptime');local line=u and u:read('*l');if u then u:close() end
+ if line then local f=io.open('/run/y2slay/ui-alive','w');if f then f:write(line);f:close() end end
+end
+function Q.installedRelease()
+ local f=io.open('/usr/share/y2slay/RELEASE.json');if not f then return 'Unknown' end
+ local raw=f:read(8192) or '';f:close();return raw:match('"version"%s*:%s*"([%d%.%-a-z]+)"') or 'Unknown'
+end
+Q.releaseVersion=Q.installedRelease()
+Q.firmware={rows={},sel=1,message='',confirm=false,busy=false,revision=0}
+function Q.updateJob(operation,filename)
+ local function quote(v) return "'"..v:gsub("'","'\\''").."'" end
+ os.remove(ipc..'/firmware-result')
+ local cmd='/usr/bin/python3 -I /usr/lib/y2slay/update_client.py '..operation..' '..quote('/media/data/local/home/Y2slay')..' '..quote(ipc)
+ if filename then cmd=cmd..' '..quote(filename) end
+ os.execute(cmd..' >/dev/null 2>&1 &');Q.firmware.busy=true;Q.firmware.confirm=false;Q.firmware.message=operation=='scan' and 'Checking packages...' or 'Preparing; please wait';Q.firmware.revision=Q.firmware.revision+1
+end
+function Q.openUpdates()
+ Q.firmware.rows={};Q.firmware.sel=1;page='updates';Q.updateJob('scan')
+end
+function Q.updatePoll()
+ if page~='updates' then return end
+ local f=io.open(ipc..'/firmware-catalog');if f then
+  local raw=f:read('*a');f:close();if raw~=Q.firmware.catalog then
+   Q.firmware.catalog=raw;Q.firmware.rows={};Q.firmware.notice=nil
+   for line in raw:gmatch('[^\n]+') do
+    local kind,name,ver,label=line:match('^([^\t]+)\t([^\t]*)\t?([^\t]*)\t?(.*)$')
+    if kind=='core' or kind=='pet' then table.insert(Q.firmware.rows,{kind,name,ver,label})
+    elseif kind=='version' then Q.firmware.version= name..' / '..ver
+    elseif kind=='pet-status' then Q.firmware.notice=name
+    elseif kind=='error' then Q.firmware.notice='Rejected '..name..': '..ver
+    elseif kind=='rollback' then table.insert(Q.firmware.rows,{'rollback','Restore previous Core',ver}) end
+   end
+   table.insert(Q.firmware.rows,{'cancel','Cancel prepared updates',''});Q.firmware.busy=false;Q.firmware.message=Q.firmware.notice or 'Copy packages to Y2slay/Updates';Q.firmware.revision=Q.firmware.revision+1
+  end
+ end
+ local r=io.open(ipc..'/firmware-result');if r then local line=r:read('*l') or '';r:close();if line~=Q.firmware.result then Q.firmware.result=line;Q.firmware.busy=false;Q.firmware.message=line:match('^[^\t]+\t(.*)') or line;Q.firmware.revision=Q.firmware.revision+1 end end
+end
+function Q.updateKey(k)
+ if k=='b' then if Q.firmware.confirm then Q.firmware.confirm=false;Q.firmware.message='Cancelled confirmation' else page='settings' end;return end
+ if Q.firmware.busy then return end
+ if k=='up' or k=='down' then Q.firmware.sel=wrap(Q.firmware.sel,#Q.firmware.rows,k=='up' and -1 or 1);Q.firmware.confirm=false;Q.firmware.revision=Q.firmware.revision+1
+ elseif k=='x' then Q.firmware.catalog=nil;Q.firmware.result=nil;os.remove(ipc..'/firmware-catalog');Q.updateJob('scan')
+ elseif k=='a' then
+  local row=Q.firmware.rows[Q.firmware.sel];if not row then return end
+  if not Q.firmware.confirm then Q.firmware.confirm=true;Q.firmware.message='A confirm  /  B cancel';Q.firmware.revision=Q.firmware.revision+1
+  else Q.firmware.result=nil;Q.updateJob(row[1],(row[1]=='core' or row[1]=='pet') and row[2] or nil) end
+ end
+end
+function Q.drawUpdates()
+ panel(12,29,296,181,false);text(Q.firmware.version or 'Firmware updates',22,36,276,ink,12)
+ local first=math.max(1,Q.firmware.sel-3)
+ for j=first,math.min(#Q.firmware.rows,first+3) do
+  local row=Q.firmware.rows[j];local y=59+(j-first)*29;panel(20,y,280,26,j==Q.firmware.sel)
+  text((row[1]=='pet' and 'Pet ' or row[1]=='core' and 'Core ' or '')..row[2],28,y+2,264,ink,11)
+  text((row[3] or '')..' '..(row[4] or ''),28,y+14,264,muted,9)
+ end
+ text(Q.firmware.message,22,183,276,muted,10);text('X refresh   A select   B back',22,197,276,muted,9)
+end
 function Q.settingsItems()
  local g=Q.settingsGroup
  if g==1 then return {{'Brightness',Q.max and math.floor(Q.brightness*100/Q.max)..'%' or 'Unavailable','brightness'},{'Interface motion',motion and 'On' or 'Off','motion'},{'Themes','Open','themes'},{'Wallpaper','Choose image','wallpaper'},{'Comfort mode',Q.comfort and 'On' or 'Off','comfort'},{'Quick settings','Open','quick'},{'Dark mode',darkMode and 'On' or 'Off','dark'}}
@@ -1506,7 +1570,7 @@ function Q.settingsItems()
  elseif g==3 then return {{'Display clock',Q.clockSource=='unset' and 'Set time' or clockLabel,'clock'},{'Clock source',({unset='Not set',manual='Manual',wall='System',pet='Pokemon'})[Q.clockSource] or 'Unknown','info'},{'Battery',batteryLabel=='--' and 'Unavailable' or batteryLabel,'info'},{'Pocket / Watch mode','Open','pocket'},{'Power details / export','Open','power'}}
  elseif g==4 then return {{'Media files','Browse','files'},{'Games indexed',tostring(#games),'info'},{'Audio files indexed',tostring(#songs),'info'},{'Free space',Q.storageFree,'storage'},{'Total capacity',Q.storageTotal,'info'}}
  elseif g==5 then return {{'USB file transfer','Open','usb'},{'Transfer backend','MTP','info'}}
- elseif g==6 then return {{'Recovery environment','Open','recovery'},{'Developer Link','Open','developer'},{'Firmware release','1.0.0-rc1','info'}} end
+ elseif g==6 then return {{'Recovery environment','Open','recovery'},{'Developer Link','Open','developer'},{'Firmware updates / pet','Open','updates'},{'Firmware release',Q.releaseVersion,'info'}} end
  return {}
 end
 function Q.settingsKey(k)
@@ -1538,6 +1602,7 @@ function Q.settingsKey(k)
   elseif id=='files' then page='files'
   elseif id=='storage' then Q.storageCheck()
   elseif id=='usb' then Q.openUSB('settings')
+  elseif id=='updates' then Q.openUpdates()
   elseif id=='developer' then page='developer';Q.devMessage=nil
   elseif id=='recovery' then code=45;running=false end
  end
@@ -1719,7 +1784,7 @@ local function draw()
   text('HOME',12,4,75,ink,12);center(clockLabel,112,4,96,ink,12)
   if Library.devActive then text('U',211,4,12,'319D91',12) elseif active then hint('note',208,3) end
   if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('pokeball',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
- else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',wallpapers='Wallpaper',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
+ else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',updates='Updates',wallpapers='Wallpaper',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
  soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
  if page=='home' then
@@ -1736,6 +1801,7 @@ local function draw()
  elseif page=='music' or page=='gba' then gridDraw(page)
  elseif page=='album' then drawAlbum()
  elseif page=='musictools' then Q.drawMedia()
+ elseif page=='updates' then Q.drawUpdates()
  elseif page=='wallpapers' then Q.drawWallpapers()
  elseif page=='powerdetails' then panel(12,29,296,170,false);for i,line in ipairs(Q.powerRows or {}) do text(line,22,37+(i-1)*21,276,ink,11) end;center(Q.message~='' and Q.message or 'A: export report  B: back',12,204,296,muted,10)
  elseif page=='booktools' then Q.drawBooks()
@@ -1863,6 +1929,7 @@ local function keyRaw(k)
  end
  log('KEY '..tostring(k)); if k=='home' then if pocketMode=='idle' then Q.mode='';page='home' end;return end
  if pocketMode~='idle' then if Q.watch and k=='r2' then unlock('Pokemon care');backPage=pocketBack;page='pokemon' elseif k=='start' and not startHeld then startHeld=tonumber(sdl.SDL_GetTicks()) end; return end
+ if page=='updates' then Q.updateKey(k);return end
  if page=='wallpapers' then Q.wallpaperKey(k);return end
  if page=='booktools' then Q.bookKey(k);return end
  if page=='musictools' then Q.mediaKey(k);return end
@@ -1920,14 +1987,14 @@ log('LEAN_RENDER 0.12.4')
 while running do
  while sdl.SDL_PollEvent(evt)~=0 do if evt[0]==2 then local sym=tonumber(ffi.cast('YKey*',evt).keysym.sym); key(keys[sym] or tostring(sym)); if not running then break end elseif evt[0]==3 then local sym=tonumber(ffi.cast('YKey*',evt).keysym.sym); if keys[sym]=='start' then startHeld=nil end elseif evt[0]==12 then unlock('Exit'); running=false; code=0 end end
  if not running then break end
- now=tonumber(sdl.SDL_GetTicks()); pocketTick(); if pocketMode=='idle' and now-lastPoll>=((active or page=='music' or page=='gba') and 200 or 500) then status(); artwork(); refreshCatalog(); if Library.petRuntime then local f=io.open(Library.petRuntime.."/status.txt");Library.petStatus=f and f:read("*l") or "";if f then f:close() end end; lastPoll=now end
+ now=tonumber(sdl.SDL_GetTicks()); pocketTick(); if pocketMode=='idle' and now-lastPoll>=((active or page=='music' or page=='gba') and 200 or 500) then status(); Q.healthTick(); Q.updatePoll(); artwork(); refreshCatalog(); if Library.petRuntime then local f=io.open(Library.petRuntime.."/status.txt");Library.petStatus=f and f:read("*l") or "";if f then f:close() end end; lastPoll=now end
  if pocketMode=='idle' then
  tint=tintTo -- Do not regenerate large tinted panel surfaces on each animation frame.
  systemStatus(); petTick(); if game and page=='tamagame' and (game.submit or now>=game.untilTick) then if game.submit and now<game.untilTick and game.cursor==game.target then game.score=game.score+1 end; game.round=game.round+1; game.submit=false; game.target=math.random(3); game.untilTick=now+1800; if game.round>5 then Tama.reward(pet,game.score); notice('Caught '..game.score..'/5 stars!'); savePet(); game=nil; page='tama' end end
  local bgx,bgy=backgroundOffset()
- local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Library.bgKey or '',Q.wallpaperSel,Q.wallpaperMessage,Q.wallpaperSelected,math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
+ local g=grids[page]; local gridMoving=g and math.abs(g.offset-g.scroll*(g.large and 75 or 60))>=1; local state=table.concat({page,home,sel,grids.gba.sel,grids.gba.tab,tostring(grids.gba.large),grids.music.sel,grids.music.tab,tostring(grids.music.large),trackSel,libraryRev,tostring(active),Q.media.revision,tostring(Library.devActive),tostring(darkMode),Q.firmware.revision,Library.bgKey or '',Q.wallpaperSel,Q.wallpaperMessage,Q.wallpaperSelected,math.floor(pos),dur,vol,path,tostring(worker),pet.age,pet.call,pet.form,petSel,pet.mode,pet.muted,pet.hunger,pet.happy,pet.health,pet.energy,pet.clean,pet.poop,pet.asleep,pet.dead,pet.generation,petNotice>now and petMsg or '',game and game.round or 0,game and game.cursor or 0,game and game.score or 0,game and game.target or 0,theme,tostring(motion),settingsSel,Q.settingsCategory,Q.settingsGroup,Q.storageFree,Q.storageTotal,fileSel,artKey,tint,clockLabel,batteryLabel,bgx,bgy,pocketMsg,launchMessage,math.ceil(timerRemaining/60),Library.speed,Q.book.revision,Library.bookMessage,tostring(Library.chapterTimer),Library.chapter,Library.mediaError,Q.mode,Q.sel,Q.message,Q.draft,Q.cursor,Q.brightness or 0,tostring(Q.comfort),tostring(Q.sounds),Library.petStatus,Q.devMessage or '',Q.usbStatus or '',tostring(Q.usbConfirm),Q.clockSource,Q.clockHour or 0,Q.clockMinute or 0,Q.clockField or 0,Q.clockMessage or ''},'|')
  if now>=rpgNoticeUntil and (rpgNotice or Library.petNotice) then rpgNotice=nil;Library.petNotice=nil;lastFrame=nil end
- if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=1000 or elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
+ if gridMoving or Q.anim.busy or Library.coverMoving() or state~=lastFrame then Q.frameStart=tonumber(sdl.SDL_GetTicks());draw(); if Library.petNotice then panel(12,89,296,48,false);center('Pokemon pet',17,94,286,ink,13);center(Library.petNotice,17,112,286,muted,11) elseif rpgNotice then panel(12,89,296,48,false);center('RPG library',17,94,286,ink,13);center(rpgNotice,17,112,286,muted,11) end; local rc=sdl.SDL_Flip(screen); local elapsed=tonumber(sdl.SDL_GetTicks())-Q.frameStart; if elapsed>=1000 or elapsed>=45 and Q.slowFrames<12 then Q.slowFrames=Q.slowFrames+1;log('SLOW_FRAME '..page..' '..elapsed..'ms') end; lastFrame=state; if first then local uf=io.open('/proc/uptime','r'); local ut=uf and uf:read('*l') or 'unknown'; if uf then uf:close() end; log('FIRST_FLIP '..rc..' uptime='..ut); if rc==0 then Q.healthFrame(ut) end; first=false end; if rc~=0 then log('FLIP_ERROR '..err()); code=23; break end end
  if page=='pokemon' and Library.petReady then if Library.petRuntime then local f=io.open(ipc..'/pet-return','w');if f then f:write(backPage=='album' and 'music' or backPage,'\n',home,'\n',grids.gba.tab,'\n',grids.gba.sel,'\n',grids.music.tab,'\n',grids.music.sel,'\n');f:close() end end;running=false;code=43 end
  sdl.SDL_Delay((gridMoving or Q.anim.busy) and 20 or 35)
  else
@@ -1945,7 +2012,7 @@ local pf=io.open('shell-prefs.txt.tmp','w'); if pf then pf:write(theme,'\n',moti
 savePet(); if not (code==43 and Library.petRuntime) and (code~=42 or os.getenv('Y2SLAY_KEEP_MEDIA')~='1') then command('quit') end; sdl.SDL_Quit(); log('EXIT '..code); os.exit(code)
 Y2SLAY_CODE_END
 mv "$ROOT/software.lua.tmp" "$ROOT/software.lua" || exit 1
-printf '1.0.0-rc1\n' > "$ROOT/.launcher-code-version.tmp" && mv "$ROOT/.launcher-code-version.tmp" "$ROOT/.launcher-code-version" || exit 1
+printf '%s\n' "$code_id" > "$ROOT/.launcher-code-version.tmp" && mv "$ROOT/.launcher-code-version.tmp" "$ROOT/.launcher-code-version" || exit 1
 rm -f "$ROOT/RESEED-LAUNCHER.txt"
 fi
 read -r seed_ended rest < /proc/uptime

@@ -48,4 +48,4 @@ class QuietStandbyTests(unittest.TestCase):
         s=(BASE/'overlay/usr/sbin/y2slay-session').read_text()
         for digest in ('76d91dd3578f639966d82b959b600b15f6a53ef20b5e80b3f017fed5f70791e0','79b239f60b8edfa2cbdc0da7e150dd1957503715671ac65b2a54813c505391cc'):
             self.assertIn('[ "$installed" = "'+digest+'" ]',s)
-        self.assertIn('!= 1.0.0-rc1 ]',(BASE/'overlay/usr/share/y2slay/shell.sh').read_text()[:1500])
+        self.assertIn('!= "$code_id" ]',(BASE/'overlay/usr/share/y2slay/shell.sh').read_text()[:1500])

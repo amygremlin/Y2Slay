@@ -17,6 +17,6 @@ class PearlPolishTests(unittest.TestCase):
         for digest in PREVIOUS:
             self.assertIn('[ "$installed" = "'+digest+'" ]',s)
         self.assertIn('launch.pre0114g-backup.sh',s)
-        self.assertIn("printf '1.0.0-rc1\\n'",(BASE/'overlay/usr/share/y2slay/shell.sh').read_text())
+        self.assertIn("printf '%s\\n' \"$code_id\"",(BASE/'overlay/usr/share/y2slay/shell.sh').read_text())
 
 PREVIOUS=['836a469a8eaa01569999d835fe867711adf5a11827c63ba7b1679d4e251b89a2', '7f866c95637bb7b166174c0e1e7cc131b3190b9602b63398d0cca996d35a2cd8']

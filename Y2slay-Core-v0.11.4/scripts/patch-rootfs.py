@@ -142,6 +142,13 @@ exec /usr/sbin/y2slay-session'''); write(root,name,s)
     # Return the real SDL exit code to the session wrapper (preserve all cleanup).
     p=root/'usr/share/y2slay/shell.sh';s=p.read_text()
     s=replace_once(s,"printf 'DISPLAY_SESSION_FINISHED\\n'; sync\nexit 0", "printf 'DISPLAY_SESSION_FINISHED\\n'; sync\nexit \"$rc\"");p.write_text(s)
+    # Recovery/trust bootstrap stays outside the replaceable Core bind mount.
+    immutable=root/'usr/lib/y2slay';immutable.mkdir(parents=True,exist_ok=True)
+    for name in ('recovery.py','shell.sh'):
+        shutil.copy2(root/'usr/share/y2slay'/name,immutable/name)
+    shutil.copytree(root/'usr/share/y2slay/recovery-art',immutable/'recovery-art')
+    identity=hashlib.sha256((root/'usr/share/y2slay/shell.sh').read_bytes()).hexdigest()+'\n'
+    (root/'usr/share/y2slay/CODE-ID').write_text(identity)
     print('Patched exact upstream files; kernel and hardware binaries unchanged.')
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('root',type=Path);ap.add_argument('--source',type=Path,required=True);a=ap.parse_args()

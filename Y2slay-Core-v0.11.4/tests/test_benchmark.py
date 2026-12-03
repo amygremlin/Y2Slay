@@ -57,4 +57,4 @@ class BenchmarkTests(unittest.TestCase):
     def test_no_normal_recorder_start_and_release_marker(self):
         s=(BASE/'overlay/usr/sbin/y2slay-session').read_text();self.assertIn('if [ -f "$ROOT/BENCHMARK.txt" ] && [ ! -L "$ROOT/BENCHMARK.txt" ]; then',s);self.assertIn('mktemp -d /tmp/y2slay-benchmark.XXXXXX',s)
         self.assertIn('rmdir "$benchmark_control"',s);self.assertNotIn('kill "$benchmark_owner"',s)
-        self.assertIn('!= 1.0.0-rc1 ]', (BASE/'overlay/usr/share/y2slay/shell.sh').read_text()[:1500])
+        self.assertIn('!= "$code_id" ]', (BASE/'overlay/usr/share/y2slay/shell.sh').read_text()[:1500])

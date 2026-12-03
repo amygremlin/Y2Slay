@@ -53,6 +53,7 @@ if [ "$1" = --battery-sample ]; then
     printf 'battery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\n' "$battery" "$charging" "$voltage"
     exit 0
 fi
+health_sent=0
 while :; do
     read -r uptime ignored < /proc/uptime
     now=$(date +%s 2>/dev/null)
@@ -63,5 +64,8 @@ while :; do
     {
         printf 'schema=1\nuptime=%s\nclock_epoch=%s\nclock_plausible=%s\nbattery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\nbrightness=%s\n' "$uptime" "$now" "$valid" "$battery" "$charging" "$voltage" "$brightness"
     } > "$D/status.tmp" && mv "$D/status.tmp" "$D/status"
+    if [ "$health_sent" = 0 ] && [ -f /run/y2slay/first-frame ] && [ -f /run/y2slay-update/trial.json ]; then
+        /usr/bin/python3 -I /usr/lib/y2slay/update_bootstrap.py --healthy && health_sent=1
+    fi
     sleep 15
  done
