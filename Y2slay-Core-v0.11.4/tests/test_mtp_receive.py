@@ -39,3 +39,5 @@ class MTPReceiveTests(unittest.TestCase):
   with p.open('rb') as f:
    for block in iter(lambda:f.read(1048576),b''):actual.update(block)
   self.assertEqual(actual.digest(),expected.digest())
+ def test_fragmented_metadata_and_command_headers(self):
+  binary=Path(self.temp.name)/'packet-reader';subprocess.run(['cc','-O2','-I'+str(BASE/'vendor/umtprd/inc'),str(BASE/'tests/mtp_packet_harness.c'),'-o',str(binary)],check=True);subprocess.run([str(binary)],check=True,timeout=5)

@@ -36,6 +36,7 @@
 #include "mtp_operations.h"
 
 #include "usb_gadget_fct.h"
+#include "y2_read_packet.h"
 
 uint32_t mtp_op_SendObjectInfo(mtp_ctx * ctx,MTP_PACKET_HEADER * mtp_packet_hdr, int * size,uint32_t * ret_params, int * ret_params_size)
 {
@@ -55,7 +56,14 @@ uint32_t mtp_op_SendObjectInfo(mtp_ctx * ctx,MTP_PACKET_HEADER * mtp_packet_hdr,
 
 	PRINT_DEBUG("MTP_OPERATION_SEND_OBJECT_INFO : Rx dataset...");
 
-	sz = read_usb(ctx->usb_ctx, ctx->rdbuffer2, ctx->usb_rd_buffer_max_size);
+	sz = y2_read_packet(ctx->usb_ctx, ctx->rdbuffer2, ctx->usb_rd_buffer_max_size,0);
+    if(sz<(int)sizeof(MTP_PACKET_HEADER) ||
+       ((MTP_PACKET_HEADER*)ctx->rdbuffer2)->operation!=MTP_CONTAINER_TYPE_DATA ||
+       ((MTP_PACKET_HEADER*)ctx->rdbuffer2)->code!=MTP_OPERATION_SEND_OBJECT_INFO ||
+       ((MTP_PACKET_HEADER*)ctx->rdbuffer2)->tx_id!=mtp_packet_hdr->tx_id) {
+        pthread_mutex_unlock(&ctx->inotify_mutex);
+        return MTP_RESPONSE_INCOMPLETE_TRANSFER;
+    }
 	PRINT_DEBUG_BUF(ctx->rdbuffer2, sz);
 
 	new_handle = 0xFFFFFFFF;

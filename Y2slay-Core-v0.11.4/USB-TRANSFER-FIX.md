@@ -11,6 +11,8 @@ that every reported device corruption had that cause.
 
 The tracked, pinned 1.6.2 responder now:
 
+- Assembles complete command/metadata headers across fragmented reads and
+  validates object-info lengths before parsing filenames or sizes.
 - Receives the declared byte count across arbitrary short reads; retries EINTR.
 - Handles partial disk writes and rejects EOF, disk-full, cancellation, size and
   synchronization failures without returning success.

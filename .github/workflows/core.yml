@@ -112,6 +112,7 @@ jobs:
         run: |
           python3 scripts/test-mtp-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/y2slay-mtp-receive-test" | tee "$RUNNER_TEMP/y2logs/mtp-receive.log"
           qemu-mipsel -cpu XBurstR2 -L "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/y2slay-mtp-write-test" | tee "$RUNNER_TEMP/y2logs/mtp-write.log"
+          qemu-mipsel -cpu XBurstR2 -L "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/y2slay-mtp-packet-test" | tee "$RUNNER_TEMP/y2logs/mtp-packet.log"
       - name: Verify native offline update signatures
         run: python3 scripts/test-update-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/y2slay-update-verify" | tee "$RUNNER_TEMP/y2logs/update-signature.log"
       - name: Execute and rewrite native GBA JIT code on MIPS

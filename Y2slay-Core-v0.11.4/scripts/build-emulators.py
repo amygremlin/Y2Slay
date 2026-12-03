@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory(prefix='y2-mtp-build-') as td:
     shutil.copy2(mtp/'umtprd',out/'y2slay-umtprd')
 run(cc,'-O2','-I'+str(B/'vendor/umtprd/inc'),B/'tests/mtp_receive_harness.c','-lpthread','-o',out/'y2slay-mtp-receive-test')
 run(cc,'-O2','-I'+str(B/'vendor/umtprd/inc'),B/'tests/mtp_usb_write_harness.c','-o',out/'y2slay-mtp-write-test')
+run(cc,'-O2','-I'+str(B/'vendor/umtprd/inc'),B/'tests/mtp_packet_harness.c','-o',out/'y2slay-mtp-packet-test')
 run(cc,'-O2',B/'tools/update-signature.c','-lcrypto','-o',out/'y2slay-update-verify')
 shutil.copytree(E/'art',out/'art',dirs_exist_ok=True)
 for f in (out/'gambatte/gambatte-dms',out/'regba/regba.elf'):

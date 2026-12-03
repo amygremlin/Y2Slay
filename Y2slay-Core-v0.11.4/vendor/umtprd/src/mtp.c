@@ -187,6 +187,7 @@ int parse_incomming_dataset(mtp_ctx * ctx,void * datain,int size,uint32_t * newh
 
 	ret_code = MTP_RESPONSE_GENERAL_ERROR;
 
+    if(size<(int)sizeof(MTP_PACKET_HEADER)) return MTP_RESPONSE_INCOMPLETE_TRANSFER;
 	tmp_hdr = (MTP_PACKET_HEADER *)datain;
 
 	if(parent_handle == 0xFFFFFFFF)
@@ -211,7 +212,10 @@ int parse_incomming_dataset(mtp_ctx * ctx,void * datain,int size,uint32_t * newh
 
 	switch( tmp_hdr->code )
 	{
-		case MTP_OPERATION_SEND_OBJECT_INFO:
+        case MTP_OPERATION_SEND_OBJECT_INFO:
+            if(size<(int)(sizeof(MTP_PACKET_HEADER)+0x35) ||
+               size<(int)(sizeof(MTP_PACKET_HEADER)+0x35+2*dataset_ptr[0x34]))
+                return MTP_RESPONSE_INCOMPLETE_TRANSFER;
 			objectformat = peek(dataset_ptr, 0x04, 2);     // ObjectFormat Code
 			if(objectformat==MTP_FORMAT_ASSOCIATION)
 			{
@@ -625,6 +629,7 @@ int process_in_packet(mtp_ctx * ctx,MTP_PACKET_HEADER * mtp_packet_hdr, int raws
 	return 0; // TODO Return usb error code.
 }
 
+#include "y2_read_packet.h"
 int mtp_incoming_packet(mtp_ctx * ctx)
 {
 	int size;
@@ -633,7 +638,7 @@ int mtp_incoming_packet(mtp_ctx * ctx)
 	if(!ctx)
 		return 0;
 
-	size = read_usb(ctx->usb_ctx, ctx->rdbuffer, ctx->usb_rd_buffer_max_size);
+	size = y2_read_packet(ctx->usb_ctx, ctx->rdbuffer, ctx->usb_rd_buffer_max_size,1);
 
 	if(size>=0)
 	{

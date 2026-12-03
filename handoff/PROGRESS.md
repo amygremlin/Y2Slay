@@ -386,3 +386,9 @@ on the host (not sparse padding). Full native daemon compiled and ABI passed.
 Physical Mac/OpenMTP transfer, SD/filesystem behavior and checksum roundtrip
 remain untested. See USB-TRANSFER-FIX.md. This replaces a system daemon outside
 the existing Core-only updater and requires a complete spare-card image.
+
+MTP follow-up: extended framing checks to assemble complete command/object-info
+containers across fragmented USB reads, check metadata bounds/transaction IDs,
+and bound large-file delegation to the streamed receive handler. Native packet
+framing harness passed. Obsolete intermediate CI 47079520402 was cancelled so
+only the final framing revision is packaged for delivery.
