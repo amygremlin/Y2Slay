@@ -151,8 +151,8 @@ jobs:
             'Then test disposable GB/GBC/GBA saves, AAC/ALAC M4B and Pokemon.' \
             'Pet clock display follows confirmed time without per-frame save writes.' \
             'Battery: Adam voltage/design-range estimate marked ~; real capacity/counters take priority.' \
-            'MTP: complete packet framing, exact receive lengths, durable atomic whole-file publication and checked USB writes.'
-            'Mac event workaround retained; physical checksum roundtrip remains required.'
+            'MTP: complete packet framing, exact receive lengths, durable atomic whole-file publication and checked USB writes.' \
+            'Mac event workaround retained; physical checksum roundtrip remains required.' \
             'System MTP daemon fix requires this full image, not a Core-only .y2u update.' \
             'Hours-later session exit remains under investigation; no crash fix or hardware soak is claimed.' \
             'After a session ends, retrieve Y2slay/Last-session-report.txt before another session ends.' \
