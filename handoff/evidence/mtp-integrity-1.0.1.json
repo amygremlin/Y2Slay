@@ -1,0 +1,53 @@
+{
+  "upstream_commit": "73287dfd9d6ec187538d76c062a09d6757efea9d",
+  "source_commit": "8e50cad249782b415a2670ec11759ed9dae2177a",
+  "original_reproduction": {
+    "declared_bytes": 65537,
+    "written_bytes": 2,
+    "response": "0x2001 (success)",
+    "physical_usb": false
+  },
+  "fixed_host_suite": {
+    "local_tests": 451,
+    "local_skips": 1,
+    "reason": "host LuaJIT unavailable",
+    "CI_tests": 451,
+    "CI_skips": 0,
+    "CI_run": 47080101489
+  },
+  "fixed_receive_tests": {
+    "generated_transfer_bytes": 692060167,
+    "byte_hash_matched": true,
+    "fragmentation": true,
+    "EINTR": true,
+    "partial_disk_writes": true,
+    "ENOSPC_previous_preserved": true,
+    "early_EOF_previous_preserved": true,
+    "cancel_previous_preserved": true,
+    "fsync_failure_previous_preserved": true
+  },
+  "native_mips_qemu": {
+    "receive_fault_cases": "passed",
+    "outgoing_write_cases": "passed",
+    "metadata_framing_cases": "passed",
+    "full_daemon_ABI": "passed in final CI"
+  },
+  "source_sha256": {
+    "vendor/umtprd/src/mtp.c": "f7372dc83b8e490ca2d5a27075875bec86135dbbccd6c2c76b37808fdcb226ff",
+    "vendor/umtprd/src/mtp_operations/mtp_op_sendobject.c": "f77b1876f335d05dcb383af579a38f915471b8512d1da353d1428bf1a892f24f",
+    "vendor/umtprd/src/mtp_operations/mtp_op_sendobjectinfo.c": "515e3eb2b4796b07b50eb0baf8c4e064e4179bd7642f26fc768dd4eb51224328",
+    "vendor/umtprd/src/mtp_operations/mtp_ops_helpers.c": "39df9553c23c9eeaadba65d76aea5c56107d346a10b393d9d3cfbc9da6785175",
+    "vendor/umtprd/src/usb_gadget.c": "5c2a0abc2d4fc7f88ed348c026880ed4c653089ee32de9362d5a349cc8999b33",
+    "vendor/umtprd/inc/y2_usb_write.h": "eb647ce8b5c916f9ac0cf51924d131cfe8c7ec81d6741b861b27dc59b61d33d3",
+    "vendor/umtprd/inc/y2_read_packet.h": "2747cb696f376db72b21b8dd7c3f8ce52bfd29410e6cf7610df2e7575f5ba449"
+  },
+  "physical_mac_console_verification": false,
+  "rescue_image_sha256": "91fd9bfebfb3cbbe5a14ade1314ac4f3af482ae63e33050ac0f66b42c3a30f65",
+  "rootfs_sha256": "cda657115ad6f199ac4858a875821f5b5a6ea7410951162e70e997870d672ccc",
+  "packaged_daemon_sha256": "44ad78a4cc9b8fb06783b6409f9e7698b73c5486ceff5db6c1c1e4357a1b9ec9",
+  "packaged_daemon_version": "v1.6.2-y2slay-transfer1",
+  "baseline_image_CI_run": 47081740272,
+  "baseline_image_sha256": "a6659681c282f948a50d67ee30693467a4972809d42ca55dbbb58e29d603adbc",
+  "packaging_commit": "76173bf",
+  "packaging_retry_note": "47081356840 passed integrity/filesystem checks but failed generating documentation; continuation fixed and 47081740272 passed."
+}

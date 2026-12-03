@@ -392,3 +392,26 @@ containers across fragmented USB reads, check metadata bounds/transaction IDs,
 and bound large-file delegation to the streamed receive handler. Native packet
 framing harness passed. Obsolete intermediate CI 47079520402 was cancelled so
 only the final framing revision is packaged for delivery.
+
+### MTP-integrity 1.0.1 candidate build evidence
+
+Runtime source 8e50cad; CI 47080101489 passed **451 host tests with zero skips**,
+native packet/receive/write fault tests, all prior emulator/audio gates, native
+daemon ABI checks, packed rootfs comparison and full rescue-image checks.
+Extracted packed daemon identifies v1.6.2-y2slay-transfer1. Stock FunctionFS
+service continues running it as od:users; identity/endpoints/lifecycle retained.
+Rescue compressed SHA-256
+91fd9bfebfb3cbbe5a14ade1314ac4f3af482ae63e33050ac0f66b42c3a30f65.
+Rootfs SHA-256
+cda657115ad6f199ac4858a875821f5b5a6ea7410951162e70e997870d672ccc.
+
+Baseline candidate CI 47081740272 passed all independent kernel/module, pet,
+unchanged rootfs/data, e2fsck and fsck.fat checks. Packaging source 76173bf.
+Y2slay-RG280V-1.0.1-mtp-integrity-EXPERIMENTAL.img.gz SHA-256
+a6659681c282f948a50d67ee30693467a4972809d42ca55dbbb58e29d603adbc.
+Earlier 47081356840 passed image verification but failed a generated-document
+shell continuation; fixed, manually executed the document command and reran.
+No integrity checks bypassed. Full image required because this system MTP daemon
+is outside the earlier Core-only update whitelist. Mac/physical USB roundtrip
+and SD-card behavior remain unverified; retain originals and test one disposable
+copy/return/hash before bulk transfers. See evidence/mtp-integrity-1.0.1.json.
