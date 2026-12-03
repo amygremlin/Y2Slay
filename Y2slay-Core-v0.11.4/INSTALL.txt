@@ -1,4 +1,4 @@
-Y2slay 1.0.0-rc1 | RG280V full SD image
+Y2slay 1.0.0 experimental candidate | RG280V full SD image
 RELEASE CANDIDATE - hardware qualification pending.
 
 1. Build via GitHub Actions, using the three pinned inputs:
@@ -18,7 +18,7 @@ RELEASE CANDIDATE - hardware qualification pending.
    Verify the write, eject safely, power off the RG280V and insert into TF1.
    Raw image size: 3,355,443,200 bytes. Automatic capacity expansion unverified.
 4. Boot and follow ACCEPTANCE.md. Settings > Maintenance should report
-   1.0.0-rc1. Home R2 opens Pokémon; hold START to leave Watch Mode.
+   1.0.0 (candidate; not hardware qualified). Home R2 opens Pokémon; hold START to leave Watch Mode.
    Settings X opens recovery. USB MTP works through the stock backend.
    Do not enable experimental RTC/CPU tests while running baseline checks.
 5. If it fails, power off normally if possible and return to the working card.
@@ -27,3 +27,14 @@ RELEASE CANDIDATE - hardware qualification pending.
 
 The rootfs-only artifact is NOT flashable. LEGACY-ROOTFS-INSTALL.txt is historical
 reference only. No physical qualification or native build is implied by this source.
+
+Offline Core and pet updates:
+   Settings -> Maintenance -> Firmware updates / pet.
+   Copy compatible packages to Y2slay/Updates, select, confirm with A twice,
+   then restart normally. See UPDATES.md for rollback and recovery behavior.
+   Kernel/bootloader/bootstrap/library changes still require a full image.
+
+Qualification:
+   Candidate version numbering is not a stable-release claim. Keep the stock
+   rescue card. Custom-kernel qualification, battery calibration/charging,
+   RC1.11 source compatibility and physical long-uptime tests remain open.

@@ -96,6 +96,12 @@ if [ "$installed" = 6fc25f572253e945eee3afbb257b36a55e5e872dc0afafa7b45b95c0eb51
     cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
     rm -f "$ROOT/.launcher-code-version"
 fi
+# Adopt only the exact first offline-update candidate launcher.
+if [ "$installed" = 2406afbd1f2185f3571ae0007034b35995044a84db6427c2b786ee003fb37688 ] || [ "$installed" = b5cfa4b3fea9ba1da7df2f5f20f1377c367942a78f0929778cf20049056c036c ]; then
+    cp "$ROOT/launch.sh" "$ROOT/launch.pre-adam-battery-backup.sh" &&
+    cp /usr/share/y2slay/shell.sh "$ROOT/launch.sh.tmp" && mv "$ROOT/launch.sh.tmp" "$ROOT/launch.sh" || exec /usr/sbin/y2slay-recovery
+    rm -f "$ROOT/.launcher-code-version"
+fi
 # A new session must earn its own update health acknowledgment.
 rm -f /run/y2slay/first-frame /run/y2slay/ui-alive
 # No crash loops. Exiting the shell, even after a native error, opens recovery.

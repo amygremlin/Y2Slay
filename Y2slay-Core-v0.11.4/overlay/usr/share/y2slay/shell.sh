@@ -1318,13 +1318,13 @@ function Q.readSystem(t)
  local f=io.open(Q.clockDir..'/status','r');local v={}
  if f then for l in f:lines() do local k,x=l:match('^(%w[%w_]*)=(.*)$');if k then v[k]=x end end;f:close() end
  local stamp=tonumber((v.uptime or ''):match('^([%d%.]+)'))
- if v.schema=='1' and stamp and t and stamp<=t and t-stamp<=45 then return Q.validPercent(v.battery_percent),Q.validVoltage(v.battery_voltage_uv) end
+ if v.schema=='1' and stamp and t and stamp<=t and t-stamp<=45 then return Q.validPercent(v.battery_percent),Q.validVoltage(v.battery_voltage_uv),v.battery_percent_estimated=='1',v.battery_status end
 end
 local function systemStatus()
  if now-lastSystemPoll<5000 then return end;lastSystemPoll=now
- local t=Q.uptime();local n,volts=Q.readSystem(t)
+ local t=Q.uptime();Q.batterySample={Q.readSystem(t)};local n,volts=Q.batterySample[1],Q.batterySample[2]
  if n==nil then for _,dir in ipairs({'battery','BAT0','axp20x-battery','jz-battery','jz4770-battery','jz-battery.0','jz4770-battery.0'}) do n=Q.validPercent(Q.readLine('/sys/class/power_supply/'..dir..'/capacity'));if n~=nil then break end end end
- batteryLabel=n~=nil and (n..'%') or '--'
+ batteryLabel=n~=nil and ((Q.batterySample[3] and '~' or '')..n..'%') or '--'
  if n==nil then
   volts=volts or Q.validVoltage(Q.readLine('/sys/class/power_supply/jz-battery/voltage_now'));if volts then batteryLabel=string.format('%.2fV',volts/1000000) end
  end
@@ -1786,7 +1786,7 @@ local function draw()
   if Library.petStatus=='attention' or Library.petStatus=='clock' or Library.petStatus=='offline' or Library.petStatus=='egg' or Library.petStatus=='ready' then hint('pokeball',228,3);if Library.petStatus=='attention' then text('!',241,2,10,'A03570',10) elseif Library.petStatus=='clock' or Library.petStatus=='offline' then text('?',241,2,10,'A03570',10) end end
  else text(({gba='Games',music='Music',player=Library.bookKey(path) and 'Audiobook' or 'Music player',booktools='Audiobook tools',musictools='Music controls',updates='Updates',wallpapers='Wallpaper',powerdetails='Clock & power',settings='System Settings',clock='Clock',usb='USB Transfer',developer='Developer Link',themes='Themes',files='Media files',pocket='Pocket mode',pokemon='Pokemon',tama='Tama',last='Last played',album='Collection'})[page] or 'Tama',12,3,158,ink,14);center(clockLabel,178,4,65,muted,11) end
  text(batteryLabel=='--' and '--%' or batteryLabel,281-textWidth(batteryLabel=='--' and '--%' or batteryLabel,10),6,38,muted,10)
- soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
+ soft(286,6,20,10,2,'8D9BAE','728296');soft(287,7,18,8,2,'FFFFFF','EDF3F8');fill(306,9,2,4,'8190A2');local bv=tonumber(batteryLabel:match('^~?(%d+)%%$'));if bv then local w=math.floor(14*bv/100);if w>0 then fill(289,9,w,4,'75BFA5') end;if Q.batterySample and (Q.batterySample[4]=='Charging' or Q.batterySample[4]=='External power') then center('+',286,3,20,'357E69',10) end else center(batteryLabel:match('V$') and 'V' or '?',286,3,20,muted,10) end
  if page=='home' then
   if path=='' then
    panel(10,28,300,105,false)

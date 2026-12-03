@@ -30,10 +30,10 @@ end''').replace('assert(code==0 and flips>2)','assert(code==0 and flips>=1 and s
         self.runui('{{900,0,12}}',h)
     def test_battery_report_fresh_and_stale_and_zero(self):
         # 0% is a real reading; unknown/stale is not rendered as 0%.
-        for stamp,percent,expected in [('990','74','74%'),('900','74','--'),('990','0','0%'),('990','101','--')]:
+        for stamp,percent,expected,estimated in [('990','74','74%',0),('900','74','--',0),('990','0','0%',0),('990','101','--',0),('990','74','~74%',1)]:
             with self.subTest(stamp=stamp,percent=percent):
-                (self.t.d/'system-status').write_text(f'schema=1\nuptime={stamp} 0\nbattery_percent={percent}\n')
-                source=(self.t.d/'software.lua').read_text();anchor='batteryLabel=n~=nil and (n..\'%\') or \'--\''
+                (self.t.d/'system-status').write_text(f'schema=1\nuptime={stamp} 0\nbattery_percent={percent}\nbattery_percent_estimated={estimated}\n')
+                source=(self.t.d/'software.lua').read_text();anchor="batteryLabel=n~=nil and ((Q.batterySample[3] and '~' or '')..n..'%') or '--'"
                 self.assertIn(anchor,source)
                 (self.t.d/'software.lua').write_text(source.replace(anchor,anchor+f';assert(batteryLabel=="{expected}",batteryLabel)'))
                 try:

@@ -13,6 +13,7 @@ from test_shell import run_lua, HARNESS
 out = BASE / ('previews/device-polish/dark' if '--dark' in sys.argv else 'previews/device-polish/light') if '--shell' in sys.argv else BASE / 'previews/audiobooks'
 if '--wallpapers' in sys.argv:out=BASE/'previews/v1-foundation/wallpapers'
 if '--updates' in sys.argv:out=BASE/'previews/v1-foundation/updates'
+if '--adam-battery' in sys.argv:out=BASE/'previews/v1-foundation/adam-battery'
 out.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -47,6 +48,10 @@ with tempfile.TemporaryDirectory() as tmp:
     harness = harness.replace('function sd.SDL_SetAlpha() return 0 end','function sd.SDL_SetAlpha(s,_,a) s.alpha=a;return 0 end')
     harness = harness.replace('flips=flips+1; return 0 end', "flips=flips+1;f:write('FRAME '..ticks..'\\n');return 0 end")
     harness = harness.replace('assert(code==0 and flips>2);', 'assert(code==0 and flips>2);f:close();')
+    if '--adam-battery' in sys.argv:
+        events='{{200,276},{400,306},{700,0,12}}'
+        harness=harness.replace('assert(code==0 and flips>2)','assert(code==0 and flips>=1)')
+        harness=harness.replace("dofile('software.lua')", "local original=io.open;io.open=function(path,...) if path=='/run/y2slay/status' then return {lines=function()local rows={'schema=1','uptime=1000','battery_percent=66','battery_percent_estimated=1','battery_status=External power'};local i=0;return function()i=i+1;return rows[i]end end,close=function()end} elseif path=='/proc/uptime' then return {read=function()return '1000.00 1.00' end,close=function()end} end;return original(path,...)end;dofile('software.lua')")
     (root / 'test.lua').write_text('local scenario="unavailable";local events=' + events + '\n' + harness)
     run_lua(root / 'test.lua')
     screen = Image.new('RGB', (320, 240))
@@ -55,6 +60,7 @@ with tempfile.TemporaryDirectory() as tmp:
     if '--wallpapers' in sys.argv:targets={2400:'selector'}
     if '--updates' in sys.argv:targets={1400:'packages',2200:'confirm'}
     if '--shell' in sys.argv:targets={300:'home',900:'music-controls',1500:'music-volume'}
+    if '--adam-battery' in sys.argv:targets={150:'home',650:'settings'}
     seen = set()
     sprites = {}
     def paste(im, x, y):

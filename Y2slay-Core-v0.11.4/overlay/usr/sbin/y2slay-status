@@ -5,7 +5,7 @@ D=/run/y2slay
 umask 022
 # Known battery backends may omit type; never interpret a USB supply as battery.
 sample_battery() {
-    battery=unknown; charging=unknown; voltage=unknown
+    battery=unknown; charging=unknown; voltage=unknown; supply=unknown; estimated=0
     for d in "${Y2SLAY_POWER_SUPPLY_ROOT:-/sys/class/power_supply}"/*; do
         kind=; [ ! -r "$d/type" ] || IFS= read -r kind < "$d/type"
         case "$kind" in
@@ -34,35 +34,70 @@ sample_battery() {
             v=; IFS= read -r v < "$d/voltage_now"
             case "$v" in ''|*[!0-9]*) :;; *) [ "${#v}" -eq 7 ] && [ "$v" -ge 2500000 ] && [ "$v" -le 5000000 ] && b_voltage=$v;; esac
         fi
+        # Adam/SimpleMenu OD-beta approach: actual voltage and design limits.
+        # This is an estimated level, never a measured fuel-gauge percentage.
+        b_estimated=0
+        if [ "$b_percent" = unknown ] && [ "$b_voltage" != unknown ]; then
+            minimum=; maximum=
+            [ ! -r "$d/voltage_min_design" ] || IFS= read -r minimum < "$d/voltage_min_design"
+            [ ! -r "$d/voltage_max_design" ] || IFS= read -r maximum < "$d/voltage_max_design"
+            case "$minimum:$maximum" in *[!0-9:]*|:*|*:) :;; *)
+                if [ "${#minimum}" -eq 7 ] && [ "${#maximum}" -eq 7 ] && [ "$minimum" -ge 2500000 ] && [ "$maximum" -le 5000000 ]; then
+                    span=$((maximum - minimum))
+                    if [ "$span" -ge 200000 ] && [ "$span" -le 2000000 ]; then
+                        b_percent=$(((b_voltage - minimum) * 100 / span))
+                        [ "$b_percent" -ge 0 ] || b_percent=0
+                        [ "$b_percent" -le 100 ] || b_percent=100
+                        b_estimated=1
+                    fi
+                fi;; esac
+        fi
         if [ -r "$d/status" ]; then
             v=; IFS= read -r v < "$d/status"
             case "$v" in Charging|Discharging|'Not charging'|Full) b_status=$v;; esac
         fi
+        if [ "$b_status" = unknown ]; then
+            online=
+            charger="${Y2SLAY_POWER_SUPPLY_ROOT:-/sys/class/power_supply}/usb-charger/online"
+            [ ! -r "$charger" ] || IFS= read -r online < "$charger"
+            case "$online" in 1) b_status='External power';; 0) b_status=Discharging;; esac
+        fi
         if [ "$b_percent" != unknown ]; then
-            battery=$b_percent; charging=$b_status
+            battery=$b_percent; charging=$b_status; supply=${d##*/}; estimated=$b_estimated
             [ "$b_voltage" = unknown ] || voltage=$b_voltage
-            break
+            [ "$b_estimated" = 1 ] || break
         fi
         if [ "$voltage" = unknown ] && [ "$b_voltage" != unknown ]; then
-            voltage=$b_voltage; charging=$b_status
+            voltage=$b_voltage; charging=$b_status; supply=${d##*/}
         fi
     done
 }
 if [ "$1" = --battery-sample ]; then
     sample_battery
-    printf 'battery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\n' "$battery" "$charging" "$voltage"
+    printf 'battery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\nbattery_percent_estimated=%s\n' "$battery" "$charging" "$voltage" "$estimated"
     exit 0
 fi
 health_sent=0
+previous_estimate=; previous_supply=; previous_charging=
 while :; do
     read -r uptime ignored < /proc/uptime
     now=$(date +%s 2>/dev/null)
     case "$now" in ''|*[!0-9]*) now=0;; esac
     valid=0; [ "$now" -ge 1704067200 ] && valid=1
     sample_battery
+    if [ "$estimated" = 1 ]; then
+        # A persistent shell owns smoothing: no new service or interpreter.
+        if [ -n "$previous_estimate" ] && [ "$supply" = "$previous_supply" ] && [ "$charging" = "$previous_charging" ]; then
+            delta=$((battery - previous_estimate))
+            if [ "$delta" -ge -1 ] && [ "$delta" -le 1 ]; then battery=$previous_estimate
+            elif [ "$battery" -gt 5 ]; then battery=$(((previous_estimate * 3 + battery + 2) / 4)); fi
+        fi
+        previous_estimate=$battery; previous_supply=$supply; previous_charging=$charging
+    else previous_estimate=; fi
     brightness=unknown; if [ -r /sys/class/backlight/backlight/brightness ]; then IFS= read -r brightness < /sys/class/backlight/backlight/brightness || brightness=unknown; fi
     {
         printf 'schema=1\nuptime=%s\nclock_epoch=%s\nclock_plausible=%s\nbattery_percent=%s\nbattery_status=%s\nbattery_voltage_uv=%s\nbrightness=%s\n' "$uptime" "$now" "$valid" "$battery" "$charging" "$voltage" "$brightness"
+        printf 'battery_percent_estimated=%s\n' "$estimated"
     } > "$D/status.tmp" && mv "$D/status.tmp" "$D/status"
     if [ "$health_sent" = 0 ] && [ -f /run/y2slay/first-frame ] && [ -f /run/y2slay-update/trial.json ]; then
         /usr/bin/python3 -I /usr/lib/y2slay/update_bootstrap.py --healthy && health_sent=1
