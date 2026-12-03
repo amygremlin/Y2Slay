@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '46896853146'
-      RESCUE_SHA: e006f5eea1f009b9f6197cf1109d8f12617bececbeefff7776161d1bb1c383a2
-      ROOTFS_SHA: 1d975db8779adbee1c5346083ba92460772720980924cc9fe82eb28333cd8377
+      RESCUE_RUN: '47006782975'
+      RESCUE_SHA: 339f790dea8373da9e05107d326cfb1142add8e00f57513b1dd4d3671045402f
+      ROOTFS_SHA: c3253fac99dc3b465fa7db6c205547ada715603572417fb100889d45c1bea39d
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46896853146
+          run-id: 47006782975
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -125,7 +125,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --output image-dist/Y2slay-RG280V-device-regressions-EXPERIMENTAL.img.gz \
+            --output image-dist/Y2slay-RG280V-1.0.0-candidate-EXPERIMENTAL.img.gz \
             2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
       - name: Independent candidate image readback and filesystem checks
         run: |
@@ -134,10 +134,10 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --image image-dist/Y2slay-RG280V-device-regressions-EXPERIMENTAL.img.gz \
+            --image image-dist/Y2slay-RG280V-1.0.0-candidate-EXPERIMENTAL.img.gz \
             2>&1 | tee image-dist/VERIFICATION.txt
           cp ACCEPTANCE.md image-dist/
-          cp AUDIOBOOKS.md image-dist/
+          cp AUDIOBOOKS.md UPDATES.md BATTERY-CALIBRATION.md CHANGELOG-1.0-CANDIDATE.md image-dist/
           cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
           cp "$RUNNER_TEMP/rescue/USB-CONSOLE-HOST.zip" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
@@ -150,7 +150,7 @@ jobs:
             'First tests: cold boot, display/buttons, audio, storage, USB and recovery.' \
             'Then test disposable GB/GBC/GBA saves, AAC/ALAC M4B and Pokemon.' \
             'Pet clock display follows confirmed time without per-frame save writes.' \
-            'Battery uses measured voltage when reliable capacity is unavailable.' \
+            'Battery: Adam voltage/design-range estimate marked ~; real capacity/counters take priority.' \
             'Mac MTP workaround disables event notifications; refresh/reconnect after device-side changes.' \
             'Hours-later session exit remains under investigation; no crash fix or hardware soak is claimed.' \
             'After a session ends, retrieve Y2slay/Last-session-report.txt before another session ends.' \
@@ -159,11 +159,11 @@ jobs:
             'Native menu-free emulators: held R2 fast-forward; Select+L2 load; Select+R2 save; Start+Select exit.' \
             'Short power press controls awake screen-off idle, not qualified kernel suspend.' \
             'Includes dark mode, artwork conversion, music controls, pet simulation/startup fixes and bounded USB tests.' \
-            'Battery percentages require a real capacity or counter reading; voltage alone remains voltage.' \
+            'Battery estimate is not a fuel gauge; physical charge/low-battery qualification remains pending.' \
             'See DEVICE-POLISH.md and USB-CONSOLE.md. Hardware retesting is still required.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/46896853146' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/47006782975' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()
