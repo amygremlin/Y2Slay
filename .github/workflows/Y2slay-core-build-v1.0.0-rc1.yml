@@ -203,7 +203,7 @@ jobs:
           python3 -u scripts/verify-image.py --image image-dist/Y2slay-RG280V-v1.0.0-rc1.img.gz --pet ../Y2slay-Pet-RC1.5-install.zip --rootfs-sha256 "$digest" 2>&1 | tee "$RUNNER_TEMP/y2logs/image-verification.log"
           cp "$RUNNER_TEMP/y2logs/image-verification.log" image-dist/VERIFICATION.txt
           cp INSTALL.txt ACCEPTANCE.md image-dist/
-          cp AUDIOBOOKS.md image-dist/
+          cp AUDIOBOOKS.md UPDATES.md BATTERY-CALIBRATION.md image-dist/
           cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
           zip -j image-dist/USB-CONSOLE-HOST.zip tools/y2dev.py tools/usb-cloud-bridge.py tools/console-link.py tools/y2mtp.c tools/build-y2dev.sh USB-CONSOLE.md
           cp RELEASE.json image-dist/RELEASE.json

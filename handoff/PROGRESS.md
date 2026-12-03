@@ -316,3 +316,20 @@ Version metadata is 1.0.0, channel candidate, explicitly hardware_qualified=fals
 This is not stable promotion. Battery calibration, latest pet source, custom
 kernel and device acceptance remain release gates. Private signing key stays
 outside source control and CI; only the public key is installed in firmware.
+
+### Adam battery method — user-requested follow-up
+
+User asked to use Adam's approach. Inspected Adam image commit d7ed9be and its
+SimpleMenu OD-BETA 10.3 source (57833c1). It normalizes `voltage_now` between
+`voltage_min_design`/`voltage_max_design` and uses `usb-charger/online`; it is a
+coarse voltage estimate, not a fuel gauge. Implemented the same input/method in
+independent bounded shell arithmetic with explicitly `~`-labelled percentages,
+smoothing, low-end responsiveness, external-power indication and real
+capacity/counter priority. No guessed design limits or hardware writes.
+
+441 host tests passed, one local skip (host LuaJIT unavailable); actual UI
+render reviewed. Fixture tests cover endpoint clamps, invalid ranges, priority,
+USB transitions, noisy readings and low response. See BATTERY-CALIBRATION.md,
+CHANGELOG-1.0-CANDIDATE.md and evidence/adam-battery-method.json. Device accuracy,
+charge/low-battery behavior still require physical acceptance. Prior updater
+build 47005515574 succeeded; the battery revision needs its own image build.

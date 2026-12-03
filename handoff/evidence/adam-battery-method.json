@@ -1,0 +1,11 @@
+{
+  "adam_repository": "https://github.com/eduardofilo/RG350_adam_image",
+  "adam_commit": "d7ed9be06431f25406638052c014a4b6c1131eb3",
+  "adam_reference": "upgrade_1.4.2/build_upgrade.sh:43-45 (SimpleMenu OD-BETA 10.3)",
+  "simplemenu_commit": "57833c1310c70d6c50ebac1807bd9e9226c80634",
+  "source": "simplemenu/src/logic/system_logic_od.c:getBatteryLevel",
+  "source_sha256": "c8d6a990702f1fea36ca53d793552a29cb276b53f58fd7144d31a484494f1712",
+  "method": "Voltage relative to kernel voltage_min_design/voltage_max_design; SimpleMenu renders coarse levels, Y2slay labels relative-voltage percent as estimated. USB charger online indicates external power.",
+  "implementation": "Independent shell arithmetic; no upstream code/artwork copied",
+  "physical_verification": false
+}
