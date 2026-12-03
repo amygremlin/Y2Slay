@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/viveris/uMTP-Responder",
+  "commit": "73287dfd9d6ec187538d76c062a09d6757efea9d",
+  "version": "1.6.2",
+  "license": "GPL-3.0-or-later",
+  "changes": "Length-checked receive, complete writes, durable atomic whole-object publication; regression tests use actual operation"
+}

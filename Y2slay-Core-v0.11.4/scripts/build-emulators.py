@@ -34,6 +34,15 @@ if args.only in ('regba','both'):
     for f in ('regba.elf','game_config.txt','regba-sp-border-silver.png'): shutil.copy2(r/'regba'/f,out/'regba'/f)
     # Uploaded upstream documents this as Normmatt's open BIOS replacement; refuse actual retail BIOS.
     bios=r/'bios/gba_bios.bin'; assert hashlib.sha1(bios.read_bytes()).hexdigest()=='598c0b2c6c5d15bbba218773574c9e7856d141f3';shutil.copy2(bios,out/'regba/gba_bios.bin')
+# Pinned responder source is tracked; use a private build directory so no
+# host object files can be reused accidentally in a target build.
+import tempfile
+with tempfile.TemporaryDirectory(prefix='y2-mtp-build-') as td:
+    mtp=Path(td)/'umtprd';shutil.copytree(B/'vendor/umtprd',mtp,ignore=shutil.ignore_patterns('obj','umtprd','__pycache__'))
+    run('make','-C',mtp,'-j2','CC='+str(cc))
+    shutil.copy2(mtp/'umtprd',out/'y2slay-umtprd')
+run(cc,'-O2','-I'+str(B/'vendor/umtprd/inc'),B/'tests/mtp_receive_harness.c','-lpthread','-o',out/'y2slay-mtp-receive-test')
+run(cc,'-O2','-I'+str(B/'vendor/umtprd/inc'),B/'tests/mtp_usb_write_harness.c','-o',out/'y2slay-mtp-write-test')
 run(cc,'-O2',B/'tools/update-signature.c','-lcrypto','-o',out/'y2slay-update-verify')
 shutil.copytree(E/'art',out/'art',dirs_exist_ok=True)
 for f in (out/'gambatte/gambatte-dms',out/'regba/regba.elf'):

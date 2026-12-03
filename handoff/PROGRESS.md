@@ -360,3 +360,29 @@ build 47005515574 succeeded; the battery revision needs its own image build.
 - See TEST-REPORT-1.0-CANDIDATE.md for exact scope and unresolved physical gates.
   Latest RC1.11 source is still unavailable/not integrated. No stable release,
   merge or physical hardware qualification is claimed.
+
+### MTP corruption report and reproduced receive defect
+
+User reports OpenMTP corrupting all file types. Inspected the stock pinned
+uMTP Responder 1.6.2 source (73287dfd9d6ec187538d76c062a09d6757efea9d).
+The actual original SendObject handler reproduced response 0x2001 (success) for
+a declared 65,537-byte file after writing only 2 bytes on a short initial USB
+read. Write failures were ignored. This proves a receiver defect, not the exact
+cause of every reported physical corruption.
+
+Tracked GPL source under Core vendor/umtprd now receives exactly declared
+length across short/EINTR reads, completes partial writes, rejects incomplete,
+ENOSPC, cancellation and fsync failures, stages/fsyncs/atomically publishes whole
+uploads and fsyncs their directory before success. SendObjectInfo no longer
+truncates previous files. Outgoing USB writes retry partial/EINTR/EAGAIN and
+propagate failure. Stock identity/endpoints/no-inotify workaround preserved.
+Native daemon is built by CI from tracked source, ABI checked and compared after
+packed-rootfs readback. Runtime/base version 1.0.1 candidate.
+
+450 local host tests passed with one missing-host-LuaJIT skip. Actual receive
+operation passed fragmented/failed I/O native MIPS/QEMU tests; outgoing write
+helper passed native tests. A generated 692,060,167-byte upload was hash-identical
+on the host (not sparse padding). Full native daemon compiled and ABI passed.
+Physical Mac/OpenMTP transfer, SD/filesystem behavior and checksum roundtrip
+remain untested. See USB-TRANSFER-FIX.md. This replaces a system daemon outside
+the existing Core-only updater and requires a complete spare-card image.

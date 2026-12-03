@@ -28,6 +28,9 @@ python3 scripts/check-gambatte.py "$work/gb"
 install -D -m 0644 "$gambatte_opk" "$work/root/usr/share/y2slay/emulators/gambatte-dms.opk"
 
 if [[ -n $pilot ]]; then
+  install -D -m 0755 "$pilot/y2slay-umtprd" "$work/root/usr/sbin/umtprd"
+  install -D -m 0644 vendor/umtprd/LICENSE "$work/root/usr/share/y2slay/licenses/umtprd-COPYING"
+  python3 scripts/verify-target.py "$work/root" "$work/root/usr/sbin/umtprd"
   install -D -m 0755 "$pilot/y2slay-update-verify" "$work/root/usr/lib/y2slay/update-verify"
   python3 scripts/verify-target.py "$work/root" "$work/root/usr/lib/y2slay/update-verify"
   install -D -m 0755 "$pilot/y2slay-power-input" "$work/root/usr/share/y2slay/power-input"
@@ -56,9 +59,9 @@ for s in etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S4
 mkdir -p dist
 mksquashfs "$work/root" "$work/rootfs.squashfs" -noappend -comp zstd -b 131072 -processors 2 >/dev/null
 # Read back the actual packed files and compare them before publishing.
-unsquashfs -d "$work/check" "$work/rootfs.squashfs" usr/lib/y2slay etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay usr/share/opendingux/loading.png >/dev/null
+unsquashfs -d "$work/check" "$work/rootfs.squashfs" usr/lib/y2slay usr/sbin/umtprd etc/umtprd/umtprd.conf etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay usr/share/opendingux/loading.png >/dev/null
 diff -qr "$work/root/usr/lib/y2slay" "$work/check/usr/lib/y2slay"
-for f in etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay/shell.sh usr/share/y2slay/game-session.py usr/share/y2slay/developer-link.py usr/share/y2slay/rtc_setup.py usr/share/y2slay/rtc_alarm.py usr/share/y2slay/suspend_probe.py usr/share/y2slay/recovery.py usr/share/y2slay/session-report.py usr/share/y2slay/alsoft.conf usr/share/y2slay/artwork_import.py usr/share/y2slay/m4b_decode.py usr/share/y2slay/console_tests.py usr/share/y2slay/power-report.py usr/share/y2slay/pet-sprite-bounds.json usr/share/y2slay/quickresume.py usr/share/y2slay/emulators/gambatte-dms.opk usr/share/y2slay/boot.png usr/share/y2slay/shutdown.png usr/share/opendingux/loading.png; do cmp "$work/root/$f" "$work/check/$f"; done
+for f in usr/sbin/umtprd etc/umtprd/umtprd.conf etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay/shell.sh usr/share/y2slay/game-session.py usr/share/y2slay/developer-link.py usr/share/y2slay/rtc_setup.py usr/share/y2slay/rtc_alarm.py usr/share/y2slay/suspend_probe.py usr/share/y2slay/recovery.py usr/share/y2slay/session-report.py usr/share/y2slay/alsoft.conf usr/share/y2slay/artwork_import.py usr/share/y2slay/m4b_decode.py usr/share/y2slay/console_tests.py usr/share/y2slay/power-report.py usr/share/y2slay/pet-sprite-bounds.json usr/share/y2slay/quickresume.py usr/share/y2slay/emulators/gambatte-dms.opk usr/share/y2slay/boot.png usr/share/y2slay/shutdown.png usr/share/opendingux/loading.png; do cmp "$work/root/$f" "$work/check/$f"; done
 cmp RELEASE.json "$work/check/usr/share/y2slay/RELEASE.json"
 diff -qr "$work/root/usr/share/y2slay/recovery-art" "$work/check/usr/share/y2slay/recovery-art"
 if [[ -n $pilot ]]; then
