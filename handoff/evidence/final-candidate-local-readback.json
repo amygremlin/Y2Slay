@@ -1,0 +1,15 @@
+{
+  "image": "Y2slay-RG280V-1.0.0-candidate-EXPERIMENTAL.img.gz",
+  "image_sha256": "c91f7208ea65fdcf9914094f4a6fa61e4da7c39f0b77001e0840d72425389bfd",
+  "raw_bytes": 3355443200,
+  "rootfs_sha256": "c3253fac99dc3b465fa7db6c205547ada715603572417fb100889d45c1bea39d",
+  "data_partition_sha256": "7333ea57c3509a2bd2655f22cbd06831a649a1d033a797ba1919bdd82b7adcaf",
+  "data_partition_identical_to_rescue": true,
+  "kernel_exact_baseline_with_stock_dtb": true,
+  "kernel_crc_and_boot_sha1_verified": true,
+  "bootloader_and_partition_table_verified": true,
+  "compressed_crc_and_full_raw_length_verified": true,
+  "CI_e2fsck": "passed",
+  "CI_fsck_fat": "passed",
+  "physical_boot": "NOT TESTED"
+}

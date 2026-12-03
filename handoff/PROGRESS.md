@@ -333,3 +333,30 @@ USB transitions, noisy readings and low response. See BATTERY-CALIBRATION.md,
 CHANGELOG-1.0-CANDIDATE.md and evidence/adam-battery-method.json. Device accuracy,
 charge/low-battery behavior still require physical acceptance. Prior updater
 build 47005515574 succeeded; the battery revision needs its own image build.
+
+### Final candidate artifacts and exact readback
+
+- Runtime source fe75bb0: stock rescue CI 47006782975 passed, **441 host tests,
+  zero skips**, native emulators/JIT/8-second frontend, dense AAC/ALAC large-book
+  PCM and signature gates. Rescue image SHA-256
+  339f790dea8373da9e05107d326cfb1142add8e00f57513b1dd4d3671045402f.
+- Baseline packaging ecb9b31: CI 47007388679 passed. Complete candidate
+  Y2slay-RG280V-1.0.0-candidate-EXPERIMENTAL.img.gz, SHA-256
+  c91f7208ea65fdcf9914094f4a6fa61e4da7c39f0b77001e0840d72425389bfd.
+  Raw 3,355,443,200 bytes; rebuilt original pinned baseline + matching modules;
+  original stock DTB/bootloader. Shared rootfs
+  c3253fac99dc3b465fa7db6c205547ada715603572417fb100889d45c1bea39d.
+  CI e2fsck/fsck.fat and independent readback passed. Local hash/gzip CRC/raw
+  length/kernel/rootfs/readback and identical rescue data partition passed.
+- Built final signed Core 1.0.0 candidate and 1.0.1 test packages from the actual
+  verified extracted rootfs (138 files, about 4.9 MB compressed each). Actual
+  1.0.1 package installed over 1.0.0 under host mount projection, launched actual
+  Core Lua under mock SDL with asserted 1.0.1 display, preserved personal file
+  fixtures, confirmed highwater and rolled back to 1.0.0. Native MIPS verifier
+  accepted the actual final signed manifest. See evidence/final-signed-core-update.json.
+- Artifacts locally under /workspace/y2-v1-final/{candidate,rescue,updates};
+  standalone updates bundle excludes private signing key. Source/trust public key
+  tracked; owner signing key remains outside repository and CI.
+- See TEST-REPORT-1.0-CANDIDATE.md for exact scope and unresolved physical gates.
+  Latest RC1.11 source is still unavailable/not integrated. No stable release,
+  merge or physical hardware qualification is claimed.
