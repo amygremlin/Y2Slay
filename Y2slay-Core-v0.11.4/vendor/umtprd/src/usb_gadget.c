@@ -82,7 +82,7 @@ int read_usb(usb_gadget * ctx, unsigned char * buffer, int maxsize)
 	ret = -1;
 	if(ctx->ep_handles[EP_DESCRIPTOR_OUT] >= 0 && maxsize && buffer)
 	{
-		ret = read (ctx->ep_handles[EP_DESCRIPTOR_OUT], buffer, maxsize);
+		ret = y2_usb_read(ctx->ep_handles[EP_DESCRIPTOR_OUT], &ctx->rx, buffer, maxsize);
 	}
 
 	return ret;

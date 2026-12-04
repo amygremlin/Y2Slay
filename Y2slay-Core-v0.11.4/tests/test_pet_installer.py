@@ -92,3 +92,18 @@ class PetInstallerTests(unittest.TestCase):
    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
    with self.assertRaises(BlockingIOError):self.i.apply_checked()
   self.assertTrue((self.i.store/'pending.json').is_file())
+
+ def test_tar_gz_installs_and_preserves_progress(self):
+  import tarfile,io
+  archive=self.root/'Pet.tar.gz'
+  with tarfile.open(archive,'w:gz') as t,zipfile.ZipFile(self.arc) as z:
+   for name in z.namelist():
+    raw=z.read(name);entry=tarfile.TarInfo('./'+name);entry.size=len(raw);t.addfile(entry,io.BytesIO(raw))
+  self.i.prepare(archive);r=self.i.apply_checked();self.assertTrue(r['installed']);self.assertEqual((self.root/'PetData/journey.save').read_bytes(),self.save)
+ def test_tar_links_and_traversal_rejected(self):
+  import tarfile
+  for name,kind in [('../escape',tarfile.REGTYPE),('PokemonPet/link',tarfile.SYMTYPE),('PokemonPet/hard',tarfile.LNKTYPE),('PokemonPet/device',tarfile.CHRTYPE)]:
+   archive=self.root/'unsafe.tar.gz'
+   with tarfile.open(archive,'w:gz') as t:
+    entry=tarfile.TarInfo(name);entry.type=kind;entry.linkname='/etc/passwd';t.addfile(entry)
+   with self.assertRaises((ValueError,installer.UpdateError)):self.i.prepare(archive)

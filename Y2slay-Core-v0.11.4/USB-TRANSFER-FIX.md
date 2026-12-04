@@ -59,3 +59,14 @@ be declared fixed without physical evidence.
 If the hashes differ on this candidate, retain the good originals and retrieve
 console diagnostics. We still need to establish the precise Mac/OpenMTP failure
 mode; no physical transfer success is claimed by these automated tests.
+
+
+1.0.2 candidate: put a compatible pet `.tar.gz`, `.tgz` or ZIP in
+`Y2slay/Updates`. Open Settings → Maintenance → Firmware updates / pet,
+select the archive and confirm. Restart normally; the device unpacks and
+validates it before the pet owner starts, preserving progress and backups.
+No Mac-side unpacking is needed. Tar links, devices, traversal, duplicate paths,
+oversized metadata and payloads are rejected. Existing compatibility/lifecycle
+checks apply; arbitrary unrelated tar archives are not pet installations.
+MTP now retains excess USB data between containers and uses packet-sized
+endpoint reads. Physical Mac multi-file testing is still required.

@@ -39,7 +39,7 @@ def scan(root,ipc,share=SHARE,library=LIB,run=Path('/run/y2slay-update')):
     try:
         current=load_json(read_file(root/'PokemonPet/core-package.json',8192));rows.append(('pet-version',current.get('pet_version','Unknown'),current.get('release','')))
     except (OSError,ValueError):pass
-    paths=sorted((p for p in directory.iterdir() if p.suffix.lower() in ('.y2u','.zip')),key=lambda p:p.name.casefold())[:16]
+    paths=sorted((p for p in directory.iterdir() if p.name.lower().endswith(('.y2u','.zip','.tar.gz','.tgz'))),key=lambda p:p.name.casefold())[:16]
     for p in paths:
         try:
             if p.is_symlink() or not p.is_file() or len(p.name)>120 or any(ord(c)<32 or ord(c)==127 for c in p.name):raise UpdateError('Unsafe update filename')

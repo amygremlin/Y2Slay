@@ -10,7 +10,7 @@ static int y2_read_packet(usb_gadget *usb,unsigned char *buffer,int capacity,int
 {
     int count=0,n,target=sizeof(MTP_PACKET_HEADER);MTP_PACKET_HEADER header;
     if(capacity<target)return -1;
-    do {n=read_usb(usb,buffer,capacity);} while(n<0 && errno==EINTR);
+    do {n=read_usb(usb,buffer,target);} while(n<0 && errno==EINTR);
     if(n<=0)return n;
     count=n;
     while(count<target) {

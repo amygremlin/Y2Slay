@@ -159,8 +159,10 @@ enum {
 
 #define MAX_USB_STRING 16
 
+#include "y2_usb_read.h"
 typedef struct _usb_gadget
 {
+	struct y2_usb_rx rx;
 	int usb_device;
 
 	usb_cfg * usb_config;

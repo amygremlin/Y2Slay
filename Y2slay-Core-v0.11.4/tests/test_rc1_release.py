@@ -7,7 +7,7 @@ class RC1Tests(unittest.TestCase):
         marker=BASE/'overlay/usr/share/y2slay/RELEASE.json'
         self.assertEqual(marker.read_bytes(),(BASE/'RELEASE.json').read_bytes())
         data=json.loads(marker.read_text())
-        self.assertEqual(data['version'],'1.0.1');self.assertFalse(data['hardware_qualified']);self.assertFalse(data['automatic_cpu_scaling'])
+        self.assertEqual(data['version'],'1.0.2');self.assertFalse(data['hardware_qualified']);self.assertFalse(data['automatic_cpu_scaling'])
         shell=(marker.parent/'shell.sh').read_text()
         self.assertIn("'Firmware release',Q.releaseVersion",shell)
         self.assertIn('!= "$code_id" ]',shell)

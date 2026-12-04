@@ -41,3 +41,6 @@ class MTPReceiveTests(unittest.TestCase):
   self.assertEqual(actual.digest(),expected.digest())
  def test_fragmented_metadata_and_command_headers(self):
   binary=Path(self.temp.name)/'packet-reader';subprocess.run(['cc','-O2','-I'+str(BASE/'vendor/umtprd/inc'),str(BASE/'tests/mtp_packet_harness.c'),'-o',str(binary)],check=True);subprocess.run([str(binary)],check=True,timeout=5)
+
+ def test_sequential_containers(self):
+  binary=Path(self.temp.name)/'sequence';subprocess.run(['cc','-O2','-I'+str(BASE/'vendor/umtprd/inc'),str(BASE/'tests/mtp_sequence_harness.c'),'-o',str(binary)],check=True);subprocess.run([str(binary)],check=True,timeout=5)

@@ -415,3 +415,21 @@ No integrity checks bypassed. Full image required because this system MTP daemon
 is outside the earlier Core-only update whitelist. Mac/physical USB roundtrip
 and SD-card behavior remain unverified; retain originals and test one disposable
 copy/return/hash before bulk transfers. See evidence/mtp-integrity-1.0.1.json.
+
+### 1.0.2: repeated MTP transfers and pet tar.gz
+
+User confirms corruption resolved but OpenMTP disconnects after a file. Added
+8 KiB per-connection receive buffering: FunctionFS reads remain packet-sized,
+while logical header/tail reads consume only their own bytes and retain excess
+for subsequent containers. Packet framing starts with exactly the 12-byte header.
+The prior direct reads could discard/overflow a following packet or reject a
+coalesced next container. A 30-container coalesced stream passes on host and
+native MIPS/QEMU. Physical Mac confirmation remains pending.
+
+Added bounded ZIP/tar.gz/tgz adapter to the existing pet installer and catalog.
+No extractall; rejects unsafe paths, duplicate canonical paths, special/link/
+sparse entries and oversized payload/metadata; consumes gzip trailer for CRC.
+Existing quiescent lifecycle/save validation and atomic code/save backups remain.
+Compatible tar.gz fixture installed and preserved progress. Genuine RC1.11 is
+still not claimed validated. Runtime/base candidate version 1.0.2; native daemon
+v1.6.2-y2slay-transfer2. Full image needed for native transport/bootstrap changes.

@@ -8,6 +8,7 @@ firmware updates; ZIP CRCs, per-file hashes and lifecycle validation are checked
 import argparse,fcntl,hashlib,json,os,re,shutil,stat,subprocess,sys,tempfile,uuid,zipfile
 from pathlib import Path,PurePosixPath
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+from pet_archive import PetArchive
 from update_engine import UpdateError,atomic,atomic_json,hash_file,load_json,no_links,read_file,sync_dir,version
 
 ALLOW=('pet/','data/','catalog/','art/runtime/','art/cries/','starter_assets/')
@@ -19,7 +20,7 @@ MAX_FILES=30000
 def inspect(archive):
     st=archive.lstat()
     if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or st.st_size>MAX_ARCHIVE:raise UpdateError('Unsafe or oversized pet archive')
-    with zipfile.ZipFile(archive) as z:
+    with PetArchive(archive) as z:
         names=z.namelist()
         for name in names:
             p=PurePosixPath(name)
@@ -37,7 +38,7 @@ def inspect(archive):
             # The owner's supplied RC1.11 source convention. Runtime contract
             # tests are still mandatory before this inferred port is installed.
             docs=[name for name in names if name.startswith(prefix) and re.search(r'Y2slay-Pet-Integration-v0\.13\.12\.md$',name)]
-            if not docs or z.getinfo(docs[0]).file_size>65536:raise UpdateError('Source ZIP needs a compatible Core manifest or RC1.11 integration note')
+            if not docs or z.getinfo(docs[0]).file_size>65536:raise UpdateError('Source archive needs a compatible Core manifest or RC1.11 integration note')
             note=z.read(docs[0]).decode('utf-8',errors='replace')
             if 'v0.13.12' not in note or 'RC1.11' not in note:raise UpdateError('Pet source identity is unclear')
             metadata={'integration_api':1,'milestone':13,'pet_version':'0.13.12','release':'RC1.11','native_core_min':'1.0.0'}
@@ -74,7 +75,7 @@ class Installer:
         if (self.store/'pending.json').exists():raise UpdateError('A pet update is already prepared')
         stage=Path(tempfile.mkdtemp(prefix='stage-',dir=self.store));package=stage/'PokemonPet';package.mkdir();entries=[]
         try:
-            with zipfile.ZipFile(archive) as z:
+            with PetArchive(archive) as z:
                 for relative,name,size in files:
                     destination=package/relative;destination.parent.mkdir(parents=True,exist_ok=True);h=hashlib.sha256();written=0
                     with z.open(name) as source,destination.open('xb') as out:
