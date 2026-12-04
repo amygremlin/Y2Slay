@@ -433,3 +433,24 @@ Existing quiescent lifecycle/save validation and atomic code/save backups remain
 Compatible tar.gz fixture installed and preserved progress. Genuine RC1.11 is
 still not claimed validated. Runtime/base candidate version 1.0.2; native daemon
 v1.6.2-y2slay-transfer2. Full image needed for native transport/bootstrap changes.
+
+1.0.2 completion: runtime 5d76f17, successful rescue CI 47269605634 passed
+454 tests, zero skips, native sequence/receive/framing/write tests and all prior
+native emulator/audio gates. Runner 47268802673 stalled installing dependencies
+and was cancelled after the fresh runner progressed successfully. Native Python
+3.9 tar reading and manual 1,000-container packet-boundary test also passed.
+Tar installation fixture preserved actual pinned-pet save bytes; genuine RC1.11
+source remains unvalidated. Gzip CRC corruption was rejected.
+
+Baseline packaging bf897a7, CI 47270206812 passed kernel/module, rootfs/data,
+filesystem and pet checks. Candidate:
+Y2slay-RG280V-1.0.2-usb-pet-tar-EXPERIMENTAL.img.gz SHA-256
+129d00523efc5dbfc52624f55b4b312e32ca2dc1a93fc4b65b3782919ba9aa93.
+Stock rescue SHA a873bd33f6248968004891ce1ed06c9fd6fd89d4d0bf1ae5e9fe81ebc658f432;
+rootfs SHA b2cf91fb2ae8d369233f92a2ec7916438a6ba739859bdf79818bcf3fb84aac6f.
+Local compressed/raw/kernel/rootfs/data readback passed. Actual Mac batch
+transfers still need testing; do not claim physical disconnects resolved.
+Tar usage: copy a compatible .tar.gz/.tgz to Y2slay/Updates, select under
+Maintenance > Firmware updates / pet, confirm, restart for checked extraction.
+No Mac unpacking needed; progress/backups retained. Full image required for
+native buffered transport and immutable installer helper changes.

@@ -1,0 +1,21 @@
+{
+  "version": "1.0.2 candidate",
+  "runtime_source": "5d76f17",
+  "rescue_CI": 47269605634,
+  "baseline_CI": 47270206812,
+  "CI_tests": 454,
+  "CI_skips": 0,
+  "local_tests": 454,
+  "local_skips": 1,
+  "native_sequence_CI_containers": 30,
+  "native_extended_manual_containers": 1000,
+  "native_python_39_tar_reader": "passed",
+  "pet_tar_fixture_install_preserved_progress": true,
+  "genuine_RC111_validation": false,
+  "tar_link_traversal_special_rejection": "passed",
+  "corrupt_gzip_crc": "rejected",
+  "physical_Mac_transfer_test": false,
+  "image_sha256": "129d00523efc5dbfc52624f55b4b312e32ca2dc1a93fc4b65b3782919ba9aa93",
+  "rescue_sha256": "a873bd33f6248968004891ce1ed06c9fd6fd89d4d0bf1ae5e9fe81ebc658f432",
+  "rootfs_sha256": "b2cf91fb2ae8d369233f92a2ec7916438a6ba739859bdf79818bcf3fb84aac6f"
+}
