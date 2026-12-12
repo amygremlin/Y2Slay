@@ -216,7 +216,7 @@ jobs:
           cp "$RUNNER_TEMP/y2logs/image-verification.log" image-dist/VERIFICATION.txt
           cp INSTALL.txt ACCEPTANCE.md image-dist/
           cp AUDIOBOOKS.md UPDATES.md BATTERY-CALIBRATION.md USB-TRANSFER-FIX.md image-dist/
-          cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
+          cp DEVICE-POLISH.md USB-CONSOLE.md PLAYSTATION.md image-dist/
           zip -j image-dist/USB-CONSOLE-HOST.zip tools/y2dev.py tools/usb-cloud-bridge.py tools/console-link.py tools/y2mtp.c tools/build-y2dev.sh USB-CONSOLE.md
           cp RELEASE.json image-dist/RELEASE.json
       - uses: actions/upload-artifact@v4

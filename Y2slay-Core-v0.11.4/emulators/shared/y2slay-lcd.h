@@ -40,8 +40,8 @@ static void y2_lcd_pixels(uint16_t *pixels,int width,int height,int pitch,int pr
         else if(x0){memset(row,0,(size_t)x0*2);memset(row+(x0+w)*2,0,(size_t)(width-x0-w)*2);}
     }
     unsigned char maskx[640],masky[480];int x,y;
-    for(x=0;x<w;x++)maskx[x]=(unsigned char)(x>0&&(x*srcw/w!=(x-1)*srcw/w));
-    for(y=0;y<h;y++)masky[y]=(unsigned char)(y>0&&(y*srch/h!=(y-1)*srch/h));
+    for(x=0;x<w;x++)maskx[x]=(unsigned char)(profile==3?(x&1):x>0&&(x*srcw/w!=(x-1)*srcw/w));
+    for(y=0;y<h;y++)masky[y]=(unsigned char)(profile==3?(y&1):y>0&&(y*srch/h!=(y-1)*srch/h));
     for(y=0;y<h;y++) { uint16_t *row=(uint16_t *)((unsigned char *)pixels+(y+y0)*pitch)+x0;
         for(x=0;x<w;x++)row[x]=(maskx[x]&&masky[y]?grid:normal)[row[x]];
     }
