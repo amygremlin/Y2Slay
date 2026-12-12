@@ -482,3 +482,14 @@ Downloaded rootfs readback matches CI PSX binary
 3de9b934243a0f21d1d035d621cda7f5bad4d17e646dad9a0a3ac5944d0c5f05,
 launcher module, all three PSX notification assets and unchanged update key.
 Packaging now pins this rescue/rootfs and the original successful baseline.
+
+1.0.3 complete offline build: packaging 5cc8457, baseline full-image CI
+48931708473 passed independent input, kernel/module, rootfs/data, pet, e2fsck
+and fsck.fat checks. Candidate SHA-256
+c256e05e83c90d74b03d20fac475cfa20655879f1d8eebede5e398a94d831c23.
+Downloaded full-image readback passed compressed CRC/raw length 3,355,443,200,
+bootloader/partition hash, exact original baseline + stock DTB wrapper, boot
+SHA-1 files, packed rootfs and data partition equality to the checked rescue.
+See evidence/playstation-1.0.3.json and artifact docs. Physical boot, PSX game
+speed/audio/cards, Mac stability, battery and uptime remain unqualified.
+No merge or stable release. In-game multi-disc swapping is not implemented.

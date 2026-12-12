@@ -38,5 +38,26 @@
   "CI_psx_sha256": "3de9b934243a0f21d1d035d621cda7f5bad4d17e646dad9a0a3ac5944d0c5f05",
   "rootfs_sha256": "b2ff4c7a8e73975361e86103eb65b62e1fbb2d9d348a0185d11e10155290862a",
   "rescue_image_sha256": "d7f0788a9ef279214f41215e26cdf822af37658d3b9a9e9c90766f37bce0a7e4",
-  "packed_psx_source_artwork_key_readback": "passed"
+  "packed_psx_source_artwork_key_readback": "passed",
+  "packaging_source": "5cc8457",
+  "baseline_image_CI_run": 48931708473,
+  "baseline_image_CI_result": "success",
+  "baseline_image_sha256": "c256e05e83c90d74b03d20fac475cfa20655879f1d8eebede5e398a94d831c23",
+  "full_image_local_readback": {
+    "image": "Y2slay-RG280V-1.0.3-playstation-EXPERIMENTAL.img.gz",
+    "image_sha256": "c256e05e83c90d74b03d20fac475cfa20655879f1d8eebede5e398a94d831c23",
+    "raw_bytes": 3355443200,
+    "rootfs_sha256": "b2ff4c7a8e73975361e86103eb65b62e1fbb2d9d348a0185d11e10155290862a",
+    "data_partition_sha256": "252fe388eb23c3e4b6ad73e0516763fbfb722532f010b04180e99422497ea56b",
+    "data_partition_identical_to_rescue": true,
+    "kernel_exact_baseline_with_stock_dtb": true,
+    "kernel_crc_and_boot_sha1_verified": true,
+    "bootloader_and_partition_table_verified": true,
+    "compressed_crc_and_full_raw_length_verified": true,
+    "CI_e2fsck": "passed",
+    "CI_fsck_fat": "passed",
+    "physical_boot": "NOT TESTED"
+  },
+  "baseline_artifact": "https://github.com/amygremlin/Y2Slay/actions/runs/48931708473/artifacts/16598705054",
+  "rescue_artifact": "https://github.com/amygremlin/Y2Slay/actions/runs/48931144901/artifacts/16597839338"
 }
