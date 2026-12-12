@@ -5,3 +5,8 @@ Y2slay-Core-v0.11.4/image-dist/
 
 Y2slay-Core-v0.11.4/vendor/umtprd/obj/
 Y2slay-Core-v0.11.4/vendor/umtprd/umtprd
+
+Y2slay-Core-v0.11.4/emulators/pcsx4all/obj/
+Y2slay-Core-v0.11.4/emulators/pcsx4all/pcsx4all
+Y2slay-Core-v0.11.4/emulators/pcsx4all/core
+Y2slay-Core-v0.11.4/emulators/pcsx4all/core.[0-9]*

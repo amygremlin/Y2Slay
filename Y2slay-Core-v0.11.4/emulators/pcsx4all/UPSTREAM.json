@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/gameblabla/pcsx4all_rs97_rg350",
+  "commit": "3fa93ee29d22a2666ba1ec370a0dbd00583699d6",
+  "license": "GPL-2.0-or-later",
+  "libchdr_commit": "15ff8d67554f8651f4c971f4d42176214b96ce7b",
+  "changes": "Native Y2slay menu suppression, preserved PSX shoulders, checked state chords, bounded JIT execute permissions and target smoke hooks"
+}
