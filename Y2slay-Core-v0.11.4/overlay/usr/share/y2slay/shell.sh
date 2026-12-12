@@ -1126,7 +1126,7 @@ local musicTabs={'Albums','Artists','Songs','Lists','Faves','Books','Resume'}; l
 local playlists=list('playlists'); local musicGroups=Library.music(songs,meta,playlists)
 local gameGroups={}; for i=1,#gameTabs do gameGroups[i]=Library.games(games,i,gamePrefs) end
 local albumEntry,trackSel=nil,1; local libraryRev=0
- do if Library.petRuntime then local f=io.open(ipc..'/pet-return','r');if f then local p,h,gt,gs,mt,ms=f:read('*l','*l','*l','*l','*l','*l');f:close();os.remove(ipc..'/pet-return');page='home';home=math.max(1,math.min(4,tonumber(h) or 1));grids.gba.tab=math.max(1,math.min(6,tonumber(gt) or 1));grids.gba.sel=tonumber(gs) or 1;grids.music.tab=math.max(1,math.min(7,tonumber(mt) or 1));grids.music.sel=tonumber(ms) or 1 end end end
+ do if Library.petRuntime then local f=io.open(ipc..'/pet-return','r');if f then local p,h,gt,gs,mt,ms=f:read('*l','*l','*l','*l','*l','*l');f:close();os.remove(ipc..'/pet-return');page='home';home=math.max(1,math.min(4,tonumber(h) or 1));grids.gba.tab=math.max(1,math.min(#gameTabs,tonumber(gt) or 1));grids.gba.sel=tonumber(gs) or 1;grids.music.tab=math.max(1,math.min(7,tonumber(mt) or 1));grids.music.sel=tonumber(ms) or 1 end end end
 local thumbs,thumbOrder,requested,pendingThumbs={},{},{},{}
 local function itemsFor(pg) return pg=='gba' and gameGroups[grids.gba.tab] or musicGroups[grids.music.tab] end
 local function dimensions(g) return g.large and 1 or 2,g.large and 4 or 5,g.large and 62 or 48,g.large and 75 or 60 end
@@ -1187,7 +1187,7 @@ function Q.gameKey(k)
  if k=='b' then Q.mode='';return end
  if k=='up' or k=='down' then Q.sel=wrap(Q.sel,5,k=='up' and -1 or 1);return end
  if k~='a' then return end
- if Q.sel==1 then if Q.commit(function(p)p.entries[Q.rom].fav=not p.entries[Q.rom].fav end) and grids.gba.tab==6 and not gamePrefs.entries[Q.rom].fav then Q.mode='' end
+ if Q.sel==1 then if Q.commit(function(p)p.entries[Q.rom].fav=not p.entries[Q.rom].fav end) and grids.gba.tab==#gameTabs and not gamePrefs.entries[Q.rom].fav then Q.mode='' end
  elseif Q.sel==2 or Q.sel==3 then
   local items=itemsFor('gba');local g=grids.gba;local other=items[g.sel+(Q.sel==2 and -1 or 1)];local current=items[g.sel]
   if current and current.rom==Q.rom and other then Q.commit(function(p)Library.swapGames(p,Q.rom,other.rom)end) else Q.message='Already at the edge' end
@@ -1223,7 +1223,7 @@ local function gridDraw(pg)
  local g=grids[pg]; local items=itemsFor(pg); local rows,cols,size,step=dimensions(g); local entry=items[g.sel]
  panel(12,26,296,48,false)
  center(entry and entry.title or (pg=='music' and not catalogReady and #songs>0 and 'Indexing your music...' or 'Nothing here yet'),17,32,286,ink,14)
- center(pg=='music' and not catalogReady and #songs>0 and 'Reading album tags...' or entry and (entry.sub..(pg=='music' and #entry.tracks>1 and ' / '..#entry.tracks..(entry.book and ' chapters' or ' tracks') or '')) or (pg=='gba' and 'Add Game Boy ROMs or RPG folders' or (g.tab==7 and 'Resume a book you have started' or g.tab==6 and 'Add MP3s or M4B to Audiobooks' or 'Add MP3s or playlists')),17,54,286,muted,11)
+ center(pg=='music' and not catalogReady and #songs>0 and 'Reading album tags...' or entry and (entry.sub..(pg=='music' and #entry.tracks>1 and ' / '..#entry.tracks..(entry.book and ' chapters' or ' tracks') or '')) or (pg=='gba' and 'Add GB, GBA, PSX or RPG games' or (g.tab==7 and 'Resume a book you have started' or g.tab==6 and 'Add MP3s or M4B to Audiobooks' or 'Add MP3s or playlists')),17,54,286,muted,11)
  local tabs=pg=='gba' and gameTabs or musicTabs; local tw=40
  for i,t in ipairs(tabs) do local x=12+(i-1)*(tw+4);panel(x,81,tw,19,i==g.tab);center(t,x,82,tw,ink,10) end
  local target=g.scroll*step;g.offset=Q.tween('scroll',target,180,g.offset)
