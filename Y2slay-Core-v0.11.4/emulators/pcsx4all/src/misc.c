@@ -73,7 +73,8 @@ struct iso_directory_record {
 void mmssdd( char *b, char *p )
 {
 	int m, s, d;
-#if defined(__arm__)
+#if defined(__arm__) || defined(__mips__)
+	/* ISO directory extents are only byte aligned, including on MIPS. */
 	unsigned char *u = (void *)b;
 	int block = (u[3] << 24) | (u[2] << 16) | (u[1] << 8) | u[0];
 #elif defined(__BIGENDIAN__)

@@ -32,8 +32,8 @@ CI builds those actual sources with the pinned OpenDingux SDK. The MIPS recompil
 uses an explicitly executable, aligned, bounded cache within the same MIPS jump
 region as native code. No frequency, voltage or suspend changes are made.
 
-Validation includes stock-rootfs ABI audit, actual MIPS guest execution for 60
-VBlanks, checked RAM restoration through the production state envelope and
+Validation includes stock-rootfs ABI audit, actual MIPS guest execution through EXE and CUE/ISO boot for 60
+VBlanks each, checked RAM restoration through the production state envelope and
 native shoulder/chord checks. The original generated guest contains no game or
 BIOS assets. Rendered launcher evidence is in `previews/playstation`; native
 notification evidence is captured by the target test. These tests do not prove
