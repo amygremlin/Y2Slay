@@ -28,6 +28,6 @@ class CoreTests(unittest.TestCase):
         self.assertIn('for i in $(ls -r /etc/init.d/S??*)',(self.root/'etc/init.d/rcK').read_text())
     def test_shell_retains_media_paths(self):
         mod.patch(self.root); s=(self.root/'usr/share/y2slay/shell.sh').read_text()
-        self.assertIn('mkdir -p "$ROOT/Music" "$ROOT/roms/GBA"',s);self.assertIn('SDL_SetVideoMode(320,240,16,0)',s)
+        self.assertIn('"$ROOT/Music" "$ROOT/roms/GBA"',s);self.assertIn('SDL_SetVideoMode(320,240,16,0)',s)
         self.assertTrue(s.rstrip().endswith('exit "$rc"'))
 if __name__=='__main__': unittest.main()

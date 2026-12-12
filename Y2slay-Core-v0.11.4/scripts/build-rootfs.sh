@@ -35,10 +35,10 @@ if [[ -n $pilot ]]; then
   python3 scripts/verify-target.py "$work/root" "$work/root/usr/lib/y2slay/update-verify"
   install -D -m 0755 "$pilot/y2slay-power-input" "$work/root/usr/share/y2slay/power-input"
   python3 scripts/verify-target.py "$work/root" "$work/root/usr/share/y2slay/power-input"
-  test -x "$pilot/regba/regba.elf" && test -x "$pilot/gambatte/gambatte-dms"
-  python3 scripts/verify-target.py "$work/root" "$pilot/regba/regba.elf" "$pilot/gambatte/gambatte-dms"
+  test -x "$pilot/regba/regba.elf" && test -x "$pilot/gambatte/gambatte-dms" && test -x "$pilot/psx/pcsx4all"
+  python3 scripts/verify-target.py "$work/root" "$pilot/regba/regba.elf" "$pilot/gambatte/gambatte-dms" "$pilot/psx/pcsx4all"
   install -d "$work/root/usr/share/y2slay/emulators/pilot"
-  cp -a "$pilot/regba" "$pilot/gambatte" "$pilot/art" "$work/root/usr/share/y2slay/emulators/pilot/"
+  cp -a "$pilot/regba" "$pilot/gambatte" "$pilot/psx" "$pilot/art" "$work/root/usr/share/y2slay/emulators/pilot/"
   printf 'Native Y2slay shortcuts; compiled and ABI checked. Physical acceptance pending.\n' > "$work/root/usr/share/y2slay/emulators/pilot/native-default"
   chmod 0644 "$work/root/usr/share/y2slay/emulators/pilot/native-default"
   chown -R root:root "$work/root/usr/share/y2slay/emulators/pilot"
@@ -61,14 +61,15 @@ mksquashfs "$work/root" "$work/rootfs.squashfs" -noappend -comp zstd -b 131072 -
 # Read back the actual packed files and compare them before publishing.
 unsquashfs -d "$work/check" "$work/rootfs.squashfs" usr/lib/y2slay usr/sbin/umtprd etc/umtprd/umtprd.conf etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay usr/share/opendingux/loading.png >/dev/null
 diff -qr "$work/root/usr/lib/y2slay" "$work/check/usr/lib/y2slay"
-for f in usr/sbin/umtprd etc/umtprd/umtprd.conf etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay/shell.sh usr/share/y2slay/game-session.py usr/share/y2slay/developer-link.py usr/share/y2slay/rtc_setup.py usr/share/y2slay/rtc_alarm.py usr/share/y2slay/suspend_probe.py usr/share/y2slay/recovery.py usr/share/y2slay/session-report.py usr/share/y2slay/alsoft.conf usr/share/y2slay/artwork_import.py usr/share/y2slay/m4b_decode.py usr/share/y2slay/console_tests.py usr/share/y2slay/power-report.py usr/share/y2slay/pet-sprite-bounds.json usr/share/y2slay/quickresume.py usr/share/y2slay/emulators/gambatte-dms.opk usr/share/y2slay/boot.png usr/share/y2slay/shutdown.png usr/share/opendingux/loading.png; do cmp "$work/root/$f" "$work/check/$f"; done
+for f in usr/sbin/umtprd etc/umtprd/umtprd.conf etc/init.d/S96y2slay-update etc/init.d/rcS etc/init.d/rcK etc/init.d/S49dropbear-keys.sh etc/init.d/S98y2slay-status etc/init.d/S98y2slay-power usr/sbin/y2slay-power usr/sbin/frontend_start usr/sbin/fbsplash usr/sbin/y2slay-session usr/sbin/y2slay-recovery usr/sbin/y2slay-status usr/share/y2slay/shell.sh usr/share/y2slay/game-session.py usr/share/y2slay/psx_session.py usr/share/y2slay/developer-link.py usr/share/y2slay/rtc_setup.py usr/share/y2slay/rtc_alarm.py usr/share/y2slay/suspend_probe.py usr/share/y2slay/recovery.py usr/share/y2slay/session-report.py usr/share/y2slay/alsoft.conf usr/share/y2slay/artwork_import.py usr/share/y2slay/m4b_decode.py usr/share/y2slay/console_tests.py usr/share/y2slay/power-report.py usr/share/y2slay/pet-sprite-bounds.json usr/share/y2slay/quickresume.py usr/share/y2slay/emulators/gambatte-dms.opk usr/share/y2slay/boot.png usr/share/y2slay/shutdown.png usr/share/opendingux/loading.png; do cmp "$work/root/$f" "$work/check/$f"; done
 cmp RELEASE.json "$work/check/usr/share/y2slay/RELEASE.json"
 diff -qr "$work/root/usr/share/y2slay/recovery-art" "$work/check/usr/share/y2slay/recovery-art"
 if [[ -n $pilot ]]; then
   cmp "$work/root/usr/share/y2slay/power-input" "$work/check/usr/share/y2slay/power-input"
-  for file in native-default regba/regba.elf gambatte/gambatte-dms; do
+  for file in native-default regba/regba.elf gambatte/gambatte-dms psx/pcsx4all psx/COPYING; do
     cmp "$work/root/usr/share/y2slay/emulators/pilot/$file" "$work/check/usr/share/y2slay/emulators/pilot/$file"
   done
+  diff -qr "$work/root/usr/share/y2slay/emulators/pilot/psx" "$work/check/usr/share/y2slay/emulators/pilot/psx"
   diff -qr "$work/root/usr/share/y2slay/emulators/pilot/art" "$work/check/usr/share/y2slay/emulators/pilot/art"
 fi
 if [[ $# == 4 ]]; then

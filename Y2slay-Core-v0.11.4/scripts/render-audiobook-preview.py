@@ -14,6 +14,7 @@ out = BASE / ('previews/device-polish/dark' if '--dark' in sys.argv else 'previe
 if '--wallpapers' in sys.argv:out=BASE/'previews/v1-foundation/wallpapers'
 if '--updates' in sys.argv:out=BASE/'previews/v1-foundation/updates'
 if '--adam-battery' in sys.argv:out=BASE/'previews/v1-foundation/adam-battery'
+if '--psx' in sys.argv:out=BASE/'previews/playstation'
 out.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -41,6 +42,9 @@ with tempfile.TemporaryDirectory() as tmp:
         (root/'firmware-catalog').write_text('version\t1.0.0\tcandidate\ncore\tY2slay-1.0.1-test.y2u\t1.0.1\ttest\npet\tPokemonPet.zip\t0.13.12\tOwner supplied\n')
         events='{{100,276},{200,306},{350,276},{500,306},{600,274},{700,274},{800,306},{1700,306},{2600,0,12}}'
     if '--shell' in sys.argv:events='{{400,280},{1200,274},{1800,308},{2400,0,12}}'
+    if '--psx' in sys.argv:
+        (root/'games').write_text('roms/PSX/Homebrew Demo.chd\n')
+        events='{{200,306},{400,304},{600,304},{800,304},{1000,304},{1800,0,12}}'
     harness = HARNESS.replace('local flips=0', 'local flips=0;local f=assert(io.open("draw","w"));local count=0')
     harness = harness.replace('return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom', "f:write(string.format('%d %d %d %d %d\\n',v.x,v.y,v.w,v.h,c));return 0 end\nfunction sd.SDL_CreateRGBSurfaceFrom", 1)
     harness = harness.replace('return {w=w,h=h,depth=depth} end', "count=count+1;local p=assert(io.open('sprite'..count,'wb'));p:write(b.raw);p:close();return {id=count,w=w,h=h,depth=depth} end")
@@ -61,6 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     if '--updates' in sys.argv:targets={1400:'packages',2200:'confirm'}
     if '--shell' in sys.argv:targets={300:'home',900:'music-controls',1500:'music-volume'}
     if '--adam-battery' in sys.argv:targets={150:'home',650:'settings'}
+    if '--psx' in sys.argv:targets={1500:'library'}
     seen = set()
     sprites = {}
     def paste(im, x, y):

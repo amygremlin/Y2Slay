@@ -108,7 +108,7 @@ def index(root,games,output):
     aliases={}
     for key,rel in images.items():
         p=Path(key);stem=p.stem
-        if Path(stem).suffix.lower() in ('.gba','.gb','.gbc'):stem=Path(stem).stem
+        if Path(stem).suffix.lower() in ('.gba','.gb','.gbc','.chd','.cue','.pbp','.iso','.img','.bin'):stem=Path(stem).stem
         aliases.setdefault((p.parent.name.casefold(),title(stem)),[]).append(rel)
     rows=[];cache=ThumbnailCache(root);cache_rows=[]
     for game_index,game in enumerate(games,1):

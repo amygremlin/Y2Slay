@@ -31,9 +31,9 @@ class RPGTests(unittest.TestCase):
         t=test_library.LibraryTests();t.setUp()
         try:
             (t.d/'games').write_text('roms/GBA/Game.gba\n'+self.rel+'\n')
-            t.lua("local L=require('library');local g=L.games(L.lines('games'),5);assert(#g==1 and g[1].title=='Yume Nikki 0.10' and g[1].sub=='RPG Maker 2000 / 2003');assert(#L.games(L.lines('games'),1)==2)")
+            t.lua("local L=require('library');local g=L.games(L.lines('games'),6);assert(#g==1 and g[1].title=='Yume Nikki 0.10' and g[1].sub=='RPG Maker 2000 / 2003');assert(#L.games(L.lines('games'),1)==2)")
             harness=HARNESS.replace('assert(code==0 and flips>2)','assert(code==42 and flips>=2)')
-            t.lua('local scenario="unavailable"; local events={{800,306},{1600,304},{1800,304},{2000,304},{2200,304},{2600,306}}\n'+harness)
+            t.lua('local scenario="unavailable"; local events={{800,306},{1600,304},{1800,304},{2000,304},{2200,304},{2400,304},{2600,306}}\n'+harness)
             self.assertEqual((t.d/'launch').read_text(),self.rel+'\n');(t.d/'last-game.txt').write_text(self.rel+'\n')
             t.lua('local scenario="unavailable"; local events={{800,275},{1400,275},{2000,306}}\n'+harness);self.assertEqual((t.d/'launch').read_text(),self.rel+'\n')
         finally:t.tearDown()

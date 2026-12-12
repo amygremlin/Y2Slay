@@ -90,6 +90,12 @@ jobs:
         id: gba
         continue-on-error: true
         run: python3 scripts/build-emulators.py "$SDK_DIR" "$RUNNER_TEMP/pilot" --only regba 2>&1 | tee "$RUNNER_TEMP/y2logs/regba.log"
+      - name: Compile PlayStation native engine
+        run: python3 scripts/build-psx.py "$SDK_DIR" "$RUNNER_TEMP/pilot/psx" 2>&1 | tee "$RUNNER_TEMP/y2logs/psx-build.log"
+      - name: Check native PlayStation ABI, controls and guest state restoration
+        run: |
+          python3 scripts/verify-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/psx/pcsx4all" | tee "$RUNNER_TEMP/y2logs/psx-abi.log"
+          python3 scripts/test-psx-target.py "$RUNNER_TEMP/stock" "$RUNNER_TEMP/pilot/psx/pcsx4all" --output "$RUNNER_TEMP/y2logs/psx-screenshots" 2>&1 | tee "$RUNNER_TEMP/y2logs/psx-target.log"
       - name: Audit emulator binaries against stock rootfs
         id: abi
         continue-on-error: true

@@ -29,9 +29,9 @@ static void y2_lcd_pixels(uint16_t *pixels,int width,int height,int pitch,int pr
             grid[c]=(uint16_t)(((r*15/16)<<11)|((g*15/16)<<5)|(b*15/16));
         }last=profile;
     }
-    int srcw=profile==2?240:160,srch=profile==2?160:144;
+    int srcw=profile==3?320:profile==2?240:160,srch=profile==3?240:profile==2?160:144;
     int w=width,h=height,x0=0,y0=0;
-    if(width==320&&height==240) { if(profile==2){h=213;y0=13;}else{w=266;x0=27;} }
+    if(profile!=3&&width==320&&height==240) { if(profile==2){h=213;y0=13;}else{w=266;x0=27;} }
     /* Old notification pixels outside the game image must not survive expiry. */
     int border;
     for(border=0;border<height;border++) {
@@ -48,7 +48,7 @@ static void y2_lcd_pixels(uint16_t *pixels,int width,int height,int pitch,int pr
 }
 static void y2_lcd(SDL_Surface *surface) {
     if(!surface||!surface->format||surface->format->BitsPerPixel!=16||surface->format->Rmask!=0xf800||surface->format->Gmask!=0x07e0||surface->format->Bmask!=0x001f)return;
-    const char *sys=getenv("Y2SLAY_CONSOLE");int p=sys&&!strcmp(sys,"GB")?0:sys&&!strcmp(sys,"GBA")?2:1;
+    const char *sys=getenv("Y2SLAY_CONSOLE");int p=sys&&!strcmp(sys,"PSX")?3:sys&&!strcmp(sys,"GB")?0:sys&&!strcmp(sys,"GBA")?2:1;
     if(SDL_MUSTLOCK(surface)&&SDL_LockSurface(surface))return;
     y2_lcd_pixels((uint16_t *)surface->pixels,surface->w,surface->h,surface->pitch,p);
     if(SDL_MUSTLOCK(surface))SDL_UnlockSurface(surface);

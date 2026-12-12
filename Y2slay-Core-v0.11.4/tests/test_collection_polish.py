@@ -10,7 +10,7 @@ class CollectionPolishTests(unittest.TestCase):
         h=HARNESS.replace('assert(code==0 and flips>2)','assert(code==42 and flips>=2)') if launch else HARNESS
         self.t.lua('local scenario="unavailable";local events='+events+'\n'+extra+'\n'+h)
     def test_order_title_favourites_roundtrip_and_stable_art(self):
-        self.t.lua('''local L=require('library');local g=L.lines('games');local p=L.gamePrefs('game-collection.tsv');L.ensureGames(p,g);p.entries[g[2]].fav=true;p.entries[g[2]].title='My game';assert(L.swapGames(p,g[1],g[2]));assert(L.writeGamePrefs('game-collection.tsv',p));p=L.gamePrefs('game-collection.tsv');L.ensureGames(p,g);local a=L.games(g,1,p);assert(a[1].rom==g[2] and a[1].art==2 and a[1].title=='My game');assert(#L.games(g,6,p)==1);local b=L.games({g[1]},1,p);assert(#b==1 and b[1].rom==g[1]);assert(p.entries[g[2]].fav)''')
+        self.t.lua('''local L=require('library');local g=L.lines('games');local p=L.gamePrefs('game-collection.tsv');L.ensureGames(p,g);p.entries[g[2]].fav=true;p.entries[g[2]].title='My game';assert(L.swapGames(p,g[1],g[2]));assert(L.writeGamePrefs('game-collection.tsv',p));p=L.gamePrefs('game-collection.tsv');L.ensureGames(p,g);local a=L.games(g,1,p);assert(a[1].rom==g[2] and a[1].art==2 and a[1].title=='My game');assert(#L.games(g,7,p)==1);local b=L.games({g[1]},1,p);assert(#b==1 and b[1].rom==g[1]);assert(p.entries[g[2]].fav)''')
     def test_favourite_and_move_via_ui_launch_original_rom(self):
         # Enter games, start edit, favourite, move later, close, launch selected.
         self.ui('{{800,306},{1400,13},{1600,306},{1800,274},{2000,274},{2200,306},{2400,308},{2600,306}}',True)

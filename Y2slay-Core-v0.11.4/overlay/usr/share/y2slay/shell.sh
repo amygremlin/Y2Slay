@@ -5,7 +5,7 @@ ROOT="$HOME_DIR/Y2slay"
 REPORT="$HOME_DIR/Y2slay-diagnostic.txt"
 exec >"$REPORT" 2>&1 || exit 1
 printf 'Y2slay release metadata: '; cat /usr/share/y2slay/RELEASE.json; date; uname -a
-mkdir -p "$ROOT/Music" "$ROOT/roms/GBA" || exit 1
+mkdir -p "$ROOT/roms/PSX" "$ROOT/icons/PSX" "$ROOT/BIOS/PSX" "$ROOT/Music" "$ROOT/roms/GBA" || exit 1
 mkdir -p "$ROOT/roms/GB" "$ROOT/roms/GBC" "$ROOT/icons/GB" "$ROOT/icons/GBC" "$ROOT/icons/GBA" "$ROOT/Playlists" "$ROOT/Audiobooks" "$ROOT/roms/RPG" "$ROOT/icons/RPG" || exit 1
 unset Y2SLAY_PROFILE SDL_VIDEODRIVER Y2SLAY_PROBE Y2SLAY_NO_AUDIO
 # Generated modules are immutable launcher code, not user data. Re-seed after an
@@ -813,9 +813,9 @@ function M.writeGamePrefs(path,prefs)
 end
 function M.gameTitle(p,prefs) local e=prefs and prefs.entries[p];return e and e.title~='' and e.title or M.name(p) end
 function M.games(games,tab,prefs)
- local t={};local systems={'All','GB','GBC','GBA','RPG','Faves'};local ids={};for i,p in ipairs(games) do ids[p]=i end
+ local t={};local systems={'All','GB','GBC','GBA','PSX','RPG','Faves'};local ids={};for i,p in ipairs(games) do ids[p]=i end
  local order=prefs and prefs.order or games
- for _,p in ipairs(order) do local i=ids[p];local sys=p:match('^roms/([^/]+)/');local e=prefs and prefs.entries[p];if i and sys and (tab==1 or sys==systems[tab] or (tab==6 and e and e.fav)) then t[#t+1]={title=M.gameTitle(p,prefs),sub=({GB='Game Boy',GBC='Game Boy Color',GBA='Game Boy Advance',RPG='RPG Maker 2000 / 2003'})[sys],kind='game',art=i,rom=p,fav=e and e.fav or false} end end;return t
+ for _,p in ipairs(order) do local i=ids[p];local sys=p:match('^roms/([^/]+)/');local e=prefs and prefs.entries[p];if i and sys and (tab==1 or sys==systems[tab] or (tab==#systems and e and e.fav)) then t[#t+1]={title=M.gameTitle(p,prefs),sub=({GB='Game Boy',GBC='Game Boy Color',GBA='Game Boy Advance',PSX='PlayStation',RPG='RPG Maker 2000 / 2003'})[sys],kind='game',art=i,rom=p,fav=e and e.fav or false} end end;return t
 end
 function M.swapGames(prefs,a,b)
  local x,y;for i,p in ipairs(prefs.order) do if p==a then x=i elseif p==b then y=i end end
@@ -990,7 +990,7 @@ local function icon(i,x,y)
 end
 local ipc=assert(os.getenv('Y2SLAY_IPC')); local function command(s) local f=io.open(ipc..'/commands','a'); if f then f:write(s,'\n'); f:close() end end
 local function list(name) local t={}; local f=io.open(ipc..'/'..name); if f then for v in f:lines() do t[#t+1]=v end; f:close() end; return t end
-local Library=dofile('library.lua'); local songs,games=list('tracks'),list('games'); local gameTabs={'All','GB','GBC','GBA','RPG','Faves'}; local gamePrefs=Library.gamePrefs('game-collection.tsv');Library.ensureGames(gamePrefs,games)
+local Library=dofile('library.lua'); local songs,games=list('tracks'),list('games'); local gameTabs={'All','GB','GBC','GBA','PSX','RPG','Faves'}; local gamePrefs=Library.gamePrefs('game-collection.tsv');Library.ensureGames(gamePrefs,games)
 local function gameSystem(p) return (p:match('^roms/([^/]+)/') or '?') end
  local page='home'; local home,sel=1,1; local motion=true; local theme=1; local themeColors={{'F7F9FD','D8DFE9'},{'FFF4F9','E9CADA'},{'EDF8FF','C1DDEB'},{'EDE7F5','C5B9D9'}}; local prefs=io.open('shell-prefs.txt','r'); if prefs then local a,b=prefs:read('*l','*l'); prefs:close(); theme=math.max(1,math.min(4,math.floor(tonumber(a) or 1))); motion=b~='off' end; local backPage='home'; local libraryBack='home'; local now=0; local settingsSel=1; local fileSel=1; local homes={'Games','Music','Last Played','Settings'}; local cols={'E7A1C4','9BC8E1','C8B6E5','B0CDD0'}
 local active,pos,dur,vol,path=false,0,0,.65,''; Library.bookMessage=''; Library.mediaError=''; Library.chapter=''; Library.speed=1; Library.chapterTimer=false; local worker=false; local timerRemaining=0; local timerIndex=1; local timerOptions={0,900,1800,3600,7200}; local timerNames={'Off','15 min','30 min','60 min','120 min'}
@@ -1224,7 +1224,7 @@ local function gridDraw(pg)
  panel(12,26,296,48,false)
  center(entry and entry.title or (pg=='music' and not catalogReady and #songs>0 and 'Indexing your music...' or 'Nothing here yet'),17,32,286,ink,14)
  center(pg=='music' and not catalogReady and #songs>0 and 'Reading album tags...' or entry and (entry.sub..(pg=='music' and #entry.tracks>1 and ' / '..#entry.tracks..(entry.book and ' chapters' or ' tracks') or '')) or (pg=='gba' and 'Add Game Boy ROMs or RPG folders' or (g.tab==7 and 'Resume a book you have started' or g.tab==6 and 'Add MP3s or M4B to Audiobooks' or 'Add MP3s or playlists')),17,54,286,muted,11)
- local tabs=pg=='gba' and gameTabs or musicTabs; local tw=pg=='music' and 40 or 46
+ local tabs=pg=='gba' and gameTabs or musicTabs; local tw=40
  for i,t in ipairs(tabs) do local x=12+(i-1)*(tw+4);panel(x,81,tw,19,i==g.tab);center(t,x,82,tw,ink,10) end
  local target=g.scroll*step;g.offset=Q.tween('scroll',target,180,g.offset)
  local left=g.large and 16 or 16; local top=g.large and 127 or 110; local gap=g.large and 75 or 53
@@ -2091,7 +2091,7 @@ if [ "$rc" = 42 ] && [ -f "$Y2SLAY_IPC/launch" ]; then
   # A temporary file outside the IPC directory survives cleanup only for this handoff.
   handoff=$(mktemp /tmp/y2slay-game.XXXXXX) || exit 1
   if ! cp "$Y2SLAY_IPC/launch" "$handoff"; then rm -f "$handoff"; exit 1; fi
-  if [ "$Y2SLAY_KEEP_MEDIA" = 1 ] && ! grep -q '^roms/RPG/' "$handoff" && kill -0 "$worker" 2>/dev/null; then
+  if [ "$Y2SLAY_KEEP_MEDIA" = 1 ] && ! grep -Eq '^roms/(RPG|PSX)/' "$handoff" && kill -0 "$worker" 2>/dev/null; then
     rm -f "$Y2SLAY_IPC/launch" "$Y2SLAY_IPC/launch.tmp"
     printf 'display_idle on\n' >> "$Y2SLAY_IPC/commands"
     Y2SLAY_MEDIA_COMMANDS="$Y2SLAY_IPC/commands" /usr/bin/python3 "$BROKER" run "$ROOT" "$handoff"

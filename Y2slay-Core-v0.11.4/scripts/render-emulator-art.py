@@ -9,7 +9,7 @@ def canvas(w,h,bg):
  def rect(x,y,w,h,c): d.rectangle((x*S,y*S,(x+w)*S-1,(y+h)*S-1),fill=c)
  def text(x,y,t,size,c,anchor='mm'): d.text((x*S,y*S),t,font=ImageFont.truetype(FONT,size*S),fill=c,anchor=anchor)
  return im,d,rr,rect,text
-pal={'GB':('#8f9e70','#52634d','#d9dfce'),'GBC':('#9a80c6','#6c569e','#e1d8f4'),'GBA':('#83afd5','#537da5','#d9e8f4')}
+pal={'PSX':('#a3b9cb','#5a6e87','#e2ebf4'),'GB':('#8f9e70','#52634d','#d9dfce'),'GBC':('#9a80c6','#6c569e','#e1d8f4'),'GBA':('#83afd5','#537da5','#d9e8f4')}
 previews=[]
 for sys,(acc,dark,light) in pal.items():
  for kind,title in [('saved','State saved'),('loaded','State loaded'),('failed','State unavailable')]:

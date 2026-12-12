@@ -454,3 +454,12 @@ Tar usage: copy a compatible .tar.gz/.tgz to Y2slay/Updates, select under
 Maintenance > Firmware updates / pet, confirm, restart for checked extraction.
 No Mac unpacking needed; progress/backups retained. Full image required for
 native buffered transport and immutable installer helper changes.
+
+### 1.0.3 PlayStation work in progress
+
+Tracked PCSX4All + pinned libchdr source imported; no prebuilt emulator OPK,
+Sony BIOS or games added. Native L2/R2 retained, no PSX fast-forward binding;
+Select+R2 save once, Select+L2 load, Start+Select exit. Native menu suppression,
+LCD pass and matching notifications; launcher PSX tab, cue-track grouping,
+content/engine/BIOS bound states and separate memory cards. See PLAYSTATION.md
+for BIOS, folders, limitations and physical acceptance still required.

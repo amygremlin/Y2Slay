@@ -5,6 +5,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+_ps=__import__('importlib.util',fromlist=['util'])
+_psspec=_ps.spec_from_file_location('psx_session',str(Path(__file__).with_name('psx_session.py')))
+psx=_ps.module_from_spec(_psspec);_psspec.loader.exec_module(psx)
+
 SYSTEMS = {'GB': '.gb', 'GBC': '.gbc', 'GBA': '.gba'}
 
 def is_rpg(rel):
@@ -47,7 +51,7 @@ def catalog(root):
                 rel = p.relative_to(root).as_posix()
                 if any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in rel): continue
                 entries.append(rel)
-    return sorted(entries+rpg_catalog(root), key=lambda s: (s.casefold(), s))
+    return sorted(entries+rpg_catalog(root)+psx.catalog(root), key=lambda s: (s.casefold(), s))
 
 def media_catalog(root):
     """One walk per media root; regular, non-symlink paths only."""
@@ -180,10 +184,13 @@ def run_game(root, request, runner=RUNNER, opk=OPK, invoke=subprocess.run, gamba
         entries=catalog(root)
         if rel not in entries: raise ValueError('Game missing or invalid path')
         if is_rpg(rel): return launch_rpg(root,rel,easyrpg,invoke,result)
+        if rel.startswith('roms/PSX/'):
+            if (root/'QuickResume').is_dir() and not (root/'QuickResume').is_symlink(): qr.Store(root).disarm()
+            return psx.launch(root,rel,pilot_directory/'psx/pcsx4all',invoke,result)
         # ReGBA stores saves by ROM basename, not full path. Refuse ambiguous names.
         stem=Path(rel).stem.casefold()
         is_gba=Path(rel).suffix.lower()=='.gba'
-        if sum(Path(p).stem.casefold()==stem and (Path(p).suffix.lower()=='.gba')==is_gba for p in entries if not is_rpg(p))>1:
+        if sum(Path(p).stem.casefold()==stem and (Path(p).suffix.lower()=='.gba')==is_gba for p in entries if not is_rpg(p) and not p.startswith('roms/PSX/'))>1:
             raise ValueError('Duplicate ROM name: rename one first')
         emulator='ReGBA' if is_gba else 'Gambatte-DMS'
         opk=opk if is_gba else gambatte
@@ -268,7 +275,7 @@ def boot_resume(root, adapter_directory=qr.ADAPTER_DIR):
         entries=catalog(root)
         if rel not in entries or is_rpg(rel): raise qr.ResumeError('Resume ROM missing or not a Game Boy ROM')
         stem=Path(rel).stem.casefold(); gba=Path(rel).suffix.lower()=='.gba'
-        if sum(Path(p).stem.casefold()==stem and (Path(p).suffix.lower()=='.gba')==gba for p in entries if not is_rpg(p))>1:
+        if sum(Path(p).stem.casefold()==stem and (Path(p).suffix.lower()=='.gba')==gba for p in entries if not is_rpg(p) and not p.startswith('roms/PSX/'))>1:
             raise qr.ResumeError('Duplicate ROM name: rename one first')
         adapter=qr.adapter_for(root,rel,adapter_directory)
         if not adapter: raise qr.ResumeError('Compatible pilot adapter unavailable')
