@@ -463,3 +463,22 @@ Select+R2 save once, Select+L2 load, Start+Select exit. Native menu suppression,
 LCD pass and matching notifications; launcher PSX tab, cue-track grouping,
 content/engine/BIOS bound states and separate memory cards. See PLAYSTATION.md
 for BIOS, folders, limitations and physical acceptance still required.
+
+Local native MIPS/QEMU EXE and generated CUE/ISO boot both pass 60-VBlank RAM
+state restoration and both 128 KiB card creation. Fixed a reproduced SIGBUS in
+upstream mmssdd's unaligned ISO extent read (gdb PC 0x403740); MIPS now uses
+byte-safe reads. Initial CI 48930717872 cancelled for this confirmed fix before
+candidate delivery. Runtime 4066c3c; final CI 48931144901 running. Local 460-test
+suite passed with one missing-host-LuaJIT skip; added PSX tab/favourites test
+also passed. CI native PSX build/ABI/control/EXE+CUE-state checks passed.
+
+Runtime 4066c3c, CI 48931144901 passed 461 host tests with zero skips, native
+PSX EXE/CUE/ISO state/control/card gates, prior GB/GBA/audio/MTP/update checks,
+packed file readback and full rescue e2fsck/fsck.fat checks. Stock rescue SHA
+ d7f0788a9ef279214f41215e26cdf822af37658d3b9a9e9c90766f37bce0a7e4
+and rootfs SHA
+ b2ff4c7a8e73975361e86103eb65b62e1fbb2d9d348a0185d11e10155290862a.
+Downloaded rootfs readback matches CI PSX binary
+3de9b934243a0f21d1d035d621cda7f5bad4d17e646dad9a0a3ac5944d0c5f05,
+launcher module, all three PSX notification assets and unchanged update key.
+Packaging now pins this rescue/rootfs and the original successful baseline.

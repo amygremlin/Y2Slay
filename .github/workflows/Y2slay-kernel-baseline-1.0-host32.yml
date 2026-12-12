@@ -86,9 +86,9 @@ jobs:
         working-directory: Y2slay-Core-v0.11.4
     env:
       BASELINE_RUN: ${{ inputs.baseline_run_id }}
-      RESCUE_RUN: '47269605634'
-      RESCUE_SHA: a873bd33f6248968004891ce1ed06c9fd6fd89d4d0bf1ae5e9fe81ebc658f432
-      ROOTFS_SHA: b2cf91fb2ae8d369233f92a2ec7916438a6ba739859bdf79818bcf3fb84aac6f
+      RESCUE_RUN: '48931144901'
+      RESCUE_SHA: d7f0788a9ef279214f41215e26cdf822af37658d3b9a9e9c90766f37bce0a7e4
+      ROOTFS_SHA: b2ff4c7a8e73975361e86103eb65b62e1fbb2d9d348a0185d11e10155290862a
     steps:
       - uses: actions/checkout@v4
       - name: Require successful source builds
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47269605634
+          run-id: 48931144901
           name: Y2slay-RG280V-v1.0.0-rc1-flashable
           path: ${{ runner.temp }}/rescue
       - name: Install image verification tools
@@ -125,7 +125,7 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --output image-dist/Y2slay-RG280V-1.0.2-usb-pet-tar-EXPERIMENTAL.img.gz \
+            --output image-dist/Y2slay-RG280V-1.0.3-playstation-EXPERIMENTAL.img.gz \
             2>&1 | tee "$RUNNER_TEMP/y2-image-logs/assembly.log"
       - name: Independent candidate image readback and filesystem checks
         run: |
@@ -134,11 +134,11 @@ jobs:
             --rescue "$RUNNER_TEMP/rescue/Y2slay-RG280V-v1.0.0-rc1.img.gz" \
             --rescue-sha256 "$RESCUE_SHA" --rootfs-sha256 "$ROOTFS_SHA" \
             --pet ../Y2slay-Pet-RC1.5-install.zip \
-            --image image-dist/Y2slay-RG280V-1.0.2-usb-pet-tar-EXPERIMENTAL.img.gz \
+            --image image-dist/Y2slay-RG280V-1.0.3-playstation-EXPERIMENTAL.img.gz \
             2>&1 | tee image-dist/VERIFICATION.txt
           cp ACCEPTANCE.md image-dist/
           cp AUDIOBOOKS.md UPDATES.md BATTERY-CALIBRATION.md CHANGELOG-1.0-CANDIDATE.md USB-TRANSFER-FIX.md image-dist/
-          cp DEVICE-POLISH.md USB-CONSOLE.md image-dist/
+          cp DEVICE-POLISH.md USB-CONSOLE.md PLAYSTATION.md image-dist/
           cp "$RUNNER_TEMP/rescue/USB-CONSOLE-HOST.zip" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/baseline-comparison.json" image-dist/
           cp "$RUNNER_TEMP/baseline/baseline-NOT-FLASHABLE/kernel.config" image-dist/
@@ -158,14 +158,16 @@ jobs:
             'After a session ends, retrieve Y2slay/Last-session-report.txt before another session ends.' \
             'Audiobooks: Resume shelf, progress, named bookmarks, chapter/part list and listening tools.' \
             'L2 in the audiobook player opens tools; see AUDIOBOOKS.md for controls and rate/pitch limits.' \
-            'Native menu-free emulators: held R2 fast-forward; Select+L2 load; Select+R2 save; Start+Select exit.' \
+            'Native menu-free GB/GBC/GBA: held R2 fast-forward; Select+L2 load; Select+R2 save; Start+Select exit.' \
+            'PlayStation: native L2/R2; NO fast-forward. Select+L2 load, Select+R2 save, Start+Select exit.' \
+            'PSX folders, BIOS and multi-disc limitations: see PLAYSTATION.md.' \
             'Short power press controls awake screen-off idle, not qualified kernel suspend.' \
             'Includes dark mode, artwork conversion, music controls, pet simulation/startup fixes and bounded USB tests.' \
             'Battery estimate is not a fuel gauge; physical charge/low-battery qualification remains pending.' \
             'See DEVICE-POLISH.md and USB-CONSOLE.md. Hardware retesting is still required.' \
             'Do not enable experimental CPU, RTC alarm or suspend features.' \
             'This is not the hardware-qualified Y2slay 1.0 release.' \
-            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/47269605634' \
+            'Separate stock-kernel rescue: https://github.com/amygremlin/Y2Slay/actions/runs/48931144901' \
             > image-dist/READ-BEFORE-FLASHING.txt
       - uses: actions/upload-artifact@v4
         if: success()

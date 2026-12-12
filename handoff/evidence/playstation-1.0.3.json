@@ -1,0 +1,42 @@
+{
+  "runtime_source": "4066c3c",
+  "upstream": "3fa93ee29d22a2666ba1ec370a0dbd00583699d6",
+  "libchdr": "15ff8d67554f8651f4c971f4d42176214b96ce7b",
+  "controls": {
+    "L2_R2": "native game inputs",
+    "fast_forward": false,
+    "save": "Select+R2 once per press",
+    "load": "Select+L2",
+    "exit": "Start+Select"
+  },
+  "local_host": {
+    "tests": 460,
+    "skips": 1,
+    "reason": "host LuaJIT unavailable; CI installs it",
+    "additional_PSX_tab_regression": "passed"
+  },
+  "native_mips_qemu": {
+    "EXE_boot": "passed",
+    "CUE_ISO_boot": "passed",
+    "guest_frames_per_boot": 60,
+    "RAM_state_restoration": "passed",
+    "two_128KiB_memory_cards": "passed",
+    "controls": "passed",
+    "stock_library_ABI": "passed"
+  },
+  "bugs_fixed": [
+    "non-executable JIT cache",
+    "unaligned MIPS ISO extent reads",
+    "memory-card slot 2 path before loading"
+  ],
+  "CI_run": 48931144901,
+  "CI_result": "success",
+  "physical_hardware_qualified": false,
+  "disc_swap_supported": false,
+  "CI_tests": 461,
+  "CI_skips": 0,
+  "CI_psx_sha256": "3de9b934243a0f21d1d035d621cda7f5bad4d17e646dad9a0a3ac5944d0c5f05",
+  "rootfs_sha256": "b2ff4c7a8e73975361e86103eb65b62e1fbb2d9d348a0185d11e10155290862a",
+  "rescue_image_sha256": "d7f0788a9ef279214f41215e26cdf822af37658d3b9a9e9c90766f37bce0a7e4",
+  "packed_psx_source_artwork_key_readback": "passed"
+}

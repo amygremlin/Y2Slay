@@ -26,3 +26,16 @@ Developer Link, MTP, recovery and a separate stock-kernel rescue build.
 Not a stable 1.0 release. Hardware custom-kernel qualification, latest pet source,
 battery/charging/low-charge acceptance, Mac transfer stability and long uptime
 still require physical evidence. Display-off mode remains awake, not suspend.
+
+## 1.0.3 PlayStation candidate
+
+- Add tracked PCSX4All with pinned libchdr, a PSX library tab and grouped CUE
+  tracks. Preserve L1/R1/L2/R2 as game inputs; no PlayStation fast-forward.
+- Select+R2 saves once, Select+L2 loads, Start+Select exits. Suppress legacy
+  emulator menus and show matching notifications with a lightweight LCD pass.
+- Keep content/BIOS/engine-bound manual states separate from two native memory
+  cards per game bank. Add mandatory native EXE and CUE/ISO guest/state tests.
+- Fix MIPS unaligned ISO extent reads and bounded JIT execute permissions.
+- See PLAYSTATION.md for folder/BIOS instructions and multi-disc limitations.
+  Commercial-game compatibility, physical audio/performance and saves still
+  require console testing. No stable or hardware qualification claim.
